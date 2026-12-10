@@ -20,6 +20,12 @@ export default {
     async fetch(req, env) {
         const url = new URL(req.url);
 
+        if ((req.method === "GET" || req.method === "HEAD") &&
+            (url.pathname === "/games" || url.pathname === "/games/")) {
+            url.pathname = "/games/";
+            return env.ASSETS.fetch(new Request(url, req));
+        }
+
         // The assets binding serves files relative to public/.
         if (url.pathname.startsWith("/plus/")) {
             const assetPath = url.pathname.slice("/plus".length);
