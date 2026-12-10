@@ -9,3 +9,7 @@
 /games/crowds/*
   Access-Control-Allow-Origin: *
   Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
+
+/games/board/*
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
