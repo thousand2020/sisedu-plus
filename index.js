@@ -8,7 +8,7 @@ app.get("/games", (req, res) => {
     res.sendFile("games/index.html", { root: __dirname + "/public" });
 });
 
-app.use("/games/wbwwb", express.static(__dirname + "/public/games/wbwwb", {
+app.use("/games", express.static(__dirname + "/public/games", {
     setHeaders(res) {
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Content-Security-Policy", "sandbox allow-scripts; connect-src 'self'");
@@ -17,7 +17,7 @@ app.use("/games/wbwwb", express.static(__dirname + "/public/games/wbwwb", {
 
 app.use("/plus", express.static("public", {
     setHeaders(res, file) {
-        if (file.startsWith(__dirname + "/public/games/wbwwb/")) {
+        if (file.startsWith(__dirname + "/public/games/")) {
             res.setHeader("Content-Security-Policy", "sandbox allow-scripts; connect-src 'self'");
         }
     },

@@ -1,6 +1,7 @@
 We Become What We Behold by Nicky Case
 Source: https://github.com/ncase/wbwwb/tree/20251e6550a149d34dd887943ed0dfaf8a5ed445
 Integration change: image loading uses anonymous CORS for the sandboxed player.
+The shared player starts audio muted and provides mute controls.
 
 # DEAR ASPIRING TRANSLATORS, PLEASE CHECK THE MAIN PAGE DESCRIPTION FIRST TO SEE IF YOUR TRANSLATION ALREADY EXISTS: https://ncase.itch.io/wbwwb (also check the Issues to see if your translation is already being worked on - collaborate with them if they're stuck!)
 

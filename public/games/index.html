@@ -31,7 +31,7 @@
         section { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.2rem; }
         :focus-visible { outline: 3px solid #79381E; outline-offset: 3px; }
         .catalog { margin-top: 1rem; }
-        button {
+        button, select {
             min-height: 44px;
             padding: .5rem .8rem;
             border: 1px solid var(--border);
@@ -42,7 +42,10 @@
             font-weight: 650;
             cursor: pointer;
         }
-        button { margin-top: .5rem; }
+        .game-picker, .player-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+        .game-picker label { font-weight: 650; }
+        select { max-width: 100%; min-width: 0; }
+        button:disabled { opacity: .6; cursor: wait; }
         [hidden] { display: none; }
         iframe {
             display: block;
@@ -63,23 +66,65 @@
             <p>Play browser games right here.</p>
         </header>
         <section class="catalog" aria-labelledby="catalog-title">
-            <h2 id="catalog-title">We Become What We Behold</h2>
-            <p>A short game by Nicky Case about how the news shapes what people pay attention to. Contains cartoon violence.</p>
-            <button id="play-game" type="button" aria-controls="game-player">Play game</button>
-            <iframe id="game-player" title="We Become What We Behold" sandbox="allow-scripts" allowfullscreen hidden></iframe>
-            <p><a href="/games/wbwwb/CREDITS.txt">Game credits and source</a></p>
+            <h2 id="catalog-title">Games by Nicky Case</h2>
+            <p>Choose a game to play. Each game starts muted.</p>
+            <div class="game-picker">
+                <label for="game-select">Game</label>
+                <select id="game-select" aria-controls="game-player">
+                    <option value="" disabled selected>Choose a game</option>
+                    <option value="wbwwb">We Become What We Behold</option>
+                    <option value="trust">The Evolution of Trust</option>
+                    <option value="crowds">The Wisdom and/or Madness of Crowds</option>
+                </select>
+            </div>
+            <div class="player-controls" id="player-controls" hidden>
+                <button id="toggle-audio" type="button" disabled>Unmute</button>
+                <button id="restart-game" type="button">Restart game</button>
+                <a id="game-credits">Game credits and source</a>
+            </div>
+            <p id="game-note" hidden></p>
+            <iframe id="game-player" title="Game player" sandbox="allow-scripts" allow="autoplay; fullscreen" hidden></iframe>
         </section>
     </main>
     <script>
-        const playGame = document.querySelector("#play-game");
+        const gameSelect = document.querySelector("#game-select");
         const gamePlayer = document.querySelector("#game-player");
+        const playerControls = document.querySelector("#player-controls");
+        const audioButton = document.querySelector("#toggle-audio");
+        const restartButton = document.querySelector("#restart-game");
+        const gameCredits = document.querySelector("#game-credits");
+        const gameNote = document.querySelector("#game-note");
+        let muted = true;
 
-        playGame.addEventListener("click", () => {
-            gamePlayer.src = "/games/wbwwb/";
+        function openGame() {
+            const { value: game, textContent: title } = gameSelect.selectedOptions[0];
+            if (!game) return;
+            muted = true;
+            audioButton.textContent = "Unmute";
+            audioButton.disabled = true;
+            gameNote.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
+            gameNote.hidden = !gameNote.textContent;
+            gameCredits.href = `/games/${game}/CREDITS.txt`;
+            gamePlayer.title = title;
+            gamePlayer.src = `/games/${game}/`;
             gamePlayer.hidden = false;
-            playGame.textContent = "Restart game";
-            gamePlayer.focus();
+            playerControls.hidden = false;
+        }
+
+        gameSelect.addEventListener("change", openGame);
+
+        gamePlayer.addEventListener("load", () => {
+            if (gameSelect.value) audioButton.disabled = false;
         });
+
+        audioButton.addEventListener("click", () => {
+            muted = !muted;
+            // A sandboxed frame has an opaque origin.
+            gamePlayer.contentWindow.postMessage({ type: "sisedu-game-audio", muted }, "*");
+            audioButton.textContent = muted ? "Unmute" : "Mute";
+        });
+
+        restartButton.addEventListener("click", openGame);
     </script>
 </body>
 </html>
