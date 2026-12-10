@@ -20,9 +20,14 @@ export default {
     async fetch(req, env) {
         const url = new URL(req.url);
 
-        //serve skin.css / skin.js / early.js from /plus/
+        // The assets binding serves files relative to public/.
         if (url.pathname.startsWith("/plus/")) {
-            return env.ASSETS.fetch(req);
+            const assetPath = url.pathname.slice("/plus".length);
+            if (!["/skin.js", "/skin.css", "/early.js"].includes(assetPath)) {
+                return new Response(null, { status: 404 });
+            }
+            url.pathname = assetPath;
+            return env.ASSETS.fetch(new Request(url, req));
         }
 
         //build the request going to the school site
