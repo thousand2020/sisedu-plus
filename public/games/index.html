@@ -31,11 +31,27 @@
         section { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.2rem; }
         :focus-visible { outline: 3px solid #79381E; outline-offset: 3px; }
         .catalog { margin-top: 1rem; }
-        .catalog ul {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-            gap: .5rem 1.25rem;
-            padding-left: 1.25rem;
+        button {
+            min-height: 44px;
+            padding: .5rem .8rem;
+            border: 1px solid var(--border);
+            border-radius: .55rem;
+            background: var(--peach);
+            color: var(--heading);
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer;
+        }
+        button { margin-top: .5rem; }
+        [hidden] { display: none; }
+        iframe {
+            display: block;
+            width: 100%;
+            height: clamp(24rem, 75vh, 44rem);
+            margin-top: 1rem;
+            border: 1px solid var(--border);
+            border-radius: .55rem;
+            background: #fff;
         }
     </style>
 </head>
@@ -44,41 +60,26 @@
         <header>
             <a href="/">Back to sisedu-plus</a>
             <h1>Games</h1>
-            <p>Browse top-rated browser games from itch.io.</p>
+            <p>Play browser games right here.</p>
         </header>
         <section class="catalog" aria-labelledby="catalog-title">
-            <h2 id="catalog-title">Top web games on itch.io</h2>
-            <p>Game links open their pages on itch.io.</p>
-            <p id="catalog-status" role="status"></p>
-            <ul id="catalog-games" hidden></ul>
-            <a href="https://itch.io/games/top-rated/platform-web">Browse the full itch.io catalog</a>
+            <h2 id="catalog-title">We Become What We Behold</h2>
+            <p>A short game by Nicky Case about how the news shapes what people pay attention to. Contains cartoon violence.</p>
+            <button id="play-game" type="button" aria-controls="game-player">Play game</button>
+            <iframe id="game-player" title="We Become What We Behold" sandbox="allow-scripts" allowfullscreen hidden></iframe>
+            <p><a href="/games/wbwwb/CREDITS.txt">Game credits and source</a></p>
         </section>
     </main>
     <script>
-        const catalogStatus = document.querySelector("#catalog-status");
-        const catalogGames = document.querySelector("#catalog-games");
+        const playGame = document.querySelector("#play-game");
+        const gamePlayer = document.querySelector("#game-player");
 
-        catalogStatus.textContent = "Loading games…";
-        fetch("/games/itch.json")
-            .then((response) => {
-                if (!response.ok) throw new Error("Catalog unavailable");
-                return response.json();
-            })
-            .then((games) => {
-                for (const game of games) {
-                    const item = document.createElement("li");
-                    const link = document.createElement("a");
-                    link.href = game.url;
-                    link.textContent = game.title;
-                    item.append(link);
-                    catalogGames.append(item);
-                }
-                catalogGames.hidden = false;
-                catalogStatus.textContent = "";
-            })
-            .catch(() => {
-                catalogStatus.textContent = "The catalog is temporarily unavailable.";
-            });
+        playGame.addEventListener("click", () => {
+            gamePlayer.src = "/games/wbwwb/";
+            gamePlayer.hidden = false;
+            playGame.textContent = "Restart game";
+            gamePlayer.focus();
+        });
     </script>
 </body>
 </html>

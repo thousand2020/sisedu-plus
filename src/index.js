@@ -1,5 +1,3 @@
-import { itchCatalog } from "./itch-catalog.mjs";
-
 //edited to work with cloudflare worker
 const TARGET = "https://www.sisedu.org";
 
@@ -21,10 +19,6 @@ function cleanHeaders(res) {
 export default {
     async fetch(req, env) {
         const url = new URL(req.url);
-
-        if (req.method === "GET" && url.pathname === "/games/itch.json") {
-            return itchCatalog();
-        }
 
         if ((req.method === "GET" || req.method === "HEAD") &&
             (url.pathname === "/games" || url.pathname === "/games/")) {

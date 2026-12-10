@@ -1,0 +1,3 @@
+/games/wbwwb/*
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: sandbox allow-scripts; connect-src 'self'

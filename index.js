@@ -4,22 +4,24 @@ const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middl
 const TARGET = "https://www.sisedu.org";
 const app = express();
 
-app.get("/games/itch.json", async (req, res, next) => {
-    try {
-        const { itchCatalog } = await import("./src/itch-catalog.mjs");
-        const catalog = await itchCatalog();
-        res.set(Object.fromEntries(catalog.headers));
-        res.status(catalog.status).send(await catalog.text());
-    } catch (error) {
-        next(error);
-    }
-});
-
 app.get("/games", (req, res) => {
     res.sendFile("games/index.html", { root: __dirname + "/public" });
 });
 
-app.use("/plus", express.static("public"));
+app.use("/games/wbwwb", express.static(__dirname + "/public/games/wbwwb", {
+    setHeaders(res) {
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Content-Security-Policy", "sandbox allow-scripts; connect-src 'self'");
+    },
+}));
+
+app.use("/plus", express.static("public", {
+    setHeaders(res, file) {
+        if (file.startsWith(__dirname + "/public/games/wbwwb/")) {
+            res.setHeader("Content-Security-Policy", "sandbox allow-scripts; connect-src 'self'");
+        }
+    },
+}));
 
 app.use(
     "/",
