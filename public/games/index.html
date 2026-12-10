@@ -28,42 +28,15 @@
         h2 { margin: 0; }
         p { margin: .5rem 0; }
         header p, section > p:first-of-type { color: var(--subtitle); }
-        .games {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-            gap: 1rem;
-            margin-top: 2rem;
-        }
         section { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.2rem; }
-        button {
-            min-height: 44px;
-            padding: .5rem .8rem;
-            border: 1px solid var(--border);
-            border-radius: .55rem;
-            background: var(--peach);
-            color: var(--heading);
-            font: inherit;
-            font-weight: 650;
-            cursor: pointer;
-        }
-        button:disabled { cursor: default; }
         :focus-visible { outline: 3px solid #79381E; outline-offset: 3px; }
-        .pads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .75rem 0; }
-        .pads button { background: var(--background); }
-        #reaction-cue {
+        .catalog { margin-top: 1rem; }
+        .catalog ul {
             display: grid;
-            place-items: center;
-            min-height: 6rem;
-            margin: .75rem 0;
-            padding: .5rem;
-            border: 1px solid var(--border);
-            border-radius: .55rem;
-            background: var(--background);
-            text-align: center;
-            font-weight: 650;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+            gap: .5rem 1.25rem;
+            padding-left: 1.25rem;
         }
-        #reaction-cue[data-ready="true"] { background: #D5E9CB; }
-        .status { min-height: 3em; margin-top: .75rem; }
     </style>
 </head>
 <body>
@@ -71,108 +44,41 @@
         <header>
             <a href="/">Back to sisedu-plus</a>
             <h1>Games</h1>
-            <p>Two quick games to play in your browser.</p>
+            <p>Browse top-rated browser games from itch.io.</p>
         </header>
-        <div class="games">
-            <section aria-labelledby="reaction-title">
-                <h2 id="reaction-title">Timber Drop</h2>
-                <p>Start a round, then press the button when the log drops.</p>
-                <div id="reaction-cue">Log ready</div>
-                <button id="reaction-button" type="button">Start round</button>
-                <p id="reaction-status" class="status" role="status"></p>
-            </section>
-            <section aria-labelledby="trail-title">
-                <h2 id="trail-title">Trail Recall</h2>
-                <p>Memorize the trail, then visit its stops in order.</p>
-                <button id="trail-start" type="button">Show trail</button>
-                <div id="trail-pads" class="pads">
-                    <button type="button" disabled>Grove</button>
-                    <button type="button" disabled>Creek</button>
-                    <button type="button" disabled>Ridge</button>
-                    <button type="button" disabled>Cabin</button>
-                </div>
-                <p id="trail-status" class="status" role="status"></p>
-            </section>
-        </div>
+        <section class="catalog" aria-labelledby="catalog-title">
+            <h2 id="catalog-title">Top web games on itch.io</h2>
+            <p>Game links open their pages on itch.io.</p>
+            <p id="catalog-status" role="status"></p>
+            <ul id="catalog-games" hidden></ul>
+            <a href="https://itch.io/games/top-rated/platform-web">Browse the full itch.io catalog</a>
+        </section>
     </main>
     <script>
-        const reactionCue = document.querySelector("#reaction-cue");
-        const reactionButton = document.querySelector("#reaction-button");
-        const reactionStatus = document.querySelector("#reaction-status");
-        let reactionState = "idle";
-        let dropTimer;
-        let droppedAt;
+        const catalogStatus = document.querySelector("#catalog-status");
+        const catalogGames = document.querySelector("#catalog-games");
 
-        reactionButton.addEventListener("click", () => {
-            if (reactionState === "idle") {
-                reactionState = "waiting";
-                reactionStatus.textContent = "";
-                reactionCue.textContent = "Wait for the drop…";
-                reactionButton.textContent = "Catch log";
-                dropTimer = setTimeout(() => {
-                    reactionState = "dropped";
-                    reactionCue.textContent = "Log dropped!";
-                    reactionCue.dataset.ready = "true";
-                    reactionStatus.textContent = "Catch it now.";
-                    droppedAt = performance.now();
-                }, 1000 + Math.random() * 2200);
-                return;
-            }
-
-            clearTimeout(dropTimer);
-            reactionStatus.textContent = reactionState === "dropped"
-                ? `Caught in ${Math.round(performance.now() - droppedAt)} ms.`
-                : "Too soon. Wait for the log to drop.";
-            reactionState = "idle";
-            reactionCue.textContent = "Log ready";
-            reactionCue.dataset.ready = "false";
-            reactionButton.textContent = "Start round";
-        });
-
-        const trailStart = document.querySelector("#trail-start");
-        const trailStatus = document.querySelector("#trail-status");
-        const trailPads = Array.from(document.querySelectorAll("#trail-pads button"));
-        let trail = [];
-        let nextStop = 0;
-        let trailLength = 3;
-        let showingTrail = false;
-
-        trailStart.addEventListener("click", () => {
-            if (showingTrail) {
-                showingTrail = false;
-                trailStart.textContent = "Restart";
-                trailStatus.textContent = "Choose the first stop.";
-                trailPads.forEach((pad) => { pad.disabled = false; });
-                trailPads[0].focus();
-                return;
-            }
-
-            trail = Array.from({ length: trailLength }, () => Math.floor(Math.random() * trailPads.length));
-            nextStop = 0;
-            showingTrail = true;
-            trailPads.forEach((pad) => { pad.disabled = true; });
-            trailStatus.textContent = trail.map((stop) => trailPads[stop].textContent).join(" → ");
-            trailStart.textContent = "Hide trail and play";
-        });
-
-        trailPads.forEach((pad, stop) => {
-            pad.addEventListener("click", () => {
-                const correct = stop === trail[nextStop];
-                nextStop += 1;
-                if (correct && nextStop < trail.length) {
-                    trailStatus.textContent = `${nextStop} of ${trail.length} stops correct.`;
-                    return;
+        catalogStatus.textContent = "Loading games…";
+        fetch("/games/itch.json")
+            .then((response) => {
+                if (!response.ok) throw new Error("Catalog unavailable");
+                return response.json();
+            })
+            .then((games) => {
+                for (const game of games) {
+                    const item = document.createElement("li");
+                    const link = document.createElement("a");
+                    link.href = game.url;
+                    link.textContent = game.title;
+                    item.append(link);
+                    catalogGames.append(item);
                 }
-
-                trailStatus.textContent = correct
-                    ? `Trail complete! You remembered all ${trail.length} stops.`
-                    : `The next stop was ${trailPads[trail[nextStop - 1]].textContent}. Try a new trail.`;
-                trailLength = correct ? Math.min(trailLength + 1, 8) : 3;
-                trailPads.forEach((choice) => { choice.disabled = true; });
-                trailStart.textContent = "Show next trail";
-                trailStart.focus();
+                catalogGames.hidden = false;
+                catalogStatus.textContent = "";
+            })
+            .catch(() => {
+                catalogStatus.textContent = "The catalog is temporarily unavailable.";
             });
-        });
     </script>
 </body>
 </html>

@@ -4,6 +4,17 @@ const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middl
 const TARGET = "https://www.sisedu.org";
 const app = express();
 
+app.get("/games/itch.json", async (req, res, next) => {
+    try {
+        const { itchCatalog } = await import("./src/itch-catalog.mjs");
+        const catalog = await itchCatalog();
+        res.set(Object.fromEntries(catalog.headers));
+        res.status(catalog.status).send(await catalog.text());
+    } catch (error) {
+        next(error);
+    }
+});
+
 app.get("/games", (req, res) => {
     res.sendFile("games/index.html", { root: __dirname + "/public" });
 });
