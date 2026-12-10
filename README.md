@@ -1,12 +1,14 @@
-<h1 align="center">sisedu-plus</h1>
+<h1 align="center">
+  <img src="assets/readme-banner.svg" alt="sisedu-plus" width="600">
+</h1>
 
 <p align="center">
   An unofficial proxy for the SIS Education school portal.
 </p>
 
 <p align="center">
-  <a href="#get-started">Get started</a> ·
   <a href="#privacy">Privacy</a> ·
+  <a href="#get-started">Get started</a> ·
   <a href="#faq">FAQ</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
@@ -21,8 +23,12 @@ You can also sign in directly at the [official school portal](https://www.sisedu
 
 ## Get started
 
-1. Open [sisedu-plus on Render](https://sisedu-plus.onrender.com) or [sisedu-plus on Cloudflare Workers](https://sisedu-plus.thousand-ccd.workers.dev).
-2. Sign in with your school account and password. To change your password, use the [official school portal](https://www.sisedu.org).
+Choose a host to open sisedu-plus.
+
+- [Open on Render](https://sisedu-plus.onrender.com)
+- [Open on Cloudflare Workers](https://sisedu-plus.thousand-ccd.workers.dev)
+
+Sign in with your school account and password. To change your password, use the [official school portal](https://www.sisedu.org).
 
 ## FAQ
 
@@ -45,5 +51,9 @@ Issues and pull requests are welcome. The [contributing guide](CONTRIBUTING.md) 
 ---
 
 Parts of the code and documentation were written with AI assistance from Claude and Codex.
+
+## Legal
+
+This repository contains no copies of the official school portal’s website files. The proxy retrieves the portal’s pages when requested.
 
 Released under the [MIT License](LICENSE) and provided as is, without warranty.

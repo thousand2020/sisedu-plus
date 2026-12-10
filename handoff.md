@@ -10,7 +10,6 @@ The latest games commit is `d676453`. Chromium tests on local Express and Wrangl
 
 ## Deployment and pending work
 
-- [Render games](https://sisedu-plus.onrender.com/games) showed both 2048 and Hextris in the live switcher on December 11, 2026.
-- [Cloudflare Worker games](https://sisedu-plus.thousand-ccd.workers.dev/games) did not show both new options during the same check. Verify the deployed revision.
-- README edits, legal copy, and the transparent IBM Plex Mono sequoia banner are uncommitted. The README references `assets/readme-banner.svg`, so include the banner if publishing those edits.
+- [Render games](https://sisedu-plus.onrender.com/games) and [Cloudflare Worker games](https://sisedu-plus.thousand-ccd.workers.dev/games) both showed 2048 and Hextris in the switcher and returned HTTP 200 for both game pages on December 11, 2026.
+- The README includes the legal note and uses the transparent IBM Plex Mono sequoia banner at `assets/readme-banner.svg`.
 - uBlock Origin blocked requests to the upstream portal’s Sentry hostname during focus changes. The payload and its connection to portal breakage remain unverified.
