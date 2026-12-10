@@ -1,53 +1,49 @@
-# sisedu-plus
+<h1 align="center">sisedu-plus</h1>
 
-An unofficial proxy service that patches issues and adds some useful features left in sisedu.org's code
+<p align="center">
+  An unofficial proxy for the SIS Education school portal.
+</p>
 
-## what does it do?
+<p align="center">
+  <a href="#get-started">Get started</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-proxy www.sisedu.org and patches issues and adds some useful features
+---
 
-## privacy
+## Privacy
 
-Your username, password, and session cookies pass through this proxy on their way to sisedu.org. 
-The code does not log or store them.
-you are trusting this service and its host (render.com or sisedu-plus.thousand-ccd.workers.dev), which may keep basic request logs. 
-If you do not feel safe or comfortable with that, do not use this website.
+**Your username, password, and session cookies pass through the proxy** on their way to the school portal. The proxy code does not log or store them. Render and Cloudflare may keep basic request logs.
 
-## usage
+You can also sign in directly at the [official school portal](https://www.sisedu.org).
 
-go to
-https://sisedu-plus.onrender.com or https://sisedu-plus.thousand-ccd.workers.dev
-then login with your school account {student id}@sequoiainternationalschool.com. If you dont know your password, go to https://www.sisedu.org and change your password.
+## Get started
 
-## Contributing
-
-I support independent developers!
-
-PRs and issues are welcome.
+1. Open [sisedu-plus on Render](https://sisedu-plus.onrender.com) or [sisedu-plus on Cloudflare Workers](https://sisedu-plus.thousand-ccd.workers.dev).
+2. Sign in with your school account and password. To change your password, use the [official school portal](https://www.sisedu.org).
 
 ## FAQ
 
-**Q: Is this allowed?**
+### Is sisedu-plus an official school service?
 
-**A:** this is an unofficial tool. use at your own risk.
+sisedu-plus is an independent project and has no affiliation with or endorsement from the school. Use the proxy at your own risk. See [Privacy](#privacy) for what passes through it when you sign in.
 
-**Q: why is it so slow?/long loading time on first website load?**
+### Why is the first page load slow?
 
-**A:** *for render*: im using the free plan dont expect much, *for cloudflare worker*: if its on first load its normal, but if its after first load please make a issue.
+Render’s free instance can take a moment to wake up after being idle. The first request on Cloudflare Workers can also take longer. If Cloudflare Workers stays slow on later requests, [open an issue](https://github.com/thousand2020/sisedu-plus/issues).
 
-**Q: why is there no google login?**
+### Can I sign in with Google?
 
-**A:** google login just breaks when using a website proxy(what this uses)
+Google sign-in is available through the [official school portal](https://www.sisedu.org). It doesn’t work through the proxy, so sisedu-plus hides that option. Sign in to the proxy with your school account and password.
 
-### legal info
+## Contributing
 
-this website/repository is not affiliated with or endorsed by sisedu.org
+Issues and pull requests are welcome. The [contributing guide](CONTRIBUTING.md) covers local setup, bug reports, and pull requests.
 
-this is an independent and open-source website proxy service for sisedu.org that includes fixes for the portal.
+---
 
-service is provided as-is, with no warranty, use at your own risk.
+Parts of the code and documentation were written with AI assistance from Claude and Codex.
 
-## License
-
-[MIT](https://choosealicense.com/licenses/mit/)
-
+Released under the [MIT License](LICENSE) and provided as is, without warranty.
