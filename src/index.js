@@ -1,11 +1,26 @@
 //edited to work with cloudflare worker
 const TARGET = "https://www.sisedu.org";
 
+//strips Domain=... from Set-Cookie so cookies bind to the proxy's own domain, not sisedu.org
+//also keeps multiple Set-Cookie headers separate instead of letting Headers merge them into one
+function cleanHeaders(res) {
+    const headers = new Headers();
+    for (const [key, value] of res.headers) {
+        const lower = key.toLowerCase();
+        if (lower === "set-cookie") {
+            headers.append("set-cookie", value.replace(/;\s*Domain=[^;]+/i, ""));
+        } else if (lower !== "content-security-policy" && lower !== "x-frame-options") {
+            headers.append(key, value);
+        }
+    }
+    return headers;
+}
+
 export default {
     async fetch(req, env) {
         const url = new URL(req.url);
 
-        //serve skin.css / skin.js / early.js from /plus/ (idk if i added it yet i forgot) 
+        //serve skin.css / skin.js / early.js from /plus/
         if (url.pathname.startsWith("/plus/")) {
             return env.ASSETS.fetch(req);
         }
@@ -28,7 +43,7 @@ export default {
             try {
                 const u = new URL(loc, TARGET);
                 if (u.host === new URL(TARGET).host) {
-                    const headers = new Headers(res.headers);
+                    const headers = cleanHeaders(res);
                     headers.set("location", u.pathname + u.search + u.hash);
                     res = new Response(res.body, { status: res.status, headers });
                 }
@@ -39,12 +54,9 @@ export default {
         const isHtml = type.includes("text/html");
         const isJs = type.includes("javascript");
 
-        //non html/js (images, fonts, etc) just pass through, headers loosened
+        //non html/js (images, fonts, etc) just pass through, headers loosened + cookies fixed
         if (!isHtml && !isJs) {
-            const headers = new Headers(res.headers);
-            headers.delete("content-security-policy");
-            headers.delete("x-frame-options");
-            return new Response(res.body, { status: res.status, headers });
+            return new Response(res.body, { status: res.status, headers: cleanHeaders(res) });
         }
 
         const publicUrl = "https://" + url.host;
@@ -52,7 +64,7 @@ export default {
         body = body.split(TARGET).join(publicUrl); //make absolute links point at the proxy
 
         if (isHtml) {
-            //early.js (idk if i added it yet i forgot) goes first in <head>, so it runs before the portal's own scripts
+            //early.js goes first in <head>, so it runs before the portal's own scripts
             body = body.replace(/<head[^>]*>/, (m) => m + '<script src="/plus/early.js"></script>');
 
             //skin files go at the end of <head>
@@ -62,9 +74,7 @@ export default {
             body = body.replace("</head>", inject + "</head>");
         }
 
-        const headers = new Headers(res.headers);
-        headers.delete("content-security-policy");
-        headers.delete("x-frame-options");
+        const headers = cleanHeaders(res);
         headers.delete("content-length"); //body length changed since i edited it
         return new Response(body, { status: res.status, headers });
     },
