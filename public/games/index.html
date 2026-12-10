@@ -93,6 +93,8 @@
                 <label for="game-select">Game</label>
                 <select id="game-select" aria-controls="game-player">
                     <option value="" disabled selected>Choose a game</option>
+                    <option value="2048">2048</option>
+                    <option value="hextris">Hextris</option>
                     <option value="chess">Chess</option>
                     <option value="checkers">Checkers</option>
                     <option value="wbwwb">We Become What We Behold</option>
@@ -129,7 +131,7 @@
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
             const boardGame = game === "chess" || game === "checkers";
-            audioButton.hidden = boardGame;
+            audioButton.hidden = boardGame || game === "2048" || game === "hextris";
             gameNote.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
             gameNote.hidden = !gameNote.textContent;
             gameCredits.hidden = game === "checkers";

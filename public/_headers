@@ -13,3 +13,9 @@
 /games/board/*
   Access-Control-Allow-Origin: *
   Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
+
+/games/2048/*
+  Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
+
+/games/hextris/*
+  Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
