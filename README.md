@@ -7,28 +7,53 @@
 </p>
 
 <p align="center">
+  <a href="https://sisedu-plus.thousandguy.fyi">Open on Cloudflare Workers</a> ·
+  <a href="https://sisedu-plus.onrender.com">Open on Render</a> ·
+  <a href="https://sisedu-plus.thousandguy.fyi/games">Play browser games</a>
+</p>
+
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="#get-started">Get started</a> ·
+  <a href="#run-locally">Run locally</a> ·
   <a href="#faq">FAQ</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 ---
 
+> [!IMPORTANT]
+> Your school credentials and session cookies pass through the proxy. Read [Privacy](#privacy) before signing in.
+
+## Screenshots
+
+| Games catalog | 2048 |
+| :---: | :---: |
+| <img src="assets/games-mobile.jpg" alt="Mobile games catalog with the game selector and open-source game links" width="270"> | <img src="assets/2048-mobile.jpg" alt="2048 on a phone with a four-by-four board, score, and New Game button" width="270"> |
+
+## Features
+
+- **School portal access.** Open either deployment and sign in with your school account and password.
+- **Browser games.** Play 2048, Hextris, chess, and other games directly in the catalog, or open one of the linked open-source games. [Open the games catalog](https://sisedu-plus.thousandguy.fyi/games)
+- **Two hosting options.** The same project runs as a Cloudflare Worker and as a Node.js service on Render.
+
 ## Privacy
 
 **Your username, password, and session cookies pass through the proxy** on their way to the school portal. The proxy code does not log or store them. Render and Cloudflare may keep basic request logs.
 
-You can also sign in directly at the [official school portal](https://www.sisedu.org).
+Use the official portal to sign in directly or change your school password. [Official SIS Education portal](https://www.sisedu.org)
 
-## Get started
+## Run locally
 
-Choose a host to open sisedu-plus.
+From the repository root, install the dependencies and start the Node.js proxy.
 
-- [Open on Render](https://sisedu-plus.onrender.com)
-- [Open on Cloudflare Workers](https://sisedu-plus.thousandguy.fyi)
+```sh
+npm install
+npm start
+```
 
-Sign in with your school account and password. To change your password, use the [official school portal](https://www.sisedu.org).
+The proxy listens on [http://localhost:3000](http://localhost:3000). The Cloudflare Worker entry point is in [src/index.js](src/index.js), with configuration in [wrangler.toml](wrangler.toml).
 
 ## FAQ
 
