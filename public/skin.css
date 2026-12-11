@@ -1,1 +1,17 @@
 /* styles go here */
+
+.settings-body:has(> .plus-editor-games-frame) > .detail {
+    display: none;
+}
+
+.settings-body:has(> .plus-editor-games-frame) .nav-item:not(.plus-editor-games-option)[aria-current="page"] {
+    background: transparent;
+}
+
+.plus-editor-games-frame {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: min(65vh, 42rem);
+    border: 0;
+}
