@@ -35,7 +35,7 @@
 ## Features
 
 - **School portal access.** Open either deployment and sign in with your school account and password.
-- **Browser games.** Play 2048, Hextris, chess, and other games directly in the catalog, or open one of the linked open-source games. [Open the games catalog](https://sisedu-plus.thousandguy.fyi/games)
+- **Browser games.** Play 2048, Hextris, chess, and other games directly in the catalog, or open one of the locally hosted standalone games. [Open the games catalog](https://sisedu-plus.thousandguy.fyi/games)
 - **Two hosting options.** The same project runs as a Cloudflare Worker and as a Node.js service on Render.
 
 ## Privacy

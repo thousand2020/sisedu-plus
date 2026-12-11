@@ -8,10 +8,34 @@ app.get("/games", (req, res) => {
     res.sendFile("games/index.html", { root: __dirname + "/public" });
 });
 
+const standaloneGameHeaders = {
+    "open-golf": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp",
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; connect-src 'self'",
+    },
+    hypervox: {
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-pointer-lock allow-downloads; connect-src 'self'",
+        "Permissions-Policy": "microphone=()",
+    },
+    "arcade-3d": {
+        "Content-Security-Policy": "sandbox allow-scripts allow-pointer-lock; connect-src 'none'",
+    },
+    "clone-dash": {
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads allow-popups; connect-src 'self'",
+    },
+};
+
 app.use("/games", express.static(__dirname + "/public/games", {
-    setHeaders(res) {
+    setHeaders(res, file) {
+        const game = file.slice((__dirname + "/public/games/").length).split("/")[0];
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Content-Security-Policy", "sandbox allow-scripts; connect-src 'self'");
+        if (Object.hasOwn(standaloneGameHeaders, game)) {
+            for (const [name, value] of Object.entries(standaloneGameHeaders[game])) {
+                res.setHeader(name, value);
+            }
+        }
     },
 }));
 

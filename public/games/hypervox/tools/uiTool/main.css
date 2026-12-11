@@ -1,0 +1,30 @@
+body {
+    margin: 0px;
+    padding: 10px;
+	user-select: none;
+}
+
+#main-canvas {
+	width: 832px;
+	height: 640px;
+	image-rendering: -moz-crisp-edges;
+	image-rendering: -webkit-crisp-edges;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+}
+
+#viewport {
+	width: 832px;
+	height: 640px;
+	background-image: url('../../client/src/textures/bg_grid_2.png');
+	background-size: 64px;
+	image-rendering: -moz-crisp-edges;
+	image-rendering: -webkit-crisp-edges;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+}
+
+.toolbar {
+	margin: 10px 0px;
+	user-select: auto;
+}

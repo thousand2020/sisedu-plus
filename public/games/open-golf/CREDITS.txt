@@ -1,0 +1,4 @@
+Source: https://github.com/mgerdes/Open-Golf/tree/b9029f1e80c3110ae3d4fc9300854bdaeef96508
+Original release: https://mgerdes.github.io/minigolf.html
+License: LICENSE.txt (MIT)
+Uses assets from the published browser build. See the upstream README for dependency credits.

@@ -1,0 +1,4 @@
+Source: https://github.com/webgl-games/arcade-3d/tree/43e8381a1de070da14e1f359b8abca1e57ac208d
+Original release: https://webgl-games.github.io/arcade-3d/
+License: LICENSE.txt (MIT)
+Standalone browser modes. Three.js 0.160.0 is distributed under THREE-LICENSE.txt.
