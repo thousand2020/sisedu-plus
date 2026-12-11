@@ -31,6 +31,8 @@
         section { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.2rem; }
         :focus-visible { outline: 3px solid #79381E; outline-offset: 3px; }
         .catalog { margin-top: 1rem; }
+        .external-games ul { margin: .75rem 0 0; padding-left: 1.5rem; }
+        .external-games li + li { margin-top: .5rem; }
         button, select {
             min-height: 44px;
             padding: .5rem .8rem;
@@ -110,6 +112,20 @@
             </div>
             <p id="game-note" hidden></p>
             <iframe id="game-player" title="Game player" sandbox="allow-scripts" allow="autoplay; fullscreen" hidden></iframe>
+        </section>
+        <section class="catalog external-games" aria-labelledby="external-games-title">
+            <h2 id="external-games-title">More open-source games</h2>
+            <p>These games open on their own sites in a new tab.</p>
+            <ul>
+                <li><a href="https://mgerdes.github.io/minigolf.html" target="_blank" rel="noopener noreferrer">Open Golf</a>
+                    · 3D minigolf · <a href="https://github.com/mgerdes/Open-Golf" aria-label="Open Golf source on GitHub">Source</a></li>
+                <li><a href="https://capercube.com/hypervox/" target="_blank" rel="noopener noreferrer">HyperVox</a>
+                    · 3D voxel sandbox · <a href="https://github.com/CaperCube/HyperVox" aria-label="HyperVox source on GitHub">Source</a></li>
+                <li><a href="https://webgl-games.github.io/arcade-3d/" target="_blank" rel="noopener noreferrer">Arcade 3D</a>
+                    · Five 3D games · <a href="https://github.com/webgl-games/arcade-3d" aria-label="Arcade 3D source on GitHub">Source</a></li>
+                <li><a href="https://clonedash.royashbrook.com/" target="_blank" rel="noopener noreferrer">Clone Dash</a>
+                    · Geometry Dash–style platformer · <a href="https://github.com/royashbrook/clonedash" aria-label="Clone Dash source on GitHub">Source</a></li>
+            </ul>
         </section>
     </main>
     <script>
