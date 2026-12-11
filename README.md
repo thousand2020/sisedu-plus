@@ -26,7 +26,7 @@ You can also sign in directly at the [official school portal](https://www.sisedu
 Choose a host to open sisedu-plus.
 
 - [Open on Render](https://sisedu-plus.onrender.com)
-- [Open on Cloudflare Workers](https://sisedu-plus.thousand-ccd.workers.dev)
+- [Open on Cloudflare Workers](https://sisedu-plus.thousandguy.fyi)
 
 Sign in with your school account and password. To change your password, use the [official school portal](https://www.sisedu.org).
 
