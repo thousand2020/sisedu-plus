@@ -23,13 +23,14 @@
 /games/open-golf/*
   Content-Security-Policy: sandbox allow-scripts allow-same-origin; connect-src 'self'
 
-/games/hypervox/*
-  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-pointer-lock allow-downloads; connect-src 'self'
-  Permissions-Policy: microphone=()
-
-/games/arcade-3d/*
-  Access-Control-Allow-Origin: *
-  Content-Security-Policy: sandbox allow-scripts allow-pointer-lock; connect-src 'none'
+/games/snake/*
+  Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'none'
 
 /games/clone-dash/*
   Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-downloads allow-popups; connect-src 'self'
+
+/games/connect-four/*
+  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self'
+
+/games/delcard/*
+  Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com

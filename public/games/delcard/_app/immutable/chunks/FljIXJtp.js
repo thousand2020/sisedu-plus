@@ -1,0 +1,1 @@
+import{f as n,e as m}from"./Bw_p5Dtl.js";import"./MAIzvM4t.js";function r(e,a){return e[a]?.name??a}function f(e){return e.minPlayers===e.maxPlayers?`${e.minPlayers}`:`${e.minPlayers}–${e.maxPlayers}`}function o(e){return{en:r(m,e),fr:r(n,e)}}export{o as g,f as p};

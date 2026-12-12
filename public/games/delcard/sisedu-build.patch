@@ -1,0 +1,1415 @@
+diff --git a/package-lock.json b/package-lock.json
+index c259497..04a4d16 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+ 	"name": "delcard-games",
+-	"version": "0.10",
++	"version": "1.2",
+ 	"lockfileVersion": 3,
+ 	"requires": true,
+ 	"packages": {
+ 		"": {
+ 			"name": "delcard-games",
+-			"version": "0.10",
++			"version": "1.2",
+ 			"dependencies": {
+ 				"bits-ui": "^2.18.0",
+ 				"clsx": "^2.1.1",
+@@ -20,6 +20,7 @@
+ 				"@internationalized/date": "^3.12.1",
+ 				"@lucide/svelte": "^1.14.0",
+ 				"@sveltejs/adapter-netlify": "^6.0.4",
++				"@sveltejs/adapter-static": "3.0.10",
+ 				"@sveltejs/kit": "^2.49.1",
+ 				"@sveltejs/vite-plugin-svelte": "^6.2.1",
+ 				"@tailwindcss/vite": "^4.1.17",
+@@ -413,7 +414,6 @@
+ 				}
+ 			],
+ 			"license": "MIT",
+-			"peer": true,
+ 			"engines": {
+ 				"node": ">=20.19.0"
+ 			},
+@@ -462,7 +462,6 @@
+ 				}
+ 			],
+ 			"license": "MIT",
+-			"peer": true,
+ 			"engines": {
+ 				"node": ">=20.19.0"
+ 			}
+@@ -957,6 +956,7 @@
+ 			"integrity": "sha512-aw1gNayWpdI/jSYVgzN5pL0cfzU02GT3NBpeT/DXbx1/1x7ZKxFPd9bwrzygx/qiwIQiJ1sw/zD8qY/kRvlGHA==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
++			"peer": true,
+ 			"dependencies": {
+ 				"@eslint/object-schema": "^2.1.7",
+ 				"debug": "^4.3.1",
+@@ -972,6 +972,7 @@
+ 			"integrity": "sha512-gBrxN88gOIf3R7ja5K9slwNayVcZgK6SOUORm2uBzTeIEfeVaIhOpCtTox3P6R7o2jLFwLFTLnC7kU/RGcYEgw==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
++			"peer": true,
+ 			"dependencies": {
+ 				"@eslint/core": "^0.17.0"
+ 			},
+@@ -985,6 +986,7 @@
+ 			"integrity": "sha512-yL/sLrpmtDaFEiUj1osRP4TI2MDz1AddJL+jZ7KSqvBuliN4xqYY54IfdN8qD8Toa6g1iloph1fxQNkjOxrrpQ==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
++			"peer": true,
+ 			"dependencies": {
+ 				"@types/json-schema": "^7.0.15"
+ 			},
+@@ -998,6 +1000,7 @@
+ 			"integrity": "sha512-Kr+LPIUVKz2qkx1HAMH8q1q6azbqBAsXJUxBl/ODDuVPX45Z9DfwB8tPjTi6nNZ8BuM3nbJxC5zCAg5elnBUTQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"ajv": "^6.12.4",
+ 				"debug": "^4.3.2",
+@@ -1022,6 +1025,7 @@
+ 			"integrity": "sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=18"
+ 			},
+@@ -1035,6 +1039,7 @@
+ 			"integrity": "sha512-q1mjIoW1VX4IvSocvM/vbTiveKC4k9eLrajNEuSsmjymSDEbpGddtpfOoN7YGAqBK3NG+uqo8ia4PDTt8buCYA==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+ 			},
+@@ -1048,6 +1053,7 @@
+ 			"integrity": "sha512-VtAOaymWVfZcmZbp6E2mympDIHvyjXs/12LqWYjVw6qjrfF+VK+fyG33kChz3nnK+SU5/NeHOqrTEHS8sXO3OA==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
++			"peer": true,
+ 			"engines": {
+ 				"node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+ 			}
+@@ -1058,6 +1064,7 @@
+ 			"integrity": "sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
++			"peer": true,
+ 			"dependencies": {
+ 				"@eslint/core": "^0.17.0",
+ 				"levn": "^0.4.1"
+@@ -1115,6 +1122,7 @@
+ 			"integrity": "sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=18.18.0"
+ 			}
+@@ -1125,6 +1133,7 @@
+ 			"integrity": "sha512-/zUx+yOsIrG4Y43Eh2peDeKCxlRt/gET6aHfaKpuq267qXdYDFViVHfMaLyygZOnl0kGWxFIgsBy8QFuTLUXEQ==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
++			"peer": true,
+ 			"dependencies": {
+ 				"@humanfs/core": "^0.19.1",
+ 				"@humanwhocodes/retry": "^0.4.0"
+@@ -1139,6 +1148,7 @@
+ 			"integrity": "sha512-bxveV4V8v5Yb4ncFTT3rPSgZBOpCkjfK0y4oVVVJwIuDVBRMDXrPyXRL988i5ap9m9bnyEEjWfm5WkBmtffLfA==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=12.22"
+ 			},
+@@ -1153,6 +1163,7 @@
+ 			"integrity": "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=18.18"
+ 			},
+@@ -1173,7 +1184,6 @@
+ 			"resolved": "https://registry.npmjs.org/@internationalized/date/-/date-3.12.1.tgz",
+ 			"integrity": "sha512-6IedsVWXyq4P9Tj+TxuU8WGWM70hYLl12nbYU8jkikVpa6WXapFazPUcHUMDMoWftIDE2ILDkFFte6W2nFCkRQ==",
+ 			"license": "Apache-2.0",
+-			"peer": true,
+ 			"dependencies": {
+ 				"@swc/helpers": "^0.5.0"
+ 			}
+@@ -2113,13 +2123,22 @@
+ 				"@esbuild/win32-x64": "0.25.12"
+ 			}
+ 		},
++		"node_modules/@sveltejs/adapter-static": {
++			"version": "3.0.10",
++			"resolved": "https://registry.npmjs.org/@sveltejs/adapter-static/-/adapter-static-3.0.10.tgz",
++			"integrity": "sha512-7D9lYFWJmB7zxZyTE/qxjksvMqzMuYrrsyh1f4AlZqeZeACPRySjbC3aFiY55wb1tWUaKOQG9PVbm74JcN2Iew==",
++			"dev": true,
++			"license": "MIT",
++			"peerDependencies": {
++				"@sveltejs/kit": "^2.0.0"
++			}
++		},
+ 		"node_modules/@sveltejs/kit": {
+ 			"version": "2.49.3",
+ 			"resolved": "https://registry.npmjs.org/@sveltejs/kit/-/kit-2.49.3.tgz",
+ 			"integrity": "sha512-luTmE2Isk9GRJnitqanLoByKBiyLdfLpV2qV9a25JMxjbQt919TVqG8pibJDkxTvX9+w2k/9IL7o+/RtG++3QA==",
+ 			"devOptional": true,
+ 			"license": "MIT",
+-			"peer": true,
+ 			"dependencies": {
+ 				"@standard-schema/spec": "^1.0.0",
+ 				"@sveltejs/acorn-typescript": "^1.0.5",
+@@ -2163,7 +2182,6 @@
+ 			"integrity": "sha512-a+uxqQ9j6Lxmq4plbGaNdM9hgDCZyxAv/yvuyF5iWoA2H5icZkqD3rdK155ZQgFLX2lc3NvahHG4OgKpYqYPiQ==",
+ 			"devOptional": true,
+ 			"license": "MIT",
+-			"peer": true,
+ 			"dependencies": {
+ 				"@sveltejs/vite-plugin-svelte-inspector": "^5.0.0",
+ 				"deepmerge": "^4.3.1",
+@@ -2514,7 +2532,8 @@
+ 			"resolved": "https://registry.npmjs.org/@types/json-schema/-/json-schema-7.0.15.tgz",
+ 			"integrity": "sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/@types/node": {
+ 			"version": "24.10.4",
+@@ -2522,7 +2541,6 @@
+ 			"integrity": "sha512-vnDVpYPMzs4wunl27jHrfmwojOGKya0xyM3sH+UE5iv5uPS6vX7UIoh6m+vQc5LGBq52HBKPIn/zcSZVzeDEZg==",
+ 			"dev": true,
+ 			"license": "MIT",
+-			"peer": true,
+ 			"dependencies": {
+ 				"undici-types": "~7.16.0"
+ 			}
+@@ -2572,7 +2590,6 @@
+ 			"integrity": "sha512-iIACsx8pxRnguSYhHiMn2PvhvfpopO9FXHyn1mG5txZIsAaB6F0KwbFnUQN3KCiG3Jcuad/Cao2FAs1Wp7vAyg==",
+ 			"dev": true,
+ 			"license": "MIT",
+-			"peer": true,
+ 			"dependencies": {
+ 				"@typescript-eslint/scope-manager": "8.52.0",
+ 				"@typescript-eslint/types": "8.52.0",
+@@ -2790,7 +2807,6 @@
+ 			"integrity": "sha512-IM49HmthevbgAO4anp1hwtoT9wYe59w0LR00gr+eagHE+ZJ5lK4sLPeO0ubgoJcwLk6dehU3R24N+FbEEKDc8g==",
+ 			"dev": true,
+ 			"license": "MIT",
+-			"peer": true,
+ 			"dependencies": {
+ 				"@bcoe/v8-coverage": "^1.0.2",
+ 				"@vitest/utils": "4.1.10",
+@@ -2934,7 +2950,6 @@
+ 			"resolved": "https://registry.npmjs.org/acorn/-/acorn-8.15.0.tgz",
+ 			"integrity": "sha512-NZyJarBfL7nWwIq+FDL6Zp/yHEhePMNnnJ0y3qfieCrmNvYct8uvtiV41UvlSe6apAfk0fY1FbWx+NwfmpvtTg==",
+ 			"license": "MIT",
+-			"peer": true,
+ 			"bin": {
+ 				"acorn": "bin/acorn"
+ 			},
+@@ -2948,6 +2963,7 @@
+ 			"integrity": "sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"peerDependencies": {
+ 				"acorn": "^6.0.0 || ^7.0.0 || ^8.0.0"
+ 			}
+@@ -2958,6 +2974,7 @@
+ 			"integrity": "sha512-j3fVLgvTo527anyYyJOGTYJbG+vnnQYvE0m5mmkc1TK+nxAppkCLMIL0aZ4dblVCNoGShhm+kzE4ZUykBoMg4g==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"fast-deep-equal": "^3.1.1",
+ 				"fast-json-stable-stringify": "^2.0.0",
+@@ -2975,6 +2992,7 @@
+ 			"integrity": "sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"color-convert": "^2.0.1"
+ 			},
+@@ -2990,7 +3008,8 @@
+ 			"resolved": "https://registry.npmjs.org/argparse/-/argparse-2.0.1.tgz",
+ 			"integrity": "sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==",
+ 			"dev": true,
+-			"license": "Python-2.0"
++			"license": "Python-2.0",
++			"peer": true
+ 		},
+ 		"node_modules/aria-query": {
+ 			"version": "5.3.2",
+@@ -3079,6 +3098,7 @@
+ 			"integrity": "sha512-9T9UjW3r0UW5c1Q7GTwllptXwhvYmEzFhzMfZ9H7FQWt+uZePjZPjBP/W1ZEyZ1twGWom5/56TF4lPcqjnDHcg==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"balanced-match": "^1.0.0",
+ 				"concat-map": "0.0.1"
+@@ -3090,6 +3110,7 @@
+ 			"integrity": "sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=6"
+ 			}
+@@ -3110,6 +3131,7 @@
+ 			"integrity": "sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"ansi-styles": "^4.1.0",
+ 				"supports-color": "^7.1.0"
+@@ -3152,6 +3174,7 @@
+ 			"integrity": "sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"color-name": "~1.1.4"
+ 			},
+@@ -3164,14 +3187,16 @@
+ 			"resolved": "https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz",
+ 			"integrity": "sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/concat-map": {
+ 			"version": "0.0.1",
+ 			"resolved": "https://registry.npmjs.org/concat-map/-/concat-map-0.0.1.tgz",
+ 			"integrity": "sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/convert-source-map": {
+ 			"version": "2.0.0",
+@@ -3196,6 +3221,7 @@
+ 			"integrity": "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"path-key": "^3.1.0",
+ 				"shebang-command": "^2.0.0",
+@@ -3263,7 +3289,8 @@
+ 			"resolved": "https://registry.npmjs.org/deep-is/-/deep-is-0.1.4.tgz",
+ 			"integrity": "sha512-oIPzksmTg4/MriiaYGO+okXDT7ztn/w3Eptv/+gSIdMdKsJo0u4CfYNFJPy+4SKMuCqGw2wxnA+URMg3t8a/bQ==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/deepmerge": {
+ 			"version": "4.3.1",
+@@ -3382,6 +3409,7 @@
+ 			"integrity": "sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=10"
+ 			},
+@@ -3456,6 +3484,7 @@
+ 			"integrity": "sha512-sNXOfKCn74rt8RICKMvJS7XKV/Xk9kA7DyJr8mJik3S7Cwgy3qlkkmyS2uQB3jiJg6VNdZd/pDBJu0nvG2NlTg==",
+ 			"dev": true,
+ 			"license": "BSD-2-Clause",
++			"peer": true,
+ 			"dependencies": {
+ 				"esrecurse": "^4.3.0",
+ 				"estraverse": "^5.2.0"
+@@ -3492,6 +3521,7 @@
+ 			"integrity": "sha512-j6PAQ2uUr79PZhBjP5C5fhl8e39FmRnOjsD5lGnWrFU8i2G776tBK7+nP8KuQUTTyAZUwfQqXAgrVH5MbH9CYQ==",
+ 			"dev": true,
+ 			"license": "BSD-2-Clause",
++			"peer": true,
+ 			"dependencies": {
+ 				"acorn": "^8.15.0",
+ 				"acorn-jsx": "^5.3.2",
+@@ -3510,6 +3540,7 @@
+ 			"integrity": "sha512-Ap6G0WQwcU/LHsvLwON1fAQX9Zp0A2Y6Y/cJBl9r/JbW90Zyg4/zbG6zzKa2OTALELarYHmKu0GhpM5EO+7T0g==",
+ 			"dev": true,
+ 			"license": "BSD-3-Clause",
++			"peer": true,
+ 			"dependencies": {
+ 				"estraverse": "^5.1.0"
+ 			},
+@@ -3532,6 +3563,7 @@
+ 			"integrity": "sha512-KmfKL3b6G+RXvP8N1vr3Tq1kL/oCFgn2NYXEtqP8/L3pKapUA4G8cFVaoF3SU323CD4XypR/ffioHmkti6/Tag==",
+ 			"dev": true,
+ 			"license": "BSD-2-Clause",
++			"peer": true,
+ 			"dependencies": {
+ 				"estraverse": "^5.2.0"
+ 			},
+@@ -3545,6 +3577,7 @@
+ 			"integrity": "sha512-MMdARuVEQziNTeJD8DgMqmhwR11BRQ/cBP+pLtYdSTnf3MIO8fFeiINEbX36ZdNlfU/7A9f3gUw49B3oQsvwBA==",
+ 			"dev": true,
+ 			"license": "BSD-2-Clause",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=4.0"
+ 			}
+@@ -3565,6 +3598,7 @@
+ 			"integrity": "sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==",
+ 			"dev": true,
+ 			"license": "BSD-2-Clause",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=0.10.0"
+ 			}
+@@ -3590,21 +3624,24 @@
+ 			"resolved": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
+ 			"integrity": "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/fast-json-stable-stringify": {
+ 			"version": "2.1.0",
+ 			"resolved": "https://registry.npmjs.org/fast-json-stable-stringify/-/fast-json-stable-stringify-2.1.0.tgz",
+ 			"integrity": "sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/fast-levenshtein": {
+ 			"version": "2.0.6",
+ 			"resolved": "https://registry.npmjs.org/fast-levenshtein/-/fast-levenshtein-2.0.6.tgz",
+ 			"integrity": "sha512-DCXu6Ifhqcks7TZKY3Hxp3y6qphY5SJZmrWMDrKcERSOXWQdMhU9Ig/PYrzyw/ul9jOIyh0N4M0tbC5hodg8dw==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/fdir": {
+ 			"version": "6.5.0",
+@@ -3630,6 +3667,7 @@
+ 			"integrity": "sha512-XXTUwCvisa5oacNGRP9SfNtYBNAMi+RPwBFmblZEF7N7swHYQS6/Zfk7SRwx4D5j3CH211YNRco1DEMNVfZCnQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"flat-cache": "^4.0.0"
+ 			},
+@@ -3643,6 +3681,7 @@
+ 			"integrity": "sha512-78/PXT1wlLLDgTzDs7sjq9hzz0vXD+zn+7wypEe4fXQxCmdmqfGsEPQxmiCSQI3ajFV91bVSsvNtrJRiW6nGng==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"locate-path": "^6.0.0",
+ 				"path-exists": "^4.0.0"
+@@ -3660,6 +3699,7 @@
+ 			"integrity": "sha512-f7ccFPK3SXFHpx15UIGyRJ/FJQctuKZ0zVuN3frBo4HnK3cay9VEW0R6yPYFHC0AgqhukPzKjq22t5DmAyqGyw==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"flatted": "^3.2.9",
+ 				"keyv": "^4.5.4"
+@@ -3673,7 +3713,8 @@
+ 			"resolved": "https://registry.npmjs.org/flatted/-/flatted-3.3.3.tgz",
+ 			"integrity": "sha512-GX+ysw4PBCz0PzosHDepZGANEuFCMLrnRTiEy9McGjmkCQYwRq4A/X786G/fjM/+OjsWSU1ZrY5qyARZmO/uwg==",
+ 			"dev": true,
+-			"license": "ISC"
++			"license": "ISC",
++			"peer": true
+ 		},
+ 		"node_modules/fsevents": {
+ 			"version": "2.3.3",
+@@ -3696,6 +3737,7 @@
+ 			"integrity": "sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==",
+ 			"dev": true,
+ 			"license": "ISC",
++			"peer": true,
+ 			"dependencies": {
+ 				"is-glob": "^4.0.3"
+ 			},
+@@ -3775,6 +3817,7 @@
+ 			"integrity": "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">= 4"
+ 			}
+@@ -3785,6 +3828,7 @@
+ 			"integrity": "sha512-TR3KfrTZTYLPB6jUjfx6MF9WcWrHL9su5TObK4ZkYgBdWKPOFoSoQIdEuTuR82pmtxH2spWG9h6etwfr1pLBqQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"parent-module": "^1.0.0",
+ 				"resolve-from": "^4.0.0"
+@@ -3802,6 +3846,7 @@
+ 			"integrity": "sha512-JmXMZ6wuvDmLiHEml9ykzqO6lwFbof0GG4IkcGaENdCRDDmMVnny7s5HsIgHCbaq0w2MyPhDqkhTUgS2LU2PHA==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=0.8.19"
+ 			}
+@@ -3818,6 +3863,7 @@
+ 			"integrity": "sha512-SbKbANkN603Vi4jEZv49LeVJMn4yGwsbzZworEoyEiutsN3nJYdbO36zfhGJ6QEDpOZIFkDtnq5JRxmvl3jsoQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=0.10.0"
+ 			}
+@@ -3828,6 +3874,7 @@
+ 			"integrity": "sha512-xelSayHH36ZgE7ZWhli7pW34hNbNl8Ojv5KVmkJD4hBdD3th8Tfk9vYasLM+mXWOZhFkgZfxhLSnrwRr4elSSg==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"is-extglob": "^2.1.1"
+ 			},
+@@ -3856,7 +3903,8 @@
+ 			"resolved": "https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz",
+ 			"integrity": "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==",
+ 			"dev": true,
+-			"license": "ISC"
++			"license": "ISC",
++			"peer": true
+ 		},
+ 		"node_modules/istanbul-lib-coverage": {
+ 			"version": "3.2.2",
+@@ -3920,6 +3968,7 @@
+ 			"integrity": "sha512-qQKT4zQxXl8lLwBtHMWwaTcGfFOZviOJet3Oy/xmGk2gZH677CJM9EvtfdSkgWcATZhj/55JZ0rmy3myCT5lsA==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"argparse": "^2.0.1"
+ 			},
+@@ -3933,7 +3982,6 @@
+ 			"integrity": "sha512-ECi4Fi2f7BdJtUKTflYRTiaMxIB0O6zfR1fX0GXpUrf6flp8QIYn1UT20YQqdSOfk2dfkCwS8LAFoJDEppNK5Q==",
+ 			"dev": true,
+ 			"license": "MIT",
+-			"peer": true,
+ 			"dependencies": {
+ 				"@asamuzakjp/css-color": "^5.1.11",
+ 				"@asamuzakjp/dom-selector": "^7.1.1",
+@@ -3974,21 +4022,24 @@
+ 			"resolved": "https://registry.npmjs.org/json-buffer/-/json-buffer-3.0.1.tgz",
+ 			"integrity": "sha512-4bV5BfR2mqfQTJm+V5tPPdf+ZpuhiIvTuAB5g8kcrXOZpTT/QwwVRWBywX1ozr6lEuPdbHxwaJlm9G6mI2sfSQ==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/json-schema-traverse": {
+ 			"version": "0.4.1",
+ 			"resolved": "https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-0.4.1.tgz",
+ 			"integrity": "sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/json-stable-stringify-without-jsonify": {
+ 			"version": "1.0.1",
+ 			"resolved": "https://registry.npmjs.org/json-stable-stringify-without-jsonify/-/json-stable-stringify-without-jsonify-1.0.1.tgz",
+ 			"integrity": "sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/keyv": {
+ 			"version": "4.5.4",
+@@ -3996,6 +4047,7 @@
+ 			"integrity": "sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"json-buffer": "3.0.1"
+ 			}
+@@ -4016,6 +4068,7 @@
+ 			"integrity": "sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"prelude-ls": "^1.2.1",
+ 				"type-check": "~0.4.0"
+@@ -4297,6 +4350,7 @@
+ 			"integrity": "sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"p-locate": "^5.0.0"
+ 			},
+@@ -4312,7 +4366,8 @@
+ 			"resolved": "https://registry.npmjs.org/lodash.merge/-/lodash.merge-4.6.2.tgz",
+ 			"integrity": "sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==",
+ 			"dev": true,
+-			"license": "MIT"
++			"license": "MIT",
++			"peer": true
+ 		},
+ 		"node_modules/lru-cache": {
+ 			"version": "11.5.2",
+@@ -4392,6 +4447,7 @@
+ 			"integrity": "sha512-J7p63hRiAjw1NDEww1W7i37+ByIrOWO5XQQAzZ3VOcL0PNybwpfmV/N05zFAzwQ9USyEcX6t3UO+K5aqBQOIHw==",
+ 			"dev": true,
+ 			"license": "ISC",
++			"peer": true,
+ 			"dependencies": {
+ 				"brace-expansion": "^1.1.7"
+ 			},
+@@ -4469,6 +4525,7 @@
+ 			"integrity": "sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"deep-is": "^0.1.3",
+ 				"fast-levenshtein": "^2.0.6",
+@@ -4487,6 +4544,7 @@
+ 			"integrity": "sha512-TYOanM3wGwNGsZN2cVTYPArw454xnXj5qmWF1bEoAc4+cU/ol7GVh7odevjp1FNHduHc3KZMcFduxU5Xc6uJRQ==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"yocto-queue": "^0.1.0"
+ 			},
+@@ -4503,6 +4561,7 @@
+ 			"integrity": "sha512-LaNjtRWUBY++zB5nE/NwcaoMylSPk+S+ZHNB1TzdbMJMny6dynpAGt7X/tl/QYq3TIeE6nxHppbo2LGymrG5Pw==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"p-limit": "^3.0.2"
+ 			},
+@@ -4519,6 +4578,7 @@
+ 			"integrity": "sha512-GQ2EWRpQV8/o+Aw8YqtfZZPfNRWZYkbidE9k5rpl/hC3vtHHBfGm2Ifi6qWV+coDGkrUKZAxE3Lot5kcsRlh+g==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"callsites": "^3.0.0"
+ 			},
+@@ -4545,6 +4605,7 @@
+ 			"integrity": "sha512-ak9Qy5Q7jYb2Wwcey5Fpvg2KoAc/ZIhLSLOSBmRmygPsGwkVVt0fZa0qrtMz+m6tJTAHfZQ8FnmB4MG4LWy7/w==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=8"
+ 			}
+@@ -4555,6 +4616,7 @@
+ 			"integrity": "sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=8"
+ 			}
+@@ -4611,7 +4673,6 @@
+ 			"integrity": "sha512-5gTmgEY/sqK6gFXLIsQNH19lWb4ebPDLA4SdLP7dsWkIXHWlG66oPuVvXSGFPppYZz8ZDZq0dYYrbHfBCVUb1Q==",
+ 			"devOptional": true,
+ 			"license": "MIT",
+-			"peer": true,
+ 			"engines": {
+ 				"node": ">=12"
+ 			},
+@@ -4654,6 +4715,7 @@
+ 			"integrity": "sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">= 0.8.0"
+ 			}
+@@ -4698,6 +4760,7 @@
+ 			"integrity": "sha512-pb/MYmXstAkysRFx8piNI1tGFNQIFA3vkE3Gq4EuA1dF6gHp/+vgZqsCGJapvy8N3Q+4o7FwvquPJcnZ7RYy4g==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=4"
+ 			}
+@@ -4829,6 +4892,7 @@
+ 			"integrity": "sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"shebang-regex": "^3.0.0"
+ 			},
+@@ -4842,6 +4906,7 @@
+ 			"integrity": "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=8"
+ 			}
+@@ -4898,6 +4963,7 @@
+ 			"integrity": "sha512-6fPc+R4ihwqP6N/aIv2f1gMH8lOVtWQHoqC4yK6oSDVVocumAsfCqjkXnqiYMhmMwS/mEHLp7Vehlt3ql6lEig==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=8"
+ 			},
+@@ -4932,7 +4998,6 @@
+ 			"resolved": "https://registry.npmjs.org/svelte/-/svelte-5.46.1.tgz",
+ 			"integrity": "sha512-ynjfCHD3nP2el70kN5Pmg37sSi0EjOm9FgHYQdC4giWG/hzO3AatzXXJJgP305uIhGQxSufJLuYWtkY8uK/8RA==",
+ 			"license": "MIT",
+-			"peer": true,
+ 			"dependencies": {
+ 				"@jridgewell/remapping": "^2.3.4",
+ 				"@jridgewell/sourcemap-codec": "^1.5.0",
+@@ -5016,7 +5081,6 @@
+ 			"resolved": "https://registry.npmjs.org/tailwind-merge/-/tailwind-merge-3.5.0.tgz",
+ 			"integrity": "sha512-I8K9wewnVDkL1NTGoqWmVEIlUcB9gFriAEkXkfCjX5ib8ezGxtR3xD7iZIxrfArjEsH7F1CHD4RFUtxefdqV/A==",
+ 			"license": "MIT",
+-			"peer": true,
+ 			"funding": {
+ 				"type": "github",
+ 				"url": "https://github.com/sponsors/dcastil"
+@@ -5047,8 +5111,7 @@
+ 			"resolved": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.1.18.tgz",
+ 			"integrity": "sha512-4+Z+0yiYyEtUVCScyfHCxOYP06L5Ne+JiHhY2IjR2KWMIWhJOYZKLSGZaP5HkZ8+bY0cxfzwDE5uOmzFXyIwxw==",
+ 			"dev": true,
+-			"license": "MIT",
+-			"peer": true
++			"license": "MIT"
+ 		},
+ 		"node_modules/tapable": {
+ 			"version": "2.3.0",
+@@ -5198,6 +5261,7 @@
+ 			"integrity": "sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"dependencies": {
+ 				"prelude-ls": "^1.2.1"
+ 			},
+@@ -5211,7 +5275,6 @@
+ 			"integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+ 			"dev": true,
+ 			"license": "Apache-2.0",
+-			"peer": true,
+ 			"bin": {
+ 				"tsc": "bin/tsc",
+ 				"tsserver": "bin/tsserver"
+@@ -5267,6 +5330,7 @@
+ 			"integrity": "sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==",
+ 			"dev": true,
+ 			"license": "BSD-2-Clause",
++			"peer": true,
+ 			"dependencies": {
+ 				"punycode": "^2.1.0"
+ 			}
+@@ -5277,7 +5341,6 @@
+ 			"integrity": "sha512-w+N7Hifpc3gRjZ63vYBXA56dvvRlNWRczTdmCBBa+CotUzAPf5b7YMdMR/8CQoeYE5LX3W4wj6RYTgonm1b9DA==",
+ 			"devOptional": true,
+ 			"license": "MIT",
+-			"peer": true,
+ 			"dependencies": {
+ 				"esbuild": "^0.27.0",
+ 				"fdir": "^6.5.0",
+@@ -5373,7 +5436,6 @@
+ 			"integrity": "sha512-R9jUTe5S4Qb0HCd4TNqpC7oGcrMssMRGXLW80ubjWsW9VH5GF8y1Y0SFLY9AbqSk6nt0PnOx4H4WNJYZ13GUPw==",
+ 			"dev": true,
+ 			"license": "MIT",
+-			"peer": true,
+ 			"dependencies": {
+ 				"@vitest/expect": "4.1.10",
+ 				"@vitest/mocker": "4.1.10",
+@@ -5525,6 +5587,7 @@
+ 			"integrity": "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==",
+ 			"dev": true,
+ 			"license": "ISC",
++			"peer": true,
+ 			"dependencies": {
+ 				"isexe": "^2.0.0"
+ 			},
+@@ -5558,6 +5621,7 @@
+ 			"integrity": "sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=0.10.0"
+ 			}
+@@ -5585,6 +5649,7 @@
+ 			"integrity": "sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==",
+ 			"dev": true,
+ 			"license": "MIT",
++			"peer": true,
+ 			"engines": {
+ 				"node": ">=10"
+ 			},
+diff --git a/package.json b/package.json
+index 643f22a..f884435 100644
+--- a/package.json
++++ b/package.json
+@@ -21,6 +21,7 @@
+ 		"@internationalized/date": "^3.12.1",
+ 		"@lucide/svelte": "^1.14.0",
+ 		"@sveltejs/adapter-netlify": "^6.0.4",
++		"@sveltejs/adapter-static": "3.0.10",
+ 		"@sveltejs/kit": "^2.49.1",
+ 		"@sveltejs/vite-plugin-svelte": "^6.2.1",
+ 		"@tailwindcss/vite": "^4.1.17",
+diff --git a/src/app.html b/src/app.html
+index 3ff5d5b..767c969 100644
+--- a/src/app.html
++++ b/src/app.html
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="%lang%">
++<html lang="en">
+ 	<head>
+ 		<meta charset="utf-8" />
+ 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+@@ -7,21 +7,9 @@
+ 		<meta name="apple-mobile-web-app-capable" content="yes" />
+ 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+ 		<meta name="apple-mobile-web-app-title" content="Delcard" />
+-		<link rel="icon" href="/favicon.ico" sizes="any" />
+-		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+-		<link rel="apple-touch-icon" href="/favicon.png" />
+-		<link rel="manifest" href="/manifest.webmanifest" />
+-		<link rel="preconnect" href="https://fonts.googleapis.com" />
+-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+-		<link
+-			rel="stylesheet"
+-			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Onest:wght@400;500;600;700&family=Staatliches&display=swap"
+-		/>
+-		<script
+-			defer
+-			src="https://umami.deltort.net/script.js"
+-			data-website-id="63948294-9cf3-4e10-801b-aa030a5cb789"
+-		></script>
++		<link rel="icon" href="%sveltekit.assets%/favicon.ico" sizes="any" />
++		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
++		<link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.png" />
+ 		%sveltekit.head%
+ 	</head>
+ 	<body data-sveltekit-preload-data="hover">
+diff --git a/src/lib/audio/player.ts b/src/lib/audio/player.ts
+index 3a3836c..81e0353 100644
+--- a/src/lib/audio/player.ts
++++ b/src/lib/audio/player.ts
+@@ -28,6 +28,7 @@ function pathFor(s: SoundDef): string {
+ }
+ 
+ async function loadBuffer(path: string): Promise<AudioBuffer | null> {
++	if (!/\/(card-flip|dice-roll)\.ogg$/.test(path)) return null
+ 	if (buffers.has(path)) return buffers.get(path)!
+ 	const existing = loading.get(path)
+ 	if (existing) return existing
+diff --git a/src/lib/audio/sounds.ts b/src/lib/audio/sounds.ts
+index 755cbb1..32e8074 100644
+--- a/src/lib/audio/sounds.ts
++++ b/src/lib/audio/sounds.ts
+@@ -1,3 +1,4 @@
++import { base } from '$app/paths'
+ // Sound catalog. Each sound is a self-describing descriptor; the namespace it
+ // lives in sets whether it's localized — no parallel "is localized" set to sync.
+ //
+@@ -50,7 +51,7 @@ export const Sounds = {
+ const EXT = 'ogg'
+ 
+ export function soundFile(s: SoundDef, locale: Locale): string {
+-	return s.localized ? `/sounds/${locale}/${s.id}.${EXT}` : `/sounds/${s.id}.${EXT}`
++	return s.localized ? `${base}/sounds/${locale}/${s.id}.${EXT}` : `${base}/sounds/${s.id}.${EXT}`
+ }
+ 
+ export const ALL_SOUNDS: SoundDef[] = [...Object.values(Sounds.sfx), ...Object.values(Sounds.voice)]
+diff --git a/src/lib/components/Dice.svelte b/src/lib/components/Dice.svelte
+index 8f1c9a8..b19f469 100644
+--- a/src/lib/components/Dice.svelte
++++ b/src/lib/components/Dice.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++import { base } from '$app/paths'
+ import { Lock } from 'lucide-svelte'
+ import { onDestroy } from 'svelte'
+ import { resolveDicePack } from '$lib/dice/registry'
+@@ -27,7 +28,7 @@ const pack = $derived(
+ function faceSrc(face: number): string {
+ 	if (faceSrcs?.[face as 1 | 2 | 3 | 4 | 5 | 6]) return faceSrcs[face as 1 | 2 | 3 | 4 | 5 | 6]!
+ 	const ext = pack?.ext ?? '.svg'
+-	return `${pack?.basePath ?? '/dice/D6/classic'}/${face}${ext}`
++	return `${pack?.basePath ?? `${base}/dice/D6/classic`}/${face}${ext}`
+ }
+ 
+ let diceEl: HTMLElement | undefined = $state()
+diff --git a/src/lib/components/GameOverOverlay.svelte b/src/lib/components/GameOverOverlay.svelte
+index ff73862..7525c4f 100644
+--- a/src/lib/components/GameOverOverlay.svelte
++++ b/src/lib/components/GameOverOverlay.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++import { base } from '$app/paths'
+ import { Check, Share2 } from 'lucide-svelte'
+ import { get } from 'svelte/store'
+ import { fly } from 'svelte/transition'
+@@ -128,7 +129,7 @@ async function shareResult() {
+ 						</span>
+ 					{/key}
+ 				</Button>
+-				<Button href="/" variant="ghost" size="sm" class="flex-1">{$t('common.backHome')}</Button>
++				<Button href={`${base}/`} variant="ghost" size="sm" class="flex-1">{$t('common.backHome')}</Button>
+ 			</div>
+ 		</div>
+ 	</div>
+diff --git a/src/lib/decks/ColorDeck/packs.ts b/src/lib/decks/ColorDeck/packs.ts
+index cff2fed..11cff53 100644
+--- a/src/lib/decks/ColorDeck/packs.ts
++++ b/src/lib/decks/ColorDeck/packs.ts
+@@ -1,10 +1,11 @@
++import { base } from '$app/paths'
+ import type { CardPack } from '$lib/decks/types'
+ 
+ export const colorDeckPacks: CardPack[] = [
+ 	{
+ 		id: 'default',
+ 		name: 'Classic',
+-		basePath: '/cards/ColorDeck/default',
++		basePath: `${base}/cards/ColorDeck/default`,
+ 		ext: '.svg',
+ 		cardSrc: (card, basePath, ext) => {
+ 			if (!card.suit) return `${basePath}/card_${card.face.toLowerCase()}${ext}`
+diff --git a/src/lib/decks/FrenchDeck/packs.ts b/src/lib/decks/FrenchDeck/packs.ts
+index 01e06ee..58c9e4d 100644
+--- a/src/lib/decks/FrenchDeck/packs.ts
++++ b/src/lib/decks/FrenchDeck/packs.ts
+@@ -1,24 +1,11 @@
++import { base } from '$app/paths'
+ import type { CardPack } from '$lib/decks/types'
+ 
+ export const frenchDeckPacks: CardPack[] = [
+ 	{
+ 		id: 'default',
+ 		name: 'Classic',
+-		author: 'Alborz Heydaryan',
+-		basePath: '/cards/FrenchDeck/default',
+-		ext: '.svg'
+-	},
+-	{
+-		id: 'cyberwave',
+-		name: 'Cyberwave',
+-		author: 'Rohit Chouhan',
+-		basePath: '/cards/FrenchDeck/cyberwave',
+-		ext: '.svg'
+-	},
+-	{
+-		id: 'joseon',
+-		name: 'Joseon',
+-		basePath: '/cards/FrenchDeck/joseon',
++		basePath: `${base}/cards/FrenchDeck/default`,
+ 		ext: '.svg'
+ 	}
+ ]
+diff --git a/src/lib/decks/WerewolfDeck/packs.ts b/src/lib/decks/WerewolfDeck/packs.ts
+index dd1cf63..a2c46bf 100644
+--- a/src/lib/decks/WerewolfDeck/packs.ts
++++ b/src/lib/decks/WerewolfDeck/packs.ts
+@@ -1,11 +1,12 @@
++import { base } from '$app/paths'
+ import type { CardPack } from '$lib/decks/types'
+ 
+ export const werewolfDeckPacks: CardPack[] = [
+ 	{
+ 		id: 'thiercelieux',
+-		name: 'Thiercelieux',
+-		basePath: '/cards/Werewolf/thiercelieux',
+-		ext: '.png'
++		name: 'Classic',
++		basePath: `${base}/cards/Werewolf/thiercelieux`,
++		ext: '.svg'
+ 	}
+ ]
+ 
+diff --git a/src/lib/dice/D6/packs.ts b/src/lib/dice/D6/packs.ts
+index 00a59dd..e20c29a 100644
+--- a/src/lib/dice/D6/packs.ts
++++ b/src/lib/dice/D6/packs.ts
+@@ -1,16 +1,17 @@
++import { base } from '$app/paths'
+ import type { DicePack } from '$lib/dice/types'
+ 
+ export const d6Packs: DicePack[] = [
+ 	{
+ 		id: 'classic',
+ 		name: 'Classic',
+-		basePath: '/dice/D6/classic',
++		basePath: `${base}/dice/D6/classic`,
+ 		ext: '.svg'
+ 	},
+ 	{
+ 		id: 'deldice',
+ 		name: 'Deldice',
+-		basePath: '/dice/D6/delcard',
++		basePath: `${base}/dice/D6/delcard`,
+ 		ext: '.svg'
+ 	}
+ ]
+diff --git a/src/lib/i18n/index.ts b/src/lib/i18n/index.ts
+index 62a0755..616bdae 100644
+--- a/src/lib/i18n/index.ts
++++ b/src/lib/i18n/index.ts
+@@ -1,3 +1,4 @@
++import { base } from '$app/paths'
+ import { derived, writable } from 'svelte/store'
+ import { browser } from '$app/environment'
+ import en from './en'
+@@ -14,18 +15,18 @@ export function urlLocale(url: URL): Locale {
+ }
+ 
+ function getStored(): Locale {
+-	if (!browser) return 'fr'
++	if (!browser) return 'en'
+ 	const urlParams = new URLSearchParams(window.location.search)
+ 	const langParam = urlParams.get('lang')
+ 	if (langParam === 'en' || langParam === 'fr') return langParam
+-	const v = localStorage.getItem('locale')
+-	return v === 'en' ? 'en' : 'fr'
++	const v = localStorage.getItem('delcard-locale')
++	return v === 'fr' ? 'fr' : 'en'
+ }
+ 
+ export const locale = writable<Locale>(getStored())
+ 
+ locale.subscribe((v) => {
+-	if (browser) localStorage.setItem('locale', v)
++	if (browser) localStorage.setItem('delcard-locale', v)
+ })
+ 
+ function resolve(dict: object, key: string): string | undefined {
+@@ -47,6 +48,5 @@ export const t = derived(locale, ($locale) => {
+ 
+ /** Internal link in the active locale: English keeps `?lang=en` so crawlers stay on the EN variant */
+ export const localHref = derived(locale, ($locale) => (href: string): string => {
+-	if ($locale !== 'en') return href
+-	return `${href}${href.includes('?') ? '&' : '?'}lang=en`
++	return `${base}${href}${href.includes('?') ? '&' : '?'}lang=${$locale}`
+ })
+diff --git a/src/lib/network/turn.ts b/src/lib/network/turn.ts
+index 2daab6f..967bf3b 100644
+--- a/src/lib/network/turn.ts
++++ b/src/lib/network/turn.ts
+@@ -1,5 +1,3 @@
+-import { env } from '$env/dynamic/public'
+-
+ const FETCH_TIMEOUT_MS = 8000
+ const CACHE_TTL_MS = 10 * 60 * 1000
+ 
+@@ -15,7 +13,7 @@ function isValidIceServer(entry: unknown): entry is RTCIceServer {
+ 
+ export async function getTurnIceServers(): Promise<RTCIceServer[]> {
+ 	// Optional: unset locally means STUN only (dynamic env, so a missing var doesn't break the build)
+-	const credsUrl = env.PUBLIC_TURN_CREDS_URL
++	const credsUrl = import.meta.env.VITE_TURN_CREDS_URL
+ 	if (!credsUrl) return []
+ 
+ 	if (cache && cache.expiresAt > Date.now()) return cache.value
+diff --git a/src/lib/sandbox/SandboxShell.svelte b/src/lib/sandbox/SandboxShell.svelte
+index ee35a11..fc8ddea 100644
+--- a/src/lib/sandbox/SandboxShell.svelte
++++ b/src/lib/sandbox/SandboxShell.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++import { base } from '$app/paths'
+ import type { Component } from 'svelte'
+ import type { GameStateGeneric } from '$lib/core/types'
+ import type { Action, GameDefinition } from '$lib/engine'
+@@ -117,7 +118,7 @@ const timeLeft = $derived(end ? Math.max(0, Math.round((end - now) / 1000)) : nu
+ 		<div class="fixed right-3 top-12 z-[200] flex max-h-[88vh] w-80 flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-card/95 p-3 text-xs shadow-xl" style="backdrop-filter: blur(8px)">
+ 			<div class="flex items-center justify-between">
+ 				<span class="font-bold">{def.name} sandbox</span>
+-				<a href="/lab/sandbox" class="text-muted-foreground hover:text-foreground">← games</a>
++				<a href={`${base}/lab/sandbox`} class="text-muted-foreground hover:text-foreground">← games</a>
+ 			</div>
+ 
+ 			<!-- player count -->
+diff --git a/src/lib/stores/settings.ts b/src/lib/stores/settings.ts
+index ab494c4..2338e4a 100644
+--- a/src/lib/stores/settings.ts
++++ b/src/lib/stores/settings.ts
+@@ -8,9 +8,9 @@ export type Settings = {
+ 	muted: boolean
+ }
+ 
+-const STORAGE_KEY = 'settings'
++const STORAGE_KEY = 'delcard-settings'
+ 
+-const DEFAULTS: Settings = { timeFormat: '24', muted: false }
++const DEFAULTS: Settings = { timeFormat: '24', muted: true }
+ 
+ function load(): Settings {
+ 	if (!browser) return { ...DEFAULTS }
+diff --git a/src/routes/+layout.svelte b/src/routes/+layout.svelte
+index b7cc999..a944fa1 100644
+--- a/src/routes/+layout.svelte
++++ b/src/routes/+layout.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++import { base } from '$app/paths'
+ import './layout.css'
+ import { Coffee, Settings as SettingsIcon } from 'lucide-svelte'
+ import { browser } from '$app/environment'
+@@ -23,7 +24,7 @@ $effect(() => {
+ // Full-bleed pages (real game + sandbox game views) render their own full-height
+ // layout, so the shared footer/buttons are hidden to avoid overflow scroll.
+ const isImmersive = $derived(
+-	$page.url.pathname.startsWith('/game/') || /^\/lab\/sandbox\/[^/]+$/.test($page.url.pathname)
++	$page.url.pathname.startsWith(`${base}/game/`) || /^\/lab\/sandbox\/[^/]+$/.test($page.url.pathname.slice(base.length))
+ )
+ </script>
+ 
+diff --git a/src/routes/+page.svelte b/src/routes/+page.svelte
+index 5f27129..63ee575 100644
+--- a/src/routes/+page.svelte
++++ b/src/routes/+page.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++import { base } from '$app/paths'
+ import { ArrowRight, Club, Diamond, Heart, LogIn, Spade } from 'lucide-svelte'
+ import { get } from 'svelte/store'
+ import { browser } from '$app/environment'
+@@ -19,7 +20,7 @@ import { activeHost } from '$lib/stores/session'
+ // Preselect from /?game=<id> (links from /games/<id>)
+ const gameParam = browser ? new URLSearchParams(window.location.search).get('game') : null
+ let selectedGame = $state(gameList.find((g) => g.id === gameParam)?.id ?? gameList[0].id)
+-let playerName = $state(browser ? (localStorage.getItem('playerName') ?? '') : '')
++let playerName = $state(browser ? (localStorage.getItem('delcard-player-name') ?? '') : '')
+ let creating = $state(false)
+ let error = $state('')
+ 
+@@ -35,7 +36,7 @@ async function createGame() {
+ 	error = ''
+ 
+ 	const trimmedName = playerName.trim()
+-	localStorage.setItem('playerName', trimmedName)
++	localStorage.setItem('delcard-player-name', trimmedName)
+ 
+ 	const host = new GameHost(def, trimmedName)
+ 	await new Promise<void>((resolve) => {
+@@ -44,7 +45,7 @@ async function createGame() {
+ 
+ 	activeHost.set(host)
+ 	track('game_created', { game: selectedGame })
+-	goto(`/game/${host.code}?role=host&game=${selectedGame}&name=${encodeURIComponent(trimmedName)}`)
++	goto(`${base}/game/${host.code}?role=host&game=${selectedGame}&name=${encodeURIComponent(trimmedName)}`)
+ }
+ 
+ const jsonLd = {
+@@ -180,21 +181,21 @@ const jsonLd = {
+ 		<a href={$localHref('/decks')} class="browse-card browse-card--blue">
+ 			<div class="browse-imgs">
+ 				<img
+-					src="/ui/button_decks_card_1.svg"
++					src={`${base}/ui/button_decks_card_1.svg`}
+ 					alt=""
+ 					aria-hidden="true"
+ 					draggable="false"
+ 					class="bimg bimg-l"
+ 				/>
+ 				<img
+-					src="/ui/button_decks_card_2.svg"
++					src={`${base}/ui/button_decks_card_2.svg`}
+ 					alt=""
+ 					aria-hidden="true"
+ 					draggable="false"
+ 					class="bimg bimg-c"
+ 				/>
+ 				<img
+-					src="/ui/button_decks_card_3.svg"
++					src={`${base}/ui/button_decks_card_3.svg`}
+ 					alt=""
+ 					aria-hidden="true"
+ 					draggable="false"
+@@ -210,21 +211,21 @@ const jsonLd = {
+ 		<a href={$localHref('/dice')} class="browse-card browse-card--pink">
+ 			<div class="browse-imgs browse-imgs--dice">
+ 				<img
+-					src="/dice/D6/classic/4.svg"
++					src={`${base}/dice/D6/classic/4.svg`}
+ 					alt=""
+ 					aria-hidden="true"
+ 					draggable="false"
+ 					class="bimg bimg-l dice"
+ 				/>
+ 				<img
+-					src="/dice/D6/classic/2.svg"
++					src={`${base}/dice/D6/classic/2.svg`}
+ 					alt=""
+ 					aria-hidden="true"
+ 					draggable="false"
+ 					class="bimg bimg-c dice"
+ 				/>
+ 				<img
+-					src="/dice/D6/classic/6.svg"
++					src={`${base}/dice/D6/classic/6.svg`}
+ 					alt=""
+ 					aria-hidden="true"
+ 					draggable="false"
+diff --git a/src/routes/game/[id]/+page.svelte b/src/routes/game/[id]/+page.svelte
+index d230750..9fc9550 100644
+--- a/src/routes/game/[id]/+page.svelte
++++ b/src/routes/game/[id]/+page.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++import { base } from '$app/paths'
+ import { Dialog } from 'bits-ui'
+ import {
+ 	Club,
+@@ -272,7 +273,7 @@ onMount(async () => {
+ 					GameHost.clearStoredHostSession(code)
+ 					reconnecting = false
+ 					_reconnectingFromReload = false
+-					await goto('/')
++					await goto(`${base}/`)
+ 					return
+ 				}
+ 				const def = games[resolvedGameId]
+@@ -280,7 +281,7 @@ onMount(async () => {
+ 					GameHost.clearStoredHostSession(code)
+ 					reconnecting = false
+ 					_reconnectingFromReload = false
+-					await goto('/')
++					await goto(`${base}/`)
+ 					return
+ 				}
+ 				// Host reload is not supported for in-progress games because
+@@ -288,10 +289,10 @@ onMount(async () => {
+ 				GameHost.clearStoredHostSession(code)
+ 				reconnecting = false
+ 				_reconnectingFromReload = false
+-				await goto('/')
++				await goto(`${base}/`)
+ 				return
+ 			}
+-			await goto('/')
++			await goto(`${base}/`)
+ 			return
+ 		}
+ 		myPlayerId = host.playerId
+@@ -343,7 +344,7 @@ onMount(async () => {
+ 						GameClient.clearStoredSession(code)
+ 						reconnectedClient.close()
+ 						activeClient.set(null)
+-						goto('/join')
++						goto(`${base}/join`)
+ 					}
+ 				}, 10000)
+ 				reconnectedClient.onDisconnected = () => {
+@@ -356,7 +357,7 @@ onMount(async () => {
+ 				}
+ 				return
+ 			}
+-			await goto('/join')
++			await goto(`${base}/join`)
+ 			return
+ 		}
+ 		setupClientCallbacks(client)
+@@ -410,7 +411,7 @@ beforeNavigate(({ cancel, to, willUnload, type }) => {
+ 	if (reconnectFailed) return
+ 	if (gameState?.phase === 'gameover') return
+ 	cancel()
+-	pendingDestination = to?.url.href ?? '/'
++	pendingDestination = to?.url.href ?? `${base}/`
+ 	confirmOpen = true
+ })
+ 
+@@ -508,7 +509,7 @@ function sendChat(text: string) {
+ }
+ 
+ async function copyShareLink() {
+-	const link = `${window.location.origin}/join?code=${code}`
++	const link = `${window.location.origin}${base}/join?code=${code}`
+ 	const shareData = {
+ 		title: $t('game.shareTitle'),
+ 		text: $t('game.shareText', { game: gameMeta ? $t(`${gameMeta.id}.name`) : 'Delcard', code }),
+@@ -577,7 +578,7 @@ $effect(() => {
+ 			<p class="px-8 text-center text-sm text-foreground">{$t('network.reconnectFailed')}</p>
+ 			<div class="flex gap-3">
+ 				<Button onclick={retryReconnect} size="sm">{$t('network.retry')}</Button>
+-				<Button href="/" variant="outline" size="sm">{$t('network.goHome')}</Button>
++				<Button href={`${base}/`} variant="outline" size="sm">{$t('network.goHome')}</Button>
+ 			</div>
+ 		{:else}
+ 			<Loader2 class="size-6 animate-spin text-muted-foreground" aria-hidden="true" />
+@@ -629,7 +630,7 @@ $effect(() => {
+ {#if disconnectedMsg}
+ 	<main class="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 text-center">
+ 		<p class="text-2xl text-foreground">{disconnectedMsg}</p>
+-		<Button href="/" variant="outline">{$t('common.backHome')}</Button>
++		<Button href={`${base}/`} variant="outline">{$t('common.backHome')}</Button>
+ 	</main>
+ 
+ 	<!-- ── Lobby ──────────────────────────────────────────────────── -->
+@@ -782,7 +783,7 @@ $effect(() => {
+ 					</Button>
+ 				{:else}
+ 					<p class="lobby-waiting">{$t('game.waitingStart')}</p>
+-					<Button onclick={() => goto('/')} variant="outline" class="w-full">
++					<Button onclick={() => goto(`${base}/`)} variant="outline" class="w-full">
+ 						{$t('game.leaveGame')}
+ 					</Button>
+ 				{/if}
+diff --git a/src/routes/join/+page.svelte b/src/routes/join/+page.svelte
+index 191abf4..8c317da 100644
+--- a/src/routes/join/+page.svelte
++++ b/src/routes/join/+page.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++import { base } from '$app/paths'
+ import { Club, Diamond, Heart, Spade } from 'lucide-svelte'
+ import { get } from 'svelte/store'
+ import { browser } from '$app/environment'
+@@ -14,7 +15,7 @@ import { GameClient } from '$lib/network/client'
+ import { activeClient } from '$lib/stores/session'
+ 
+ let code = $state($page.url.searchParams.get('code') ?? '')
+-let playerName = $state(browser ? (localStorage.getItem('playerName') ?? '') : '')
++let playerName = $state(browser ? (localStorage.getItem('delcard-player-name') ?? '') : '')
+ let joining = $state(false)
+ let error = $state('')
+ 
+@@ -34,7 +35,7 @@ async function joinGame() {
+ 	error = ''
+ 
+ 	const trimmedName = playerName.trim()
+-	localStorage.setItem('playerName', trimmedName)
++	localStorage.setItem('delcard-player-name', trimmedName)
+ 
+ 	const client = new GameClient(trimmedCode, trimmedName)
+ 
+@@ -60,7 +61,7 @@ async function joinGame() {
+ 
+ 	activeClient.set(client)
+ 	track('game_joined')
+-	goto(`/game/${trimmedCode}?name=${encodeURIComponent(trimmedName)}`)
++	goto(`${base}/game/${trimmedCode}?name=${encodeURIComponent(trimmedName)}`)
+ }
+ </script>
+ 
+diff --git a/src/routes/lab/+layout.svelte b/src/routes/lab/+layout.svelte
+index 84a14eb..cb073f6 100644
+--- a/src/routes/lab/+layout.svelte
++++ b/src/routes/lab/+layout.svelte
+@@ -1,10 +1,11 @@
+ <script lang="ts">
++import { base } from '$app/paths'
+ import { page } from '$app/stores'
+ 
+ let { children } = $props()
+ 
+ const crumbs = $derived(
+-	$page.url.pathname
++	$page.url.pathname.slice(base.length)
+ 		.split('/')
+ 		.filter(Boolean)
+ 		.reduce(
+@@ -14,7 +15,7 @@ const crumbs = $derived(
+ 			},
+ 			[{ label: 'HOME', href: '' }]
+ 		)
+-		.map((c, i, arr) => ({ ...c, href: c.href || '/', current: i === arr.length - 1 }))
++		.map((c, i, arr) => ({ ...c, href: base + (c.href || '/'), current: i === arr.length - 1 }))
+ )
+ </script>
+ 
+diff --git a/src/routes/lab/sandbox/+page.svelte b/src/routes/lab/sandbox/+page.svelte
+index fd3f035..5d209d2 100644
+--- a/src/routes/lab/sandbox/+page.svelte
++++ b/src/routes/lab/sandbox/+page.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++import { base } from '$app/paths'
+ const games = [
+ 	{ id: 'war', name: 'War', ready: true },
+ 	{ id: 'fight', name: 'The Fight', ready: true },
+@@ -20,7 +21,7 @@ const games = [
+ 	<ul class="flex flex-col gap-2">
+ 		{#each games as g}
+ 			{#if g.ready}
+-				<a href="/lab/sandbox/{g.id}" class="rounded-lg border border-border bg-card px-4 py-3 text-sm hover:border-primary">
++				<a href={`${base}/lab/sandbox/${g.id}`} class="rounded-lg border border-border bg-card px-4 py-3 text-sm hover:border-primary">
+ 					{g.name}
+ 				</a>
+ 			{:else}
+diff --git a/svelte.config.js b/svelte.config.js
+index 617fdcf..38a3b88 100644
+--- a/svelte.config.js
++++ b/svelte.config.js
+@@ -1,18 +1,10 @@
+-import adapter from '@sveltejs/adapter-netlify'
++import adapter from '@sveltejs/adapter-static'
+ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
+ 
+-/** @type {import('@sveltejs/kit').Config} */
+-const config = {
+-	// Consult https://svelte.dev/docs/kit/integrations
+-	// for more information about preprocessors
+-	preprocess: vitePreprocess(),
+-
+-	kit: {
+-		adapter: adapter({
+-			edge: false,
+-			split: false
+-		})
+-	}
++export default {
++    preprocess: vitePreprocess(),
++    kit: {
++        adapter: adapter({ fallback: 'index.html' }),
++        paths: { base: '/games/delcard' }
++    }
+ }
+-
+-export default config
+diff --git a/vite.config.ts b/vite.config.ts
+index ecef0e7..80f531f 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -6,6 +6,7 @@ import { defineConfig } from 'vite'
+ const { version } = JSON.parse(readFileSync('package.json', 'utf-8'))
+ 
+ export default defineConfig({
++	build: { license: 'THIRD-PARTY-LICENSES.md' },
+ 	plugins: [tailwindcss(), sveltekit()],
+ 	define: {
+ 		__APP_VERSION__: JSON.stringify(version)
+diff --git a/src/routes/+layout.ts b/src/routes/+layout.ts
+new file mode 100644
+index 0000000..62ad4e4
+--- /dev/null
++++ b/src/routes/+layout.ts
+@@ -0,0 +1 @@
++export const ssr = false

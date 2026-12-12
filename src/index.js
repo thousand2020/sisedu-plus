@@ -26,6 +26,12 @@ export default {
             return env.ASSETS.fetch(new Request(url, req));
         }
 
+        if ((req.method === "GET" || req.method === "HEAD") &&
+            /^\/games\/delcard\/(?:join|stats|(?:game|games|decks|dice|lab)(?:\/[\w-]+)*)\/?$/.test(url.pathname)) {
+            url.pathname = "/games/delcard/";
+            return env.ASSETS.fetch(new Request(url, req));
+        }
+
         // The assets binding serves files relative to public/.
         if (url.pathname.startsWith("/plus/")) {
             const assetPath = url.pathname.slice("/plus".length);

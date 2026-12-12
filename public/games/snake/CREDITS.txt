@@ -1,0 +1,3 @@
+Snake by Peter Adrianov
+Source: https://github.com/adrianov/snake/tree/7a6aa02fbaf206d36e9ec68b0ce52f576940aebe
+License: LICENSE.txt (MIT)

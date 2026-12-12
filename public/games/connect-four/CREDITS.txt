@@ -1,0 +1,4 @@
+Connect Four by Tejas Wavde
+Source: https://github.com/wavde/games/tree/4a54432035e70a665697c3965b57fcaf8e7e0dca
+Game license: LICENSE.txt (MIT)
+Fira Mono license: fonts/OFL.txt

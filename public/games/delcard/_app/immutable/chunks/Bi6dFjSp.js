@@ -1,0 +1,1 @@
+import{C as t,z as i,A as c,B as f}from"./BzqUJ_r6.js";import{B as y}from"./B_cXH8-D.js";function l(r,e,n){c&&f();var s=new y(r),o=!t();i(()=>{var a=e();o&&a!==null&&typeof a=="object"&&(a={}),s.ensure(a,n)})}export{l as k};

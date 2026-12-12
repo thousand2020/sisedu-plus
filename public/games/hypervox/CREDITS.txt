@@ -1,4 +1,0 @@
-Source: https://github.com/CaperCube/HyperVox/tree/e8705c45068c15216179a155126a7c70e15d58fd
-Original release: https://capercube.com/hypervox/
-License: LICENSE.txt (MIT)
-Created by CaperCube (Eric Kalpin). The local copy supports standalone play.

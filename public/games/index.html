@@ -58,27 +58,25 @@
             border-radius: .55rem;
             background: #fff;
         }
-        #game-section:fullscreen, #game-section.is-expanded {
-            display: flex;
-            flex-direction: column;
+        #game-player:fullscreen, #game-player.is-expanded {
+            width: 100%;
+            height: 100%;
             margin: 0;
             border: 0;
             border-radius: 0;
-            padding: max(.75rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right))
-                max(.75rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
-            overflow: auto;
         }
-        #game-section.is-expanded {
+        #game-player.is-expanded {
             position: fixed;
             inset: 0;
             z-index: 1;
         }
-        html.has-expanded-game { overflow: hidden; }
-        #game-section:fullscreen iframe, #game-section.is-expanded iframe {
-            flex: 1;
-            height: auto;
-            min-height: 12rem;
+        #exit-expanded-game {
+            position: fixed;
+            top: max(.5rem, env(safe-area-inset-top));
+            right: max(.5rem, env(safe-area-inset-right));
+            z-index: 2;
         }
+        html.has-expanded-game { overflow: hidden; }
     </style>
 </head>
 <body>
@@ -95,19 +93,18 @@
                 <label for="game-select">Game</label>
                 <select id="game-select" aria-controls="game-player">
                     <option value="" disabled selected>Choose a game</option>
+                    <option value="snake">Snake</option>
                     <option value="2048">2048</option>
                     <option value="hextris">Hextris</option>
                     <option value="chess">Chess</option>
                     <option value="checkers">Checkers</option>
+                    <option value="connect-four">Connect Four</option>
+                    <option value="delcard">DelCard Games</option>
                     <option value="wbwwb">We Become What We Behold</option>
                     <option value="trust">The Evolution of Trust</option>
                     <option value="crowds">The Wisdom and/or Madness of Crowds</option>
-                    <option value="hypervox">HyperVox</option>
-                    <option value="arcade-3d">Arcade 3D</option>
                     <option value="clone-dash">Clone Dash</option>
                     <option value="open-golf">Open Golf</option>
-                    <option value="word-game">Word Game</option>
-                    <option value="rota">ROTA: Bend Gravity</option>
                 </select>
             </div>
             <div class="player-controls" id="player-controls" hidden>
@@ -117,12 +114,13 @@
                 <a id="game-credits">Game credits and source</a>
             </div>
             <p id="game-note" hidden></p>
-            <iframe id="game-player" title="Game player" sandbox="allow-scripts" allow="autoplay; fullscreen; gamepad" hidden></iframe>
+            <iframe id="game-player" title="Game player" sandbox="allow-scripts" allow="autoplay; fullscreen; gamepad; clipboard-write; web-share" hidden></iframe>
+            <button id="exit-expanded-game" type="button" hidden>Exit fullscreen</button>
         </section>
     </main>
     <script>
-        const gameSection = document.querySelector("#game-section");
         const fullscreenButton = document.querySelector("#toggle-fullscreen");
+        const exitExpandedButton = document.querySelector("#exit-expanded-game");
         const gameSelect = document.querySelector("#game-select");
         const gamePlayer = document.querySelector("#game-player");
         const playerControls = document.querySelector("#player-controls");
@@ -132,19 +130,10 @@
         const gameNote = document.querySelector("#game-note");
         const frameSandboxes = {
             "open-golf": "allow-scripts allow-same-origin",
-            hypervox: "allow-scripts allow-same-origin allow-pointer-lock allow-downloads",
-            "arcade-3d": "allow-scripts allow-pointer-lock",
+            snake: "allow-scripts allow-same-origin",
+            "connect-four": "allow-scripts allow-same-origin allow-top-navigation-by-user-activation",
+            delcard: "allow-scripts allow-same-origin",
             "clone-dash": "allow-scripts allow-same-origin allow-downloads allow-popups",
-        };
-        const itchGames = {
-            "word-game": {
-                player: "https://html-classic.itch.zone/html/5113190/index.html",
-                page: "https://screensmith.itch.io/word-game",
-            },
-            rota: {
-                player: "https://html-classic.itch.zone/html/13316833-1358029/index.html",
-                page: "https://harmonymonroe.itch.io/rota",
-            },
         };
         const sharedAudioGames = new Set(["wbwwb", "trust", "crowds"]);
         let muted = true;
@@ -156,17 +145,14 @@
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
             const boardGame = game === "chess" || game === "checkers";
-            const itchGame = itchGames[game];
             audioButton.hidden = !sharedAudioGames.has(game);
             gameNote.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
             gameNote.hidden = !gameNote.textContent;
             gameCredits.hidden = game === "checkers";
-            gameCredits.textContent = itchGame ? "Official itch.io page" : "Game credits and source";
-            gameCredits.href = itchGame?.page || `/games/${boardGame ? "board" : game}/CREDITS.txt`;
+            gameCredits.href = `/games/${boardGame ? "board" : game}/CREDITS.txt`;
             gamePlayer.title = title;
-            gamePlayer.setAttribute("sandbox", itchGame ? "allow-scripts allow-same-origin allow-pointer-lock" :
-                frameSandboxes[game] || "allow-scripts");
-            gamePlayer.src = itchGame?.player || (boardGame ? `/games/board/?game=${game}` : `/games/${game}/`);
+            gamePlayer.setAttribute("sandbox", frameSandboxes[game] || "allow-scripts");
+            gamePlayer.src = boardGame ? `/games/board/?game=${game}` : `/games/${game}/`;
             gamePlayer.hidden = false;
             playerControls.hidden = false;
         }
@@ -186,38 +172,28 @@
 
         restartButton.addEventListener("click", openGame);
 
-        function updateFullscreenButton() {
-            const fullscreen = document.fullscreenElement === gameSection ||
-                gameSection.classList.contains("is-expanded");
-            fullscreenButton.textContent = fullscreen ? "Exit fullscreen" : "Fullscreen";
-        }
-
-        function setExpanded(expanded) {
-            gameSection.classList.toggle("is-expanded", expanded);
-            document.documentElement.classList.toggle("has-expanded-game", expanded);
-            updateFullscreenButton();
+        function closeExpandedGame() {
+            gamePlayer.classList.remove("is-expanded");
+            document.documentElement.classList.remove("has-expanded-game");
+            exitExpandedButton.hidden = true;
+            fullscreenButton.focus();
         }
 
         fullscreenButton.addEventListener("click", async () => {
-            if (document.fullscreenElement === gameSection) {
-                await document.exitFullscreen();
-            } else if (gameSection.classList.contains("is-expanded")) {
-                setExpanded(false);
-            } else {
-                try {
-                    await gameSection.requestFullscreen();
-                } catch {
-                    setExpanded(true);
-                }
+            try {
+                await gamePlayer.requestFullscreen();
+                gamePlayer.focus();
+            } catch {
+                gamePlayer.classList.add("is-expanded");
+                document.documentElement.classList.add("has-expanded-game");
+                exitExpandedButton.hidden = false;
+                exitExpandedButton.focus();
             }
         });
 
-        document.addEventListener("fullscreenchange", updateFullscreenButton);
+        exitExpandedButton.addEventListener("click", closeExpandedGame);
         document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && gameSection.classList.contains("is-expanded")) {
-                setExpanded(false);
-                fullscreenButton.focus();
-            }
+            if (event.key === "Escape" && !exitExpandedButton.hidden) closeExpandedGame();
         });
     </script>
 </body>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>connect-four · games</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="Connect Four: drop checkers and get four in a row. Play vs AI at three depths, or a friend on this device or online.">
+<link rel="canonical" href="https://wavde.github.io/games/connect-four/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wavde.github.io/games/connect-four/">
+<meta property="og:title" content="connect-four · games">
+<meta property="og:description" content="Connect Four: drop checkers and get four in a row. Play vs AI at three depths, or a friend on this device or online.">
+<meta property="og:image" content="https://wavde.github.io/games/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="preload" href="./fonts/fira-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./shared.css">
+<link rel="stylesheet" href="./manpage.css">
+<link rel="stylesheet" href="./soft.css">
+<style>
+  /* Board theme (moved from soft.css) */
+  body.g-connect-four .panel .c4-board,
+  body.g-connect-four .panel .board {
+    background: #2a4a7a;
+    border: none;
+    border-radius: 18px;
+    padding: 8px;
+    gap: 6px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.06);
+  }
+  body.g-connect-four .panel .c4-slot {
+    background: var(--bg);
+    border: 2px solid #2a4a7a;
+    border-radius: 999px;
+  }
+  body.g-connect-four .panel .c4-slot.p1 {
+    background: var(--coral);
+    border-color: #c04838;
+    box-shadow:
+      inset 0 3px 0 rgba(255,255,255,0.2),
+      0 0 10px rgba(255,107,107,0.3);
+  }
+  body.g-connect-four .panel .c4-slot.p2 {
+    background: #f5c800;
+    border-color: #d4aa00;
+    box-shadow:
+      inset 0 3px 0 rgba(255,255,255,0.3),
+      0 0 10px rgba(245,200,0,0.3);
+  }
+  body.g-connect-four .panel .c4-slot.win {
+    outline: 3px solid #fff;
+    outline-offset: -4px;
+  }
+  body.g-connect-four .panel .c4-col-btn {
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    border-radius: 10px;
+  }
+  body.g-connect-four .panel .c4-col-btn:hover:not([aria-disabled="true"]) {
+    background: rgba(245,184,0,0.08);
+    color: var(--accent);
+  }
+  body.g-connect-four .panel .c4-board {
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.06),
+      0 4px 20px rgba(0,0,0,0.3);
+  }
+  .c4-wrap {
+    width: min(560px, 94vw);
+    margin: 8px auto 0;
+  }
+  .c4-cols {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .c4-col-btn {
+    background: transparent;
+    border: 0;
+    color: var(--dim);
+    padding: 6px 0;
+    font-size: var(--fs-lg);
+    cursor: pointer;
+    transition: color 0.12s, background 0.12s;
+    min-height: var(--tap);
+    border-radius: 8px;
+  }
+  .c4-col-btn:hover:not([aria-disabled="true"]) {
+    color: var(--accent);
+    background: rgba(245,184,0,0.08);
+  }
+  .c4-col-btn[aria-disabled="true"] { opacity: 0.2; cursor: not-allowed; }
+
+  .c4-board {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 4px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 6px;
+    aspect-ratio: 7 / 6;
+  }
+  .c4-slot {
+    border-radius: 50%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .c4-slot.p1 {
+    background: var(--accent);
+    border-color: var(--accent);
+    animation: drop 0.28s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .c4-slot.p2 {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+    animation: drop 0.28s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .c4-slot.win {
+    box-shadow: 0 0 14px currentColor;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .c4-slot.win.p1 { color: var(--accent); }
+  .c4-slot.win.p2 { color: var(--accent-2); }
+  @keyframes drop {
+    from { transform: translateY(-200%); }
+    to   { transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.4); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c4-slot.p1, .c4-slot.p2, .c4-slot.win { animation: none; }
+  }
+
+
+</style>
+</head>
+<body class="g-connect-four">
+<main class="wrap">
+  <div class="topbar">
+    <h1>connect-four</h1>
+    <a class="back" href="/games" target="_top">← all games</a>
+  </div>
+  <div class="panel">
+    <div class="row">
+      <p class="status" id="status">Your turn · drop a checker.</p>
+      <p class="status">You <span class="hot">●</span> · AI <span class="ok">●</span></p>
+      <button class="btn ghost tool-btn man-trigger" data-man="connect-four" data-man-title="CONNECT-FOUR(1)" type="button">
+        <span class="q">?</span> man
+      </button>
+    </div>
+    <div class="game-controls">
+      <div class="chips" id="chips" role="group" aria-label="AI difficulty">
+        <button class="chip" data-diff="easy" type="button">Easy</button>
+        <button class="chip" data-diff="medium" type="button">Medium</button>
+        <button class="chip" data-diff="hard" type="button">Hard</button>
+      </div>
+      <select id="mode" aria-label="Mode">
+        <option value="ai-first-p1" selected>You first vs AI</option>
+        <option value="ai-first-p2">AI moves first</option>
+        <option value="local">2 players local</option>
+        <option value="online">Online with a friend</option>
+      </select>
+    </div>
+    <div class="c4-wrap">
+      <div class="c4-cols" id="cols" role="group" aria-label="Columns"></div>
+      <div class="c4-board" id="board" role="group" aria-label="Board"></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn ghost tool-btn" id="undo-btn" type="button"><span class="glyph">↶</span> undo</button>
+      <button class="btn primary" id="reset-btn" type="button">↻ new game</button>
+    </div>
+  </div>
+</main>
+
+<template id="man-connect-four">
+  <h2>Name</h2>
+  <p>connect-four: be first to connect four checkers in a line.</p>
+
+  <h2>Rules</h2>
+  <ul>
+    <li>Board is 7 columns × 6 rows. Checkers drop from the top and stack from the bottom.</li>
+    <li>Players alternate turns. Amber moves first, mint second; against the AI you are amber unless you pick <code>AI first</code>.</li>
+    <li>First to align <strong>four in a row</strong> (horizontally, vertically, or diagonally) wins.</li>
+    <li>If the board fills with no winner, it's a draw.</li>
+  </ul>
+
+  <h2>Controls</h2>
+  <ul>
+    <li><strong>Tap / click</strong> the arrow above any column to drop your checker there.</li>
+    <li><code>↶ undo</code> takes back your last move and the AI's reply (one move with 2 players). Undo is off online.</li>
+    <li><code>↻ new game</code> resets the board.</li>
+    <li>Switch sides or play locally with the <code>Mode</code> selector.</li>
+    <li><strong>Online with a friend</strong> shows an invite link to send; paste the reply code your friend sends back to connect. The inviter plays amber and moves first.</li>
+    <li><strong>Keyboard</strong>: Tab to the column buttons, ←/→ choose a column, Enter or Space drops.</li>
+  </ul>
+
+  <h2>Difficulty</h2>
+  <ul>
+    <li><strong>Easy</strong>: AI searches depth 2 (1 full ply + reply). Beatable by a novice.</li>
+    <li><strong>Medium</strong>: depth 4. Exploits obvious traps.</li>
+    <li><strong>Hard</strong>: depth 6. Tough.</li>
+    <li>Every level uses alpha-beta search, tries the center columns first, and scores every window of four plus a center bonus.</li>
+  </ul>
+
+  <h2>Strategy</h2>
+  <p class="muted">Control the center column first. A checker there belongs to four winning lines. Watch for "odd threats" on row 1, 3, 5 if you move first.</p>
+</template>
+
+<script defer src="./manpage.js"></script>
+<script defer src="./gamekit.js"></script>
+<script defer src="./net.js"></script>
+<script defer src="game.js"></script>
+</body>
+</html>

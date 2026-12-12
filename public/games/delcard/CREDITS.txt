@@ -1,0 +1,17 @@
+DelCard Games by Luca Deltort
+Source: https://github.com/LucaDeltort/delcard_games/tree/b0dbec10cd064e635b96693469d6fb9846ce3539
+MIT license: LICENSE.txt
+Bundled package notices: THIRD-PARTY-LICENSES.md
+
+This adaptation uses a static build, simplified original card faces, and
+the Kenney card flip and dice roll effects (CC0):
+https://kenney.nl/assets/casino-audio
+
+To rebuild at the source revision above, apply sisedu-build.patch. Replace
+upstream static/cards and static/sounds with the copies shipped here.
+Remove the upstream manifest.webmanifest, robots.txt, and og.png.
+Run HUSKY=0 npm ci and npm run build. Copy the output and the client
+.vite/license.md notice. To comply with the catalog CSP, place the inline
+SvelteKit bootstrap from index.html in boot.js and load it as an external
+classic script at /games/delcard/boot.js. Use a globalThis property for
+the generated __sveltekit_* binding.

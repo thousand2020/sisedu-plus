@@ -12,12 +12,14 @@ const standaloneGameHeaders = {
     "open-golf": {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; connect-src 'self'",
     },
-    hypervox: {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-pointer-lock allow-downloads; connect-src 'self'",
-        "Permissions-Policy": "microphone=()",
+    snake: {
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'none'",
     },
-    "arcade-3d": {
-        "Content-Security-Policy": "sandbox allow-scripts allow-pointer-lock; connect-src 'none'",
+    "connect-four": {
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self'",
+    },
+    delcard: {
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com",
     },
     "clone-dash": {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads allow-popups; connect-src 'self'",
@@ -36,6 +38,11 @@ app.use("/games", express.static(__dirname + "/public/games", {
         }
     },
 }));
+
+app.get(/^\/games\/delcard\/(?:join|stats|(?:game|games|decks|dice|lab)(?:\/[\w-]+)*)\/?$/, (req, res) => {
+    res.set(standaloneGameHeaders.delcard);
+    res.sendFile("games/delcard/index.html", { root: __dirname + "/public" });
+});
 
 app.use("/plus", express.static("public", {
     setHeaders(res, file) {
