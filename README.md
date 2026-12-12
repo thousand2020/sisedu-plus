@@ -32,7 +32,6 @@ Choose a host to open sisedu-plus.
 
 - [Open sisedu-plus](https://sisedu-plus.thousandguy.fyi)
 - [Open on Render](https://sisedu-plus.onrender.com)
-- [Play browser games](https://sisedu-plus.thousandguy.fyi/games)
 
 Sign in with your school account and password. To change your password, use the [official school portal](https://www.sisedu.org).
 
