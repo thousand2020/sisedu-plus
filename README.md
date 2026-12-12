@@ -26,8 +26,6 @@
 
 **Your username, password, and session cookies pass through the proxy** on their way to the school portal. The proxy code does not log or store them. Render and Cloudflare may keep basic request logs.
 
-You can also sign in directly at the [official school portal](https://www.sisedu.org).
-
 ## Get started
 
 Choose a host to open sisedu-plus.
