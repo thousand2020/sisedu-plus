@@ -1,0 +1,169 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d0d1364..322ee92 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -29,22 +29,19 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL iOS)
+     add_compile_options("SHELL:-O3")
+     add_compile_options("SHELL:-DNDEBUG")
+ elseif(CMAKE_SYSTEM_NAME STREQUAL Emscripten)
+-    configure_file("build/emscripten/coi-serviceworker.min.js" ${CMAKE_BINARY_DIR} COPYONLY)
+     add_compile_definitions(SOKOL_GLES3)
+-    add_compile_definitions(GOLF_PLATFORM_EMSCRIPTEN)
+-    add_compile_options("SHELL:-s USE_PTHREADS=1")
++    add_compile_definitions(GOLF_PLATFORM_EMSCRIPTEN GOLF_WEB_SINGLE_THREAD)
+     add_compile_options("SHELL:-O3")
+     add_compile_options("SHELL:-DNDEBUG")
+-    add_link_options("SHELL:-s USE_WEBGL2=1")
++    add_link_options("SHELL:-s MAX_WEBGL_VERSION=2")
+     add_link_options("SHELL:-s FULL_ES3=1")
+     add_link_options("SHELL:-s ERROR_ON_UNDEFINED_SYMBOLS=1")
+     add_link_options("SHELL:-s ALLOW_MEMORY_GROWTH=1")
+-    add_link_options("SHELL:-s USE_PTHREADS=1")
+-    add_link_options("SHELL:-s WASM_MEM_MAX=100Mb")
+-    add_link_options("SHELL:-s PTHREAD_POOL_SIZE=2")
++    add_link_options("SHELL:-s MAXIMUM_MEMORY=256MB")
+     add_link_options("SHELL:-lidbfs.js")
+-    add_link_options("SHELL:--shell-file ../../build/emscripten/shell.html")
+-    add_link_options("SHELL:-s TOTAL_MEMORY=32Mb")
++    add_link_options("SHELL:--shell-file ${CMAKE_SOURCE_DIR}/build/emscripten/shell.html")
++    add_link_options("SHELL:-s INITIAL_MEMORY=64MB")
++    add_link_options("SHELL:-s STACK_SIZE=2MB")
+ endif()
+ 
+ if(CMAKE_SYSTEM_NAME STREQUAL Windows)
+diff --git a/build/emscripten/shell.html b/build/emscripten/shell.html
+index 3887444..66c73f9 100644
+--- a/build/emscripten/shell.html
++++ b/build/emscripten/shell.html
+@@ -1,7 +1,6 @@
+ <!doctype html>
+ <html lang="en-us">
+   <head>
+-    <script src="coi-serviceworker.min.js"></script>
+     <meta charset="utf-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no"/>
+     <title>Open Golf</title>
+diff --git a/src/common/data.c b/src/common/data.c
+index ef17310..0ecd010 100644
+--- a/src/common/data.c
++++ b/src/common/data.c
+@@ -1845,8 +1845,10 @@ static bool _golf_pixel_pack_load(void *ptr, const char *path, char *data, int d
+ 
+     const char *texture_path = json_object_get_string(obj, "texture");
+     _golf_data_thread_load_file(golf_file(texture_path));
++#ifndef GOLF_WEB_SINGLE_THREAD
+     while (golf_data_get_load_state(texture_path) != GOLF_DATA_LOADED) 
+         golf_thread_timer_wait(&_data_thread_timer, 10000000);
++#endif
+     pixel_pack->texture = golf_data_get_texture(texture_path);
+     pixel_pack->tile_size = (float)json_object_get_number(obj, "tile_size");
+     pixel_pack->tile_padding = (float)json_object_get_number(obj, "tile_padding");
+@@ -2207,8 +2209,10 @@ static bool _golf_ui_layout_load(void *ptr, const char *path, char *data, int da
+     }
+     for (int i = 0; i < deps.length; i++) {
+         _golf_data_thread_load_file(deps.data[i]);
++#ifndef GOLF_WEB_SINGLE_THREAD
+         while (golf_data_get_load_state(deps.data[i].path) != GOLF_DATA_LOADED)
+             golf_thread_timer_wait(&_data_thread_timer, 10000000);
++#endif
+     }
+     vec_deinit(&deps);
+ 
+@@ -2701,8 +2705,10 @@ static bool _golf_level_load(void *ptr, const char *path, char *data, int data_l
+         }
+         for (int i = 0; i < level->deps.length; i++) {
+             _golf_data_thread_load_file(level->deps.data[i]);
++#ifndef GOLF_WEB_SINGLE_THREAD
+             while (golf_data_get_load_state(level->deps.data[i].path) != GOLF_DATA_LOADED) 
+                 golf_thread_timer_wait(&_data_thread_timer, 10000000);
++#endif
+         }
+     }
+ 
+@@ -2965,6 +2971,7 @@ static bool _golf_static_data_load(void *ptr, const char *path, char *data, int
+         }
+     }
+ 
++#ifndef GOLF_WEB_SINGLE_THREAD
+     while (true) {
+         bool all_loaded = true;
+         for (int i = 0; i < static_data->data_paths.length; i++) {
+@@ -2976,6 +2983,8 @@ static bool _golf_static_data_load(void *ptr, const char *path, char *data, int
+         golf_thread_timer_wait(&_data_thread_timer, 10000000);
+     }
+ 
++#endif
++
+     json_value_free(val);
+ 
+     return true;
+@@ -3336,9 +3345,17 @@ static void _golf_data_thread_load_file(golf_file_t file) {
+ 
+         loader->load_fn(golf_data.ptr, file.path, data, data_len, meta_data, meta_data_len);
+ 
++#ifdef GOLF_WEB_SINGLE_THREAD
++        if (loader->finalize_fn) {
++            loader->finalize_fn(golf_data.ptr);
++        }
++        // Recursive loads can resize the map, so look up this entry again.
++        map_get(&_loaded_data, file.path)->is_loaded = true;
++#else
+         golf_mutex_lock(&_file_events_lock);
+         vec_push(&_file_events, _file_event(FILE_LOADED, file));
+         golf_mutex_unlock(&_file_events_lock);
++#endif
+ 
+         golf_free(meta_data);
+     }
+@@ -3348,6 +3365,7 @@ static void _golf_data_thread_load_file(golf_file_t file) {
+     golf_free(data);
+ }
+ 
++#ifndef GOLF_WEB_SINGLE_THREAD
+ static golf_thread_result_t _golf_data_thread_fn(void *udata) {
+     GOLF_UNUSED(udata);
+ 
+@@ -3385,6 +3403,8 @@ static golf_thread_result_t _golf_data_thread_fn(void *udata) {
+     return GOLF_THREAD_RESULT_SUCCESS;
+ }
+ 
++#endif
++
+ void golf_data_turn_off_reload(const char *ext) {
+     for (int i = 0; i < (int) (sizeof(_loaders) / sizeof(_loaders[0])); i++) {
+         _data_loader_t *loader = &_loaders[i];
+@@ -3422,12 +3442,21 @@ void golf_data_init(void) {
+     golf_dir_recurse("data", _golf_data_handle_file, &push_events); 
+     qsort(_seen_files.data, _seen_files.length, sizeof(golf_file_t), _file_alpha_cmp);
+ 
++#ifndef GOLF_WEB_SINGLE_THREAD
+     golf_thread_create(_golf_data_thread_fn, NULL, "_golf_data_thread_fn");
++#endif
+ }
+ 
+ void golf_data_update(float dt) {
+     GOLF_UNUSED(dt);
+ 
++#ifdef GOLF_WEB_SINGLE_THREAD
++    for (int i = 0; i < _files_to_load.length; i++) {
++        _golf_data_thread_load_file(_files_to_load.data[i]);
++    }
++    _files_to_load.length = 0;
++#endif
++
+     golf_mutex_lock(&_file_events_lock);  
+     for (int i = 0; i < _file_events.length; i++) {
+         _file_event_t event = _file_events.data[i];
+@@ -3513,6 +3542,12 @@ void golf_data_update(float dt) {
+ }
+ 
+ void golf_data_load(const char *path, bool load_async) {
++#ifdef GOLF_WEB_SINGLE_THREAD
++    if (!load_async) {
++        _golf_data_thread_load_file(golf_file(path));
++        return;
++    }
++#endif
+     golf_mutex_lock(&_files_to_load_lock);
+     vec_push(&_files_to_load, golf_file(path));
+     golf_mutex_unlock(&_files_to_load_lock);

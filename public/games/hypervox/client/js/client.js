@@ -98,9 +98,7 @@ clientGame.menu.pauseMenu.selectableElements[4].pressButton = () => { clientGame
 
 clientGame.menu.pauseMenu.selectableElements[0].pressButton = () => {
     clientGame.menu.hide()
-    setTimeout(()=>{
-        clientGame.lockCursor()
-    }, 100)
+    clientGame.lockCursor()
 }
 
 //////////////////////////////////////////////////////////

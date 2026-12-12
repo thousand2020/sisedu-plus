@@ -90,7 +90,7 @@
         </header>
         <section class="catalog" id="game-section" aria-labelledby="catalog-title">
             <h2 id="catalog-title">Choose a game</h2>
-            <p>Choose a game to play. Each game starts muted.</p>
+            <p>Choose a game to play.</p>
             <div class="game-picker">
                 <label for="game-select">Game</label>
                 <select id="game-select" aria-controls="game-player">
@@ -102,6 +102,12 @@
                     <option value="wbwwb">We Become What We Behold</option>
                     <option value="trust">The Evolution of Trust</option>
                     <option value="crowds">The Wisdom and/or Madness of Crowds</option>
+                    <option value="hypervox">HyperVox</option>
+                    <option value="arcade-3d">Arcade 3D</option>
+                    <option value="clone-dash">Clone Dash</option>
+                    <option value="open-golf">Open Golf</option>
+                    <option value="word-game">Word Game</option>
+                    <option value="rota">ROTA: Bend Gravity</option>
                 </select>
             </div>
             <div class="player-controls" id="player-controls" hidden>
@@ -111,21 +117,7 @@
                 <a id="game-credits">Game credits and source</a>
             </div>
             <p id="game-note" hidden></p>
-            <iframe id="game-player" title="Game player" sandbox="allow-scripts" allow="autoplay; fullscreen" hidden></iframe>
-        </section>
-        <section class="catalog" aria-labelledby="standalone-games-title">
-            <h2 id="standalone-games-title">More open-source games</h2>
-            <p>These games open in a new tab on sisedu-plus.</p>
-            <ul>
-                <li><a href="/games/open-golf/" target="_blank" rel="noopener noreferrer">Open Golf</a>
-                    · 3D minigolf · <a href="https://github.com/mgerdes/Open-Golf" aria-label="Open Golf source on GitHub">Source</a></li>
-                <li><a href="/games/hypervox/" target="_blank" rel="noopener noreferrer">HyperVox</a>
-                    · 3D voxel sandbox · <a href="https://github.com/CaperCube/HyperVox" aria-label="HyperVox source on GitHub">Source</a></li>
-                <li><a href="/games/arcade-3d/" target="_blank" rel="noopener noreferrer">Arcade 3D</a>
-                    · Five 3D games · <a href="https://github.com/webgl-games/arcade-3d" aria-label="Arcade 3D source on GitHub">Source</a></li>
-                <li><a href="/games/clone-dash/" target="_blank" rel="noopener noreferrer">Clone Dash</a>
-                    · Geometry Dash–style platformer · <a href="https://github.com/royashbrook/clonedash" aria-label="Clone Dash source on GitHub">Source</a></li>
-            </ul>
+            <iframe id="game-player" title="Game player" sandbox="allow-scripts" allow="autoplay; fullscreen; gamepad" hidden></iframe>
         </section>
     </main>
     <script>
@@ -138,6 +130,23 @@
         const restartButton = document.querySelector("#restart-game");
         const gameCredits = document.querySelector("#game-credits");
         const gameNote = document.querySelector("#game-note");
+        const frameSandboxes = {
+            "open-golf": "allow-scripts allow-same-origin",
+            hypervox: "allow-scripts allow-same-origin allow-pointer-lock allow-downloads",
+            "arcade-3d": "allow-scripts allow-pointer-lock",
+            "clone-dash": "allow-scripts allow-same-origin allow-downloads allow-popups",
+        };
+        const itchGames = {
+            "word-game": {
+                player: "https://html-classic.itch.zone/html/5113190/index.html",
+                page: "https://screensmith.itch.io/word-game",
+            },
+            rota: {
+                player: "https://html-classic.itch.zone/html/13316833-1358029/index.html",
+                page: "https://harmonymonroe.itch.io/rota",
+            },
+        };
+        const sharedAudioGames = new Set(["wbwwb", "trust", "crowds"]);
         let muted = true;
 
         function openGame() {
@@ -147,13 +156,17 @@
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
             const boardGame = game === "chess" || game === "checkers";
-            audioButton.hidden = boardGame || game === "2048" || game === "hextris";
+            const itchGame = itchGames[game];
+            audioButton.hidden = !sharedAudioGames.has(game);
             gameNote.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
             gameNote.hidden = !gameNote.textContent;
             gameCredits.hidden = game === "checkers";
-            gameCredits.href = `/games/${boardGame ? "board" : game}/CREDITS.txt`;
+            gameCredits.textContent = itchGame ? "Official itch.io page" : "Game credits and source";
+            gameCredits.href = itchGame?.page || `/games/${boardGame ? "board" : game}/CREDITS.txt`;
             gamePlayer.title = title;
-            gamePlayer.src = boardGame ? `/games/board/?game=${game}` : `/games/${game}/`;
+            gamePlayer.setAttribute("sandbox", itchGame ? "allow-scripts allow-same-origin allow-pointer-lock" :
+                frameSandboxes[game] || "allow-scripts");
+            gamePlayer.src = itchGame?.player || (boardGame ? `/games/board/?game=${game}` : `/games/${game}/`);
             gamePlayer.hidden = false;
             playerControls.hidden = false;
         }

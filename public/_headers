@@ -21,8 +21,6 @@
   Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
 
 /games/open-golf/*
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: require-corp
   Content-Security-Policy: sandbox allow-scripts allow-same-origin; connect-src 'self'
 
 /games/hypervox/*

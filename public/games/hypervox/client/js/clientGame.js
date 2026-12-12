@@ -171,29 +171,31 @@ class ClientGame {
             this.menu.optionsMenu.selectableElements[3].update(5)
         }
 
+        const setInputFocus = (focused) => {
+            Buttons.isInputFocused = focused;
+            if (!focused) releaseAllButtons();
+            $("#chat-window").classList.toggle("noBG", focused);
+            $("#chat-input").classList.toggle("noBG", focused);
+        };
+
+        document.addEventListener("pointerlockchange", () => {
+            setInputFocus(document.pointerLockElement === this.canvas);
+        });
+
         this.unlockCursor = () => {
-            // Unlock cursor (without pressing escape)
-            document.exitPointerLock = document.exitPointerLock || document.mozExitPointerLock
-            document.exitPointerLock()
-
-            Buttons.isInputFocused = false
-            releaseAllButtons()
-
-            // Change chat style
-            $("#chat-window").classList.remove("noBG")
-            $("#chat-input").classList.remove("noBG")
-        }
+            if (document.pointerLockElement === this.canvas) document.exitPointerLock();
+            setInputFocus(false);
+        };
 
         this.lockCursor = () => {
-            // Lock cursor
-            this.canvas.requestPointerLock = this.canvas.requestPointerLock || this.canvas.mozRequestPointerLock
-            this.canvas.requestPointerLock()
-            Buttons.isInputFocused = true
+            if (document.pointerLockElement === this.canvas) return;
+            this.canvas.requestPointerLock()?.catch(() => setInputFocus(false));
+        };
 
-            // Change chat style
-            $("#chat-window").classList.add("noBG")
-            $("#chat-input").classList.add("noBG")
-        }
+        this.canvas.addEventListener("pointerdown", (event) => {
+            if (this.scene && event.button === 0) this.lockCursor();
+        });
+        this.canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 
         Buttons.escape.onPress = Buttons.tab.onPress = (e) => {
             e.preventDefault()
@@ -621,15 +623,6 @@ class ClientGame {
 
         // Init scene
         this.scene = DefaultScene(this.engine)
-        // Lock cursor to game (release with escape key)
-        this.scene.onPointerDown = (evt) => { if (evt.button === 0) {
-            this.lockCursor()
-
-            // To unlock (without pressing escape)
-            // document.exitPointerLock = document.exitPointerLock || document.mozExitPointerLock
-            // document.exitPointerLock()
-        }}
-
         // Create world border mesh
         const worldBorderMesh = this.meshGen.createWorldBorders(this.clientWorld, this.scene)
 

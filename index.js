@@ -10,8 +10,6 @@ app.get("/games", (req, res) => {
 
 const standaloneGameHeaders = {
     "open-golf": {
-        "Cross-Origin-Opener-Policy": "same-origin",
-        "Cross-Origin-Embedder-Policy": "require-corp",
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; connect-src 'self'",
     },
     hypervox: {

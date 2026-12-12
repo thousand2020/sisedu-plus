@@ -1,4 +1,11 @@
 Source: https://github.com/mgerdes/Open-Golf/tree/b9029f1e80c3110ae3d4fc9300854bdaeef96508
 Original release: https://mgerdes.github.io/minigolf.html
 License: LICENSE.txt (MIT)
-Uses assets from the published browser build. See the upstream README for dependency credits.
+Built from the source revision above with Emscripten 3.1.28. Apply
+single-thread.patch at that revision, then run:
+
+  emcmake cmake -S . -B out/web -DCMAKE_BUILD_TYPE=Release
+  cmake --build out/web --target golf
+
+The generated golf.js and golf.wasm are used with this site's index.html.
+See the upstream README for dependency credits.

@@ -7,53 +7,36 @@
 </p>
 
 <p align="center">
-  <a href="https://sisedu-plus.thousandguy.fyi">Open on Cloudflare Workers</a> ·
-  <a href="https://sisedu-plus.onrender.com">Open on Render</a> ·
-  <a href="https://sisedu-plus.thousandguy.fyi/games">Play browser games</a>
+  <a href="https://sisedu-plus.thousandguy.fyi"><img alt="Website" src="https://img.shields.io/badge/website-sisedu--plus-blue"></a>
+  <a href="https://github.com/thousand2020/sisedu-plus/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/thousand2020/sisedu-plus"></a>
+  <a href="https://github.com/thousand2020/sisedu-plus/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/thousand2020/sisedu-plus"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/thousand2020/sisedu-plus"></a>
 </p>
 
 <p align="center">
-  <a href="#screenshots">Screenshots</a> ·
-  <a href="#features">Features</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="#run-locally">Run locally</a> ·
+  <a href="#get-started">Get started</a> ·
   <a href="#faq">FAQ</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 ---
 
-> [!IMPORTANT]
-> Your school credentials and session cookies pass through the proxy. Read [Privacy](#privacy) before signing in.
-
-## Screenshots
-
-| Games catalog | 2048 |
-| :---: | :---: |
-| <img src="assets/games-mobile.jpg" alt="Mobile games catalog with the game selector and open-source game links" width="270"> | <img src="assets/2048-mobile.jpg" alt="2048 on a phone with a four-by-four board, score, and New Game button" width="270"> |
-
-## Features
-
-- **School portal access.** Open either deployment and sign in with your school account and password.
-- **Browser games.** Play 2048, Hextris, chess, and other games directly in the catalog, or open one of the locally hosted standalone games. [Open the games catalog](https://sisedu-plus.thousandguy.fyi/games)
-- **Two hosting options.** The same project runs as a Cloudflare Worker and as a Node.js service on Render.
-
 ## Privacy
 
 **Your username, password, and session cookies pass through the proxy** on their way to the school portal. The proxy code does not log or store them. Render and Cloudflare may keep basic request logs.
 
-Use the official portal to sign in directly or change your school password. [Official SIS Education portal](https://www.sisedu.org)
+You can also sign in directly at the [official school portal](https://www.sisedu.org).
 
-## Run locally
+## Get started
 
-From the repository root, install the dependencies and start the Node.js proxy.
+Choose a host to open sisedu-plus.
 
-```sh
-npm install
-npm start
-```
+- [Open sisedu-plus](https://sisedu-plus.thousandguy.fyi)
+- [Open on Render](https://sisedu-plus.onrender.com)
+- [Play browser games](https://sisedu-plus.thousandguy.fyi/games)
 
-The proxy listens on [http://localhost:3000](http://localhost:3000). The Cloudflare Worker entry point is in [src/index.js](src/index.js), with configuration in [wrangler.toml](wrangler.toml).
+Sign in with your school account and password. To change your password, use the [official school portal](https://www.sisedu.org).
 
 ## FAQ
 

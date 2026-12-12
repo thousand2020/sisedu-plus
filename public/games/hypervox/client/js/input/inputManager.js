@@ -229,8 +229,11 @@ const Buttons = {
 
 document.addEventListener('keydown', KeyDown);
 document.addEventListener('keyup', KeyUp);
-document.addEventListener('mousedown', MouseDown);
-document.addEventListener('mouseup', MouseUp);
+// Babylon can cancel pointer events before the browser generates mouse events.
+document.addEventListener("pointerdown", MouseDown, true);
+document.addEventListener("pointerup", MouseUp, true);
+document.addEventListener("pointercancel", releaseAllButtons);
+window.addEventListener("blur", releaseAllButtons);
 document.addEventListener('wheel', MouseScroll);
 
 function KeyDown(e) {
