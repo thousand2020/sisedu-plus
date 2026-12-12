@@ -30,7 +30,7 @@
   Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-downloads allow-popups; connect-src 'self'
 
 /games/connect-four/*
-  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self'
+  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com
 
 /games/delcard/*
   Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com

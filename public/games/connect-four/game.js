@@ -345,17 +345,16 @@
   }
   modeSel.addEventListener("change", () => {
     setMode(modeSel.value);
-    if (mode === "online") link.host();
+    if (mode === "online") link.menu();
   });
 
   const link = Net.attach({
     container: document.querySelector(".game-controls"),
-    onJoin: () => setMode("online"),
     onOpen: () => applyMode(),
     onMessage: (msg) => {
       if (mode !== "online") return;
       if (msg.t === "new") reset();
-      else if (msg.t === "move" && !gameOver && current !== humanIs && !playMove(msg.c)) {
+      else if (msg.t === "move" && Number.isInteger(msg.c) && msg.c >= 0 && msg.c < COLS && !gameOver && current !== humanIs && !playMove(msg.c)) {
         statusEl.textContent = "Out of sync. Press new game.";
       }
     },

@@ -16,7 +16,7 @@ const standaloneGameHeaders = {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'none'",
     },
     "connect-four": {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self'",
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com",
     },
     delcard: {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com",
