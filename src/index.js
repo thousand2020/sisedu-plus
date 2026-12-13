@@ -21,6 +21,16 @@ export default {
         const url = new URL(req.url);
 
         if ((req.method === "GET" || req.method === "HEAD") &&
+            (url.pathname === "/plus/settings" || url.pathname === "/plus/settings/")) {
+            return new Response(null, { status: 308, headers: { Location: "/settings/plus" } });
+        }
+
+        if ((req.method === "GET" || req.method === "HEAD") &&
+            (url.pathname === "/settings/plus" || url.pathname === "/settings/plus/")) {
+            return new Response(null, { status: 302, headers: { Location: "/settings?sisedu-plus=1" } });
+        }
+
+        if ((req.method === "GET" || req.method === "HEAD") &&
             (url.pathname === "/games" || url.pathname === "/games/")) {
             url.pathname = "/games/";
             return env.ASSETS.fetch(new Request(url, req));
@@ -35,7 +45,7 @@ export default {
         // The assets binding serves files relative to public/.
         if (url.pathname.startsWith("/plus/")) {
             const assetPath = url.pathname.slice("/plus".length);
-            if (!["/skin.js", "/skin.css", "/early.js"].includes(assetPath)) {
+            if (!["/skin.js", "/skin.css", "/early.js", "/sisedu-plus.svg"].includes(assetPath)) {
                 return new Response(null, { status: 404 });
             }
             url.pathname = assetPath;

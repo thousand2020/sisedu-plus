@@ -4,6 +4,14 @@ const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middl
 const TARGET = "https://www.sisedu.org";
 const app = express();
 
+app.get("/plus/settings", (req, res) => {
+    res.redirect(308, "/settings/plus");
+});
+
+app.get("/settings/plus", (req, res) => {
+    res.redirect("/settings?sisedu-plus=1");
+});
+
 app.get("/games", (req, res) => {
     res.sendFile("games/index.html", { root: __dirname + "/public" });
 });

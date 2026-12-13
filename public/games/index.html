@@ -82,7 +82,7 @@
 <body>
     <main>
         <header>
-            <a href="/">Back to sisedu-plus</a>
+            <a id="back-to-sisedu" href="/">Back to sisedu-plus</a>
             <h1>Games</h1>
             <p>Play browser games right here.</p>
         </header>
@@ -119,6 +119,10 @@
         </section>
     </main>
     <script>
+        if (window.frameElement?.classList.contains("plus-editor-games-frame")) {
+            document.querySelector("#back-to-sisedu").hidden = true;
+        }
+
         const fullscreenButton = document.querySelector("#toggle-fullscreen");
         const exitExpandedButton = document.querySelector("#exit-expanded-game");
         const gameSelect = document.querySelector("#game-select");

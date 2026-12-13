@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+    <title>Sisedu plus sequoia icon</title>
+    <ellipse cx="9.5" cy="10.5" rx="1.75" ry="2.5"/>
+    <path d="M9.5 8h6.25a2.4 2.4 0 0 1 .12 4.8l-6.37.2"/>
+    <path d="m15.75 8 2.4-2.25.45 1.6 1.95-.95.3 1.85L22.5 10.4l-1.65 2.15-.3 1.85-1.95-.95-.45 1.6-2.28-2.25"/>
+    <ellipse cx="4.4" cy="14" rx="2" ry="1.2"/>
+    <path d="M2.4 14v2.3L1.5 19h5.8l-.9-2.7V14"/>
+</svg>
