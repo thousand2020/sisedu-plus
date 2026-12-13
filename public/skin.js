@@ -8,12 +8,17 @@ function updatePortalPage() {
     if (location.pathname === "/login" || location.pathname === "/login/") {
         document.querySelectorAll('div[class="relative my-6"]').forEach((div) => div.remove());
     }
+    if (editorRoute.test(location.pathname)) {
+        document.querySelectorAll(".fixed.bottom-4.right-4.bg-red-50, .plus-editor-warning").forEach((status) => {
+            status.classList.toggle("plus-editor-warning", status.textContent.includes("Not saved yet - changes may be lost"));
+        });
+    }
     addPlusSettingsLinks();
     updatePlusSettingsPanel();
     addEditorGamesOption();
 }
 
-const editorGamesPreference = "sisedu-plus:editor-games";
+const preferences = window.siseduPlus;
 const plusSettingsUrl = "/settings?sisedu-plus=1";
 const notificationSettingsLinks = 'a[href="/settings/notifications"], a[href="/settings/notifications/"]';
 const settingsOverviewRoute = /^\/settings\/?$/;
@@ -28,13 +33,7 @@ function plusSettingsIcon(badge) {
 }
 
 function loadEditorGamesPreference() {
-    try {
-        editorGamesEnabled = localStorage.getItem(editorGamesPreference) !== "off";
-    } catch {
-        // Keep the current value if browser storage is unavailable.
-    }
-    const toggle = document.getElementById("plus-editor-games-toggle");
-    if (toggle) toggle.checked = editorGamesEnabled;
+    editorGamesEnabled = preferences.enabled("editor-games");
     addEditorGamesOption();
 }
 
@@ -66,7 +65,7 @@ function addPlusSettingsLinks() {
                         ${plusSettingsIcon(overview)}
                         <span>
                             <span class="plus-settings-link-label">Sisedu plus Settings</span>
-                            ${overview ? '<small>Manage the Games option in Editor Settings</small>' : ""}
+                            ${overview ? '<small>Appearance, editor navigation and games</small>' : ""}
                         </span>
                     </span>`;
                 link.setAttribute("data-sveltekit-reload", "");
@@ -116,19 +115,35 @@ function updatePlusSettingsPanel() {
             <span aria-hidden="true">←</span> Back to Settings
         </a>
         <h1 id="plus-settings-heading">${plusSettingsIcon(true)} Sisedu plus Settings</h1>
+        <section class="plus-settings-section" aria-labelledby="plus-appearance-heading">
+            <h2 id="plus-appearance-heading">Appearance</h2>
+            <label class="plus-settings-toggle">
+                <span>Dark mode</span>
+                <input type="checkbox" role="switch" data-preference="dark">
+            </label>
+        </section>
         <section class="plus-settings-section" aria-labelledby="plus-editor-settings-heading">
             <h2 id="plus-editor-settings-heading">Editor Settings</h2>
             <label class="plus-settings-toggle">
+                <span>Allow browser Back to leave the editor</span>
+                <input type="checkbox" role="switch" data-preference="back">
+            </label>
+            <label class="plus-settings-toggle">
+                <span>Warn about unsaved editor changes</span>
+                <input type="checkbox" role="switch" data-preference="warnings">
+            </label>
+            <label class="plus-settings-toggle">
                 <span>Show Games in Editor Settings</span>
-                <input type="checkbox" role="switch" id="plus-editor-games-toggle">
+                <input type="checkbox" role="switch" id="plus-editor-games-toggle" data-preference="editor-games">
             </label>
         </section>`;
-    panel.querySelector("input").checked = editorGamesEnabled;
     pane.append(panel);
+    preferences.refresh();
     pane.classList.add("plus-settings-pane-active");
 }
 
 function closeEditorGames() {
+    document.querySelectorAll(".plus-editor-games-compact").forEach((panel) => panel.remove());
     document.querySelectorAll(".plus-editor-games-frame").forEach((frame) => frame.remove());
     document.querySelectorAll(".plus-editor-games-option[aria-current]").forEach((button) => {
         button.classList.remove("current");
@@ -151,7 +166,9 @@ function addEditorGamesOption() {
     }
 
     document.querySelectorAll(".plus-editor-games-frame").forEach((frame) => {
-        if (!frame.parentElement.querySelector(".plus-editor-games-option")) frame.remove();
+        if (!frame.closest(".settings-body")?.querySelector(".plus-editor-games-option")) {
+            (frame.closest(".plus-editor-games-compact") || frame).remove();
+        }
     });
     if (!document.querySelector(".plus-editor-games-frame") &&
         document.querySelector(".plus-editor-games-option[aria-current], [data-plus-editor-previous-category]")) {
@@ -193,15 +210,31 @@ function addEditorGamesOption() {
 
         button.addEventListener("click", () => {
             if (!editorGamesEnabled || !editorRoute.test(location.pathname)) return;
-            const detail = nav.closest(".settings-body").querySelector(":scope > .detail");
-            if (!detail || detail.parentElement.querySelector(".plus-editor-games-frame")) return;
+            const body = nav.closest(".settings-body");
+            if (!body || body.querySelector(".plus-editor-games-frame")) return;
 
             const frame = document.createElement("iframe");
             frame.className = "plus-editor-games-frame";
             frame.title = "Games";
             frame.src = "/games";
             frame.allow = "autoplay; fullscreen";
-            detail.after(frame);
+            const detail = body.querySelector(":scope > .detail");
+            if (detail) {
+                detail.append(frame);
+            } else {
+                const panel = document.createElement("div");
+                panel.className = "plus-editor-games-compact";
+                const back = document.createElement("button");
+                back.type = "button";
+                back.textContent = "‹ Settings categories";
+                back.addEventListener("click", () => {
+                    closeEditorGames();
+                    button.focus();
+                });
+                panel.append(back, frame);
+                body.append(panel);
+                back.focus();
+            }
             const previous = nav.querySelector(currentEditorCategory);
             if (previous) {
                 previous.setAttribute("data-plus-editor-previous-category", "");
@@ -228,17 +261,18 @@ document.addEventListener("input", (event) => {
 });
 document.addEventListener("change", (event) => {
     const toggle = event.target;
-    if (!(toggle instanceof HTMLInputElement) || toggle.id !== "plus-editor-games-toggle") return;
+    if (!(toggle instanceof HTMLInputElement) || !toggle.matches(".plus-settings-panel input[data-preference]")) return;
     try {
-        localStorage.setItem(editorGamesPreference, toggle.checked ? "on" : "off");
-        editorGamesEnabled = toggle.checked;
+        localStorage.setItem("sisedu-plus:" + toggle.dataset.preference, toggle.checked ? "on" : "off");
+        preferences.refresh();
+        loadEditorGamesPreference();
     } catch {
-        toggle.checked = editorGamesEnabled;
+        preferences.refresh();
         window.alert("Your browser blocked storage. The preference could not be saved.");
     }
 });
 window.addEventListener("storage", (event) => {
-    if (event.key === editorGamesPreference || event.key === null) loadEditorGamesPreference();
+    if (event.key === "sisedu-plus:editor-games" || event.key === null) loadEditorGamesPreference();
 });
 window.addEventListener("pageshow", loadEditorGamesPreference);
 window.addEventListener("popstate", updatePortalPage);

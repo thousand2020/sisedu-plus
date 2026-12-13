@@ -226,8 +226,15 @@
     }
 }
 
-.settings-body:has(> .plus-editor-games-frame) > .detail {
-    display: none;
+.settings-body > .detail:has(> .plus-editor-games-frame) {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+}
+
+.settings-body > .detail:has(> .plus-editor-games-frame) > :not(.plus-editor-games-frame) {
+    visibility: hidden;
 }
 
 .plus-editor-games-icon {
@@ -242,9 +249,119 @@
 }
 
 .plus-editor-games-frame {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
-    min-width: 0;
-    height: min(65vh, 42rem);
+    height: 100%;
     border: 0;
+}
+
+.settings-body:has(> .plus-editor-games-compact) {
+    position: relative;
+}
+
+.settings-body:has(> .plus-editor-games-compact) > .navigation {
+    visibility: hidden;
+}
+
+.plus-editor-games-compact {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: Canvas;
+}
+
+.plus-editor-games-compact > button {
+    justify-self: start;
+    margin: 0.5rem;
+    padding: 0.5rem;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.plus-editor-games-compact > .plus-editor-games-frame {
+    position: static;
+    min-height: 0;
+}
+
+.plus-settings-section + .plus-settings-section,
+.plus-settings-toggle + .plus-settings-toggle {
+    margin-top: 1rem;
+}
+
+/* The editor reuses its floating status box for both saving and unsaved work. */
+.plus-hide-unsaved .plus-editor-warning {
+    display: none !important;
+}
+
+html.plus-dark {
+    color-scheme: dark;
+    --plus-page: #101722;
+    --plus-surface: #1b2535;
+    --plus-raised: #263448;
+    --plus-line: #3a495f;
+    --plus-ink: #edf2f9;
+    --plus-muted: #b6c5d9;
+    --plus-accent: #ffb47d;
+    background: var(--plus-page);
+    color: var(--plus-ink);
+}
+
+.plus-dark :is(body, main, .bg-slate-50, .bg-gray-50, .bg-zinc-50, .bg-neutral-50) {
+    background-color: var(--plus-page);
+    color: var(--plus-ink);
+}
+
+.plus-dark :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, dialog,
+    .settings-shell, .settings-shell .settings-header, .settings-shell .detail,
+    .plus-settings-section, .plus-settings-card, .plus-editor-games-compact) {
+    background-color: var(--plus-surface) !important;
+    color: var(--plus-ink);
+}
+
+.plus-dark :is(.bg-gray-100, .bg-slate-100, .bg-slate-200, .bg-gray-200,
+    .settings-shell .navigation, .settings-shell .search, .settings-shell .segmented,
+    .plus-settings-card:hover, .hover\:bg-gray-50:hover, .hover\:bg-slate-50:hover,
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select) {
+    background-color: var(--plus-raised) !important;
+    color: var(--plus-ink);
+}
+
+.plus-dark :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100,
+    .border-slate-200, .border-slate-300, .plus-settings-card, .plus-settings-section,
+    .plus-settings-toggle, .settings-shell .settings-header, .settings-shell .navigation,
+    .settings-shell .setting-section, .settings-shell .setting-toggle) {
+    border-color: var(--plus-line);
+}
+
+.plus-dark :is(.text-black, .text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700,
+    .text-gray-950, .text-gray-900, .text-gray-800, .text-gray-700, .plus-settings-panel h1,
+    .plus-settings-link, .plus-settings-card .plus-settings-link-label,
+    .settings-shell h2, .settings-shell h3, .settings-shell strong, .settings-shell .nav-item) {
+    color: var(--plus-ink) !important;
+}
+
+.plus-dark :is(.text-slate-600, .text-slate-500, .text-slate-400, .text-gray-600, .text-gray-500,
+    .text-gray-400, .plus-settings-back, .plus-settings-card small, .settings-shell small,
+    .settings-shell p, .plus-settings-link:not(.plus-settings-card) .plus-settings-icon) {
+    color: var(--plus-muted) !important;
+}
+
+.plus-dark :is(.bg-orange-50, .bg-orange-100, .plus-settings-link[aria-current],
+    .plus-settings-link:not(.plus-settings-card):hover, .hover\:bg-orange-50:hover) {
+    background-color: #492d22;
+    color: var(--plus-accent) !important;
+}
+
+.plus-dark :is(.text-orange-500, .text-orange-600, .text-orange-700, .plus-settings-back:hover) {
+    color: var(--plus-accent) !important;
+}
+
+.plus-dark .settings-shell :is(.nav-item.current, .segmented button[aria-pressed="true"]) {
+    background: var(--plus-raised);
+    border-color: #9e94ff;
+    color: var(--plus-ink);
 }

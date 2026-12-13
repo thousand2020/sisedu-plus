@@ -1,28 +1,32 @@
-//runs before the portal's own scripts (not deferred, so it loads first)
-//stops the editor's back-button guard from bouncing you back in
-const EDITOR = "/student/editor"; //TODO: confirm/replace with the real editor path
-const inEditor = () => location.pathname.startsWith(EDITOR);
-let wasEditor = inEditor();
-
-//keep track when the portal navigates by itself
-for (const fn of ["pushState", "replaceState"]) {
-    const orig = history[fn];
-    history[fn] = function (...args) {
-        const r = orig.apply(this, args);
-        wasEditor = inEditor();
-        return r;
+(() => {
+    const defaults = {
+        dark: false,
+        back: true,
+        warnings: false,
+        "editor-games": true,
     };
-}
 
-//back/forward: if we're leaving the editor, bypass the router
-window.addEventListener(
-    "popstate",
-    (e) => {
-        if (wasEditor && !inEditor()) {
-            e.stopImmediatePropagation();
-            location.reload(); //loads the page you went back to, for real
+    function enabled(name) {
+        try {
+            const value = localStorage.getItem("sisedu-plus:" + name);
+            if (value === "on" || value === "off") return value === "on";
+        } catch {
+            // Storage may be unavailable in a restricted browser profile.
         }
-        wasEditor = inEditor();
-    },
-    true
-);
+        return defaults[name];
+    }
+
+    function refresh() {
+        const root = document.documentElement;
+        root.classList.toggle("plus-dark", enabled("dark"));
+        root.classList.toggle("plus-hide-unsaved", !enabled("warnings"));
+        document.querySelectorAll(".plus-settings-panel input[data-preference]").forEach((input) => {
+            input.checked = enabled(input.dataset.preference);
+        });
+    }
+
+    window.siseduPlus = { enabled, refresh };
+    window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
+    refresh();
+})();

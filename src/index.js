@@ -1,3 +1,4 @@
+import configureEditorNavigation from "./editor-navigation.cjs";
 //edited to work with cloudflare worker
 const TARGET = "https://www.sisedu.org";
 
@@ -90,6 +91,7 @@ export default {
         let body = await res.text();
         body = body.split(TARGET).join(publicUrl); //make absolute links point at the proxy
 
+        if (isJs) body = configureEditorNavigation(body);
         if (isHtml) {
             //early.js goes first in <head>, so it runs before the portal's own scripts
             body = body.replace(/<head[^>]*>/, (m) => m + '<script src="/plus/early.js"></script>');

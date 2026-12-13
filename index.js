@@ -1,3 +1,4 @@
+const configureEditorNavigation = require("./src/editor-navigation.cjs");
 const express = require("express");
 const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middleware");
 
@@ -100,7 +101,9 @@ app.use(
             let body = buffer.toString("utf8");
             body = body.split(TARGET).join(publicUrl); //point absolute links at the proxy
 
+            if (isJs) body = configureEditorNavigation(body);
             if (isHtml) {
+                body = body.replace(/<head[^>]*>/, (tag) => tag + '<script src="/plus/early.js"></script>');
                 const inject =
                 '<link rel="stylesheet" href="/plus/skin.css">' +
                 '<script src="/plus/skin.js" defer></script>';

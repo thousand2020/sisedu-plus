@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#FFCBAA">
+    <script src="/plus/early.js"></script>
     <title>Games · sisedu-plus</title>
     <style>
         :root {
@@ -15,6 +16,18 @@
             --border: #C4967B;
         }
 
+        :root.plus-dark {
+            color-scheme: dark;
+            --background: #111827;
+            --surface: #1e293b;
+            --heading: #f1f5f9;
+            --subtitle: #cbd5e1;
+            --peach: #713f2b;
+            --border: #94634a;
+        }
+        .plus-dark a { color: #fdba8c; }
+        .plus-dark :focus-visible { outline-color: #fdba8c; }
+        .plus-dark iframe { background: var(--surface); }
         * { box-sizing: border-box; }
         body {
             margin: 0;
@@ -52,7 +65,7 @@
         iframe {
             display: block;
             width: 100%;
-            height: clamp(24rem, 75vh, 44rem);
+            height: var(--inline-game-height, clamp(24rem, 75vh, 44rem));
             margin-top: 1rem;
             border: 1px solid var(--border);
             border-radius: .55rem;
@@ -139,24 +152,25 @@
             delcard: "allow-scripts allow-same-origin",
             "clone-dash": "allow-scripts allow-same-origin allow-downloads allow-popups",
         };
-        const sharedAudioGames = new Set(["wbwwb", "trust", "crowds"]);
         let muted = true;
+        let gameResizeObserver;
 
         function openGame() {
             const { value: game, textContent: title } = gameSelect.selectedOptions[0];
             if (!game) return;
+            gameResizeObserver?.disconnect();
+            gamePlayer.style.removeProperty("--inline-game-height");
             muted = true;
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
             const boardGame = game === "chess" || game === "checkers";
-            audioButton.hidden = !sharedAudioGames.has(game);
             gameNote.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
             gameNote.hidden = !gameNote.textContent;
             gameCredits.hidden = game === "checkers";
             gameCredits.href = `/games/${boardGame ? "board" : game}/CREDITS.txt`;
             gamePlayer.title = title;
             gamePlayer.setAttribute("sandbox", frameSandboxes[game] || "allow-scripts");
-            gamePlayer.src = boardGame ? `/games/board/?game=${game}` : `/games/${game}/`;
+            gamePlayer.src = boardGame ? `/games/board/?game=${game}` : `/games/${game}/?catalog=1`;
             gamePlayer.hidden = false;
             playerControls.hidden = false;
         }
@@ -164,13 +178,34 @@
         gameSelect.addEventListener("change", openGame);
 
         gamePlayer.addEventListener("load", () => {
-            if (gameSelect.value) audioButton.disabled = false;
+            if (gameSelect.value) {
+                sendAudioState();
+                audioButton.disabled = false;
+            }
+            gameResizeObserver?.disconnect();
+            gamePlayer.style.removeProperty("--inline-game-height");
+            if (gameSelect.value !== "connect-four") return;
+
+            // Measure the game itself because the document is at least as tall as the frame.
+            const content = gamePlayer.contentDocument?.querySelector("body.g-connect-four > main.wrap");
+            if (!content) return;
+            const fitGame = () => {
+                const height = Math.ceil(content.getBoundingClientRect().height);
+                gamePlayer.style.setProperty("--inline-game-height", `${height + 2}px`);
+            };
+            fitGame();
+            gameResizeObserver = new ResizeObserver(fitGame);
+            gameResizeObserver.observe(content);
         });
+
+        function sendAudioState() {
+            // A sandboxed frame has an opaque origin.
+            gamePlayer.contentWindow.postMessage({ type: "sisedu-game-audio", muted }, "*");
+        }
 
         audioButton.addEventListener("click", () => {
             muted = !muted;
-            // A sandboxed frame has an opaque origin.
-            gamePlayer.contentWindow.postMessage({ type: "sisedu-game-audio", muted }, "*");
+            sendAudioState();
             audioButton.textContent = muted ? "Unmute" : "Mute";
         });
 
