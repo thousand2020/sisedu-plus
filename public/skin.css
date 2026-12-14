@@ -658,3 +658,72 @@ html.plus-dark .bg-blue-500.text-white {
 html.plus-dark .bg-blue-200 {
     background-color: #244b78;
 }
+
+/* The student dashboard uses component colors outside the utility palette. */
+html.plus-dark .student-dashboard,
+html.plus-dark .student-dashboard :is(.dashboard-clock strong, .dashboard-support h2) {
+    color: var(--plus-ink);
+}
+
+html.plus-dark .student-dashboard :is(.dashboard-clock, .welcome-card, .dashboard-period-card,
+    .dashboard-card, .dashboard-notice, .dashboard-empty, .announcement-hero, .dashboard-pinned) {
+    background: var(--plus-surface);
+    border-color: var(--plus-line);
+    color: var(--plus-ink);
+}
+
+html.plus-dark .student-dashboard :is(.dashboard-date, .dashboard-header p, .dashboard-empty p,
+    .welcome-copy p, .period-card-time, .period-card-meta, .period-card-next, .period-card-next > span,
+    .section-header p, .dashboard-card p, .dashboard-notice p, .dashboard-support,
+    .ca-hero-preview, .ca-hero-meta, .hero-publish-time, .pinned-heading time, .pinned-copy p) {
+    color: var(--plus-muted);
+}
+
+html.plus-dark .student-dashboard :is(.period-card-orbit, .ca-hero-orbit, .card-orbit) {
+    background: var(--plus-raised);
+}
+
+html.plus-dark .student-dashboard :is(.dashboard-view-all, .dashboard-card:hover, .dashboard-pinned:hover) {
+    background: var(--plus-raised);
+    color: var(--plus-ink);
+    border-color: var(--plus-blue);
+}
+
+html.plus-dark .student-dashboard :is(.ca-link, .ca-hero-label, .welcome-copy svg,
+    .card-arrow, .notice-label, .dashboard-view-all:hover) {
+    color: var(--plus-blue);
+}
+
+html.plus-dark .student-dashboard :is(.clock-face, .period-card-status, .period-card-number,
+    .period-card-icon, .dashboard-icon.blue, .ca-hero-icon) {
+    background: var(--color-blue-50);
+    color: var(--plus-blue);
+}
+
+html.plus-dark .student-dashboard :is(.period-card-status.is-current, .dashboard-icon.green) {
+    background: var(--color-green-50);
+    color: var(--plus-green);
+}
+
+html.plus-dark .student-dashboard .dashboard-icon.purple {
+    background: var(--color-purple-50);
+    color: var(--plus-purple);
+}
+
+html.plus-dark .student-dashboard :is(.dashboard-icon.amber, .pinned-icon, .pinned-priority) {
+    background: var(--color-amber-50);
+    color: var(--plus-amber);
+}
+
+html.plus-dark .student-dashboard .pinned-heading {
+    color: var(--plus-accent);
+}
+
+html.plus-dark .student-dashboard .period-card-button {
+    background: #2459bd;
+    color: white;
+}
+
+html.plus-dark .student-dashboard .period-card-button:hover {
+    background: #1d4fae;
+}

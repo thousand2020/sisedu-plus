@@ -1,5 +1,7 @@
 const configureEditorNavigation = require("./src/editor-navigation.cjs");
 const express = require("express");
+const { WebSocketServer } = require("ws");
+const createRelay = require("./src/webracing.cjs");
 const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middleware");
 
 const TARGET = "https://www.sisedu.org";
@@ -18,6 +20,9 @@ app.get("/games", (req, res) => {
 });
 
 const standaloneGameHeaders = {
+    webracing: {
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
+    },
     "open-golf": {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; connect-src 'self'",
     },
@@ -34,6 +39,8 @@ const standaloneGameHeaders = {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads allow-popups; connect-src 'self'",
     },
 };
+
+app.all("/games/webracing/relay", (req, res) => res.sendStatus(426));
 
 app.use("/games", express.static(__dirname + "/public/games", {
     setHeaders(res, file) {
@@ -115,4 +122,14 @@ app.use(
     })
 );
 
-app.listen(process.env.PORT || 3000);
+const server = app.listen(process.env.PORT || 3000);
+const racing = new WebSocketServer({ noServer: true, maxPayload: 16384 });
+const connectRacer = createRelay();
+server.on("upgrade", (req, socket, head) => {
+    const origin = req.headers.origin;
+    if (req.url !== "/games/webracing/relay" ||
+        (origin && ![`http://${req.headers.host}`, `https://${req.headers.host}`].includes(origin))) {
+        return socket.destroy();
+    }
+    racing.handleUpgrade(req, socket, head, connectRacer);
+});

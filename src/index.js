@@ -1,4 +1,19 @@
 import configureEditorNavigation from "./editor-navigation.cjs";
+import createRelay from "./webracing.cjs";
+
+export class RacingRooms {
+    constructor() {
+        this.connect = createRelay();
+    }
+
+    fetch() {
+        const [client, server] = Object.values(new WebSocketPair());
+        server.accept();
+        this.connect(server);
+        return new Response(null, { status: 101, webSocket: client });
+    }
+}
+
 //edited to work with cloudflare worker
 const TARGET = "https://www.sisedu.org";
 
@@ -20,6 +35,16 @@ function cleanHeaders(res) {
 export default {
     async fetch(req, env) {
         const url = new URL(req.url);
+
+        if (url.pathname === "/games/webracing/relay") {
+            if (req.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+                return new Response(null, { status: 426 });
+            }
+            const origin = req.headers.get("Origin");
+            if (origin && origin !== url.origin) return new Response(null, { status: 403 });
+            const id = env.RACING_ROOMS.idFromName("webracing");
+            return env.RACING_ROOMS.get(id).fetch(url.href, { headers: { Upgrade: "websocket" } });
+        }
 
         if ((req.method === "GET" || req.method === "HEAD") &&
             (url.pathname === "/plus/settings" || url.pathname === "/plus/settings/")) {

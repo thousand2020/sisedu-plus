@@ -5,3 +5,11 @@ compatibility_date = "2026-10-28"
 [assets]
 directory = "./public"
 binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "RACING_ROOMS"
+class_name = "RacingRooms"
+
+[[migrations]]
+tag = "webracing-v1"
+new_sqlite_classes = ["RacingRooms"]
