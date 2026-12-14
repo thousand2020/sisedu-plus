@@ -306,6 +306,14 @@ html.plus-dark {
     --plus-ink: #edf2f9;
     --plus-muted: #b6c5d9;
     --plus-accent: #ffb47d;
+    --color-base-100: var(--plus-surface);
+    --color-base-200: var(--plus-page);
+    --color-base-300: var(--plus-line);
+    --color-base-content: var(--plus-ink);
+    --color-slate-50: var(--plus-page);
+    --color-slate-100: var(--plus-raised);
+    --color-gray-50: var(--plus-page);
+    --color-gray-100: var(--plus-raised);
     background: var(--plus-page);
     color: var(--plus-ink);
 }
@@ -364,4 +372,249 @@ html.plus-dark {
     background: var(--plus-raised);
     border-color: #9e94ff;
     color: var(--plus-ink);
+}
+
+/* The portal shell uses component styles outside its shared theme. */
+html.plus-dark :is(.portal-navbar, .sidebar, .navigation-search, .semester-selection) {
+    background: var(--plus-surface);
+    color: var(--plus-ink);
+    border-color: var(--plus-line);
+}
+
+html.plus-dark :is(.navbar-brand p, .sidebar__brand-title, .sidebar__user-name,
+    .sidebar .nav-item, .search-result, .search-input-row input) {
+    color: var(--plus-ink);
+}
+
+html.plus-dark :is(.navbar-context, .breadcrumb-separator, .sidebar__brand-subtitle,
+    .sidebar__section-label, .nav-subgroup__label, .nav-subitem, .sidebar__user-role,
+    .results-caption, .result-copy > span, .workspace-label, .search-input-row) {
+    color: var(--plus-muted);
+}
+
+html.plus-dark :is(.navbar-menu, .navbar-search, .navbar-search kbd, .sidebar__toggle,
+    .close-search, .result-icon, .search-footer, .sidebar .nav-item:hover, .nav-subitem:hover) {
+    background: var(--plus-raised);
+    color: var(--plus-ink);
+    border-color: var(--plus-line);
+}
+
+html.plus-dark :is(.sidebar__footer, .sidebar__misc, .nav-subitems, .search-input-row) {
+    border-color: var(--plus-line);
+}
+
+html.plus-dark :is(.sidebar .nav-item--active, .sidebar .nav-subitem--active, .semester-badge,
+    .term-control, .search-result.selected, .search-notice, .navbar-menu:hover, .navbar-search:hover) {
+    background: #412c22;
+    color: var(--plus-accent);
+    border-color: #875133;
+    box-shadow: none;
+}
+
+html.plus-dark .navbar-context :is([aria-current], a:hover) {
+    color: var(--plus-accent);
+}
+
+/* Tint the utility palette itself so opacity variants and hover states agree. */
+html.plus-dark {
+    --color-orange-50: #492d22;
+    --color-orange-100: color-mix(in srgb, #492d22, #ffb47d 12%);
+    --plus-orange: #ffb47d;
+    --color-amber-50: #402f18;
+    --color-amber-100: color-mix(in srgb, #402f18, #ffcb77 12%);
+    --plus-amber: #ffcb77;
+    --color-yellow-50: #3c331a;
+    --color-yellow-100: color-mix(in srgb, #3c331a, #fde68a 12%);
+    --plus-yellow: #fde68a;
+    --color-blue-50: #192f50;
+    --color-blue-100: color-mix(in srgb, #192f50, #93c5fd 12%);
+    --plus-blue: #93c5fd;
+    --color-sky-50: #15334a;
+    --color-sky-100: color-mix(in srgb, #15334a, #7dd3fc 12%);
+    --plus-sky: #7dd3fc;
+    --color-cyan-50: #153842;
+    --color-cyan-100: color-mix(in srgb, #153842, #67e8f9 12%);
+    --plus-cyan: #67e8f9;
+    --color-emerald-50: #123931;
+    --color-emerald-100: color-mix(in srgb, #123931, #6ee7b7 12%);
+    --plus-emerald: #6ee7b7;
+    --color-green-50: #183923;
+    --color-green-100: color-mix(in srgb, #183923, #86efac 12%);
+    --plus-green: #86efac;
+    --color-teal-50: #143835;
+    --color-teal-100: color-mix(in srgb, #143835, #5eead4 12%);
+    --plus-teal: #5eead4;
+    --color-rose-50: #462231;
+    --color-rose-100: color-mix(in srgb, #462231, #fda4af 12%);
+    --plus-rose: #fda4af;
+    --color-red-50: #462328;
+    --color-red-100: color-mix(in srgb, #462328, #fca5a5 12%);
+    --plus-red: #fca5a5;
+    --color-purple-50: #33244e;
+    --color-purple-100: color-mix(in srgb, #33244e, #d8b4fe 12%);
+    --plus-purple: #d8b4fe;
+    --color-violet-50: #302752;
+    --color-violet-100: color-mix(in srgb, #302752, #c4b5fd 12%);
+    --plus-violet: #c4b5fd;
+    --color-indigo-50: #252d50;
+    --color-indigo-100: color-mix(in srgb, #252d50, #b4c1ff 12%);
+    --plus-indigo: #b4c1ff;
+    --color-pink-50: #442238;
+    --color-pink-100: color-mix(in srgb, #442238, #f9a8d4 12%);
+    --plus-pink: #f9a8d4;
+}
+
+.plus-dark :is(.text-orange-500, .text-orange-600, .text-orange-700, .text-orange-800, .text-orange-900) {
+    color: var(--plus-orange);
+}
+
+.plus-dark :is(.border-orange-100, .border-orange-200, .border-orange-300) {
+    border-color: color-mix(in srgb, var(--plus-orange) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-amber-500, .text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900) {
+    color: var(--plus-amber);
+}
+
+.plus-dark :is(.border-amber-100, .border-amber-200, .border-amber-300) {
+    border-color: color-mix(in srgb, var(--plus-amber) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-yellow-500, .text-yellow-600, .text-yellow-700, .text-yellow-800, .text-yellow-900) {
+    color: var(--plus-yellow);
+}
+
+.plus-dark :is(.border-yellow-100, .border-yellow-200, .border-yellow-300) {
+    border-color: color-mix(in srgb, var(--plus-yellow) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900) {
+    color: var(--plus-blue);
+}
+
+.plus-dark :is(.border-blue-100, .border-blue-200, .border-blue-300) {
+    border-color: color-mix(in srgb, var(--plus-blue) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-sky-500, .text-sky-600, .text-sky-700, .text-sky-800, .text-sky-900) {
+    color: var(--plus-sky);
+}
+
+.plus-dark :is(.border-sky-100, .border-sky-200, .border-sky-300) {
+    border-color: color-mix(in srgb, var(--plus-sky) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-cyan-500, .text-cyan-600, .text-cyan-700, .text-cyan-800, .text-cyan-900) {
+    color: var(--plus-cyan);
+}
+
+.plus-dark :is(.border-cyan-100, .border-cyan-200, .border-cyan-300) {
+    border-color: color-mix(in srgb, var(--plus-cyan) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-emerald-500, .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900) {
+    color: var(--plus-emerald);
+}
+
+.plus-dark :is(.border-emerald-100, .border-emerald-200, .border-emerald-300) {
+    border-color: color-mix(in srgb, var(--plus-emerald) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-green-500, .text-green-600, .text-green-700, .text-green-800, .text-green-900) {
+    color: var(--plus-green);
+}
+
+.plus-dark :is(.border-green-100, .border-green-200, .border-green-300) {
+    border-color: color-mix(in srgb, var(--plus-green) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-teal-500, .text-teal-600, .text-teal-700, .text-teal-800, .text-teal-900) {
+    color: var(--plus-teal);
+}
+
+.plus-dark :is(.border-teal-100, .border-teal-200, .border-teal-300) {
+    border-color: color-mix(in srgb, var(--plus-teal) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-rose-500, .text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900) {
+    color: var(--plus-rose);
+}
+
+.plus-dark :is(.border-rose-100, .border-rose-200, .border-rose-300) {
+    border-color: color-mix(in srgb, var(--plus-rose) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-900) {
+    color: var(--plus-red);
+}
+
+.plus-dark :is(.border-red-100, .border-red-200, .border-red-300) {
+    border-color: color-mix(in srgb, var(--plus-red) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-purple-500, .text-purple-600, .text-purple-700, .text-purple-800, .text-purple-900) {
+    color: var(--plus-purple);
+}
+
+.plus-dark :is(.border-purple-100, .border-purple-200, .border-purple-300) {
+    border-color: color-mix(in srgb, var(--plus-purple) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-violet-500, .text-violet-600, .text-violet-700, .text-violet-800, .text-violet-900) {
+    color: var(--plus-violet);
+}
+
+.plus-dark :is(.border-violet-100, .border-violet-200, .border-violet-300) {
+    border-color: color-mix(in srgb, var(--plus-violet) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-indigo-500, .text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900) {
+    color: var(--plus-indigo);
+}
+
+.plus-dark :is(.border-indigo-100, .border-indigo-200, .border-indigo-300) {
+    border-color: color-mix(in srgb, var(--plus-indigo) 32%, var(--plus-surface));
+}
+
+.plus-dark :is(.text-pink-500, .text-pink-600, .text-pink-700, .text-pink-800, .text-pink-900) {
+    color: var(--plus-pink);
+}
+
+.plus-dark :is(.border-pink-100, .border-pink-200, .border-pink-300) {
+    border-color: color-mix(in srgb, var(--plus-pink) 32%, var(--plus-surface));
+}
+
+/* Solid action buttons and count badges need stronger contrast than tinted cards. */
+.plus-dark :is(button, a).text-white:is(.bg-amber-500, .bg-amber-600, .bg-orange-500, .bg-orange-600) {
+    background-color: #a63d0b;
+}
+
+.plus-dark :is(button, a).text-white:hover:is(.bg-amber-500, .bg-amber-600, .bg-orange-500, .bg-orange-600) {
+    background-color: #8b3209;
+}
+
+.plus-dark .text-white .bg-white\/20.text-white {
+    background-color: rgb(0 0 0 / 22%);
+}
+
+html.plus-dark :is(.nav-item__badge, .bg-amber-500.text-gray-100) {
+    background: #994309;
+    color: white;
+}
+
+html.plus-dark .bg-red-500.text-white {
+    background-color: #b91c38;
+}
+
+html.plus-dark :is(.bg-green-500.text-gray-100, .bg-emerald-600.text-white) {
+    background-color: #166534;
+    color: white;
+}
+
+html.plus-dark .bg-blue-500.text-white {
+    background-color: #2459bd;
+}
+
+html.plus-dark .bg-blue-200 {
+    background-color: #244b78;
 }

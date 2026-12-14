@@ -18,7 +18,9 @@
 
     function refresh() {
         const root = document.documentElement;
-        root.classList.toggle("plus-dark", enabled("dark"));
+        const dark = enabled("dark");
+        root.classList.toggle("plus-dark", dark);
+        root.dataset.theme = dark ? "dark" : "light";
         root.classList.toggle("plus-hide-unsaved", !enabled("warnings"));
         document.querySelectorAll(".plus-settings-panel input[data-preference]").forEach((input) => {
             input.checked = enabled(input.dataset.preference);
