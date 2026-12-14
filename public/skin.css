@@ -171,6 +171,40 @@
     cursor: pointer;
 }
 
+.plus-scale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--plus-line, #e2e8f0);
+    font-size: 0.875rem;
+}
+
+.plus-scale label {
+    margin-right: auto;
+}
+
+.plus-scale output {
+    font-variant-numeric: tabular-nums;
+}
+
+.plus-scale button {
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--plus-line, #e2e8f0);
+    border-radius: 0.5rem;
+    color: inherit;
+    cursor: pointer;
+}
+
+.plus-scale input {
+    width: 100%;
+    min-width: 0;
+    accent-color: #f97316;
+    cursor: pointer;
+}
+
 .plus-settings-toggle input {
     appearance: none;
     position: relative;
@@ -295,6 +329,12 @@
 /* The editor reuses its floating status box for both saving and unsaved work. */
 .plus-hide-unsaved .plus-editor-warning {
     display: none !important;
+}
+
+div.mb-4.flex.items-center.justify-between.rounded-2xl.bg-linear-to-r.from-white.via-gray-50.to-white,
+div.grid[class~="grid-cols-[1fr_auto_1fr]"].bg-linear-to-r.from-white.via-gray-50.to-white {
+    background-image: none;
+    background-color: var(--plus-surface, #fff);
 }
 
 html.plus-dark {

@@ -16,8 +16,34 @@
         return defaults[name];
     }
 
+    function readScale() {
+        try {
+            const scale = Number(localStorage.getItem("sisedu-plus:ui-scale"));
+            if (Number.isInteger(scale) && scale >= 25 && scale <= 400) return Math.round(scale / 5) * 5;
+        } catch {
+            // Use the default scale when storage is blocked.
+        }
+        return 100;
+    }
+
+    function updateScaleLabel(slider) {
+        const label = slider.value + "%";
+        slider.setAttribute("aria-valuetext", label);
+        document.getElementById("plus-scale-value").value = label;
+    }
+
     function refresh() {
         const root = document.documentElement;
+        // Embedded games already inherit the portal's scale.
+        if (window === window.top) {
+            const scale = readScale();
+            root.style.zoom = scale === 100 ? "" : String(scale / 100);
+            const slider = document.getElementById("plus-ui-scale");
+            if (slider) {
+                slider.value = scale;
+                updateScaleLabel(slider);
+            }
+        }
         const dark = enabled("dark");
         root.classList.toggle("plus-dark", dark);
         root.dataset.theme = dark ? "dark" : "light";
@@ -27,7 +53,7 @@
         });
     }
 
-    window.siseduPlus = { enabled, refresh };
+    window.siseduPlus = { enabled, refresh, updateScaleLabel };
     window.addEventListener("storage", refresh);
     window.addEventListener("pageshow", refresh);
     refresh();

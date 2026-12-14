@@ -121,6 +121,12 @@ function updatePlusSettingsPanel() {
                 <span>Dark mode</span>
                 <input type="checkbox" role="switch" data-preference="dark">
             </label>
+            <div class="plus-scale">
+                <label for="plus-ui-scale">UI scale</label>
+                <output id="plus-scale-value" for="plus-ui-scale">100%</output>
+                <button type="button" aria-label="Reset UI scale to 100%">Reset</button>
+                <input id="plus-ui-scale" type="range" min="25" max="400" step="5" value="100">
+            </div>
         </section>
         <section class="plus-settings-section" aria-labelledby="plus-editor-settings-heading">
             <h2 id="plus-editor-settings-heading">Editor Settings</h2>
@@ -137,6 +143,10 @@ function updatePlusSettingsPanel() {
                 <input type="checkbox" role="switch" id="plus-editor-games-toggle" data-preference="editor-games">
             </label>
         </section>`;
+    const slider = panel.querySelector("#plus-ui-scale");
+    slider.addEventListener("input", () => preferences.updateScaleLabel(slider));
+    slider.addEventListener("change", () => savePreference("ui-scale", slider.value));
+    panel.querySelector(".plus-scale button").addEventListener("click", () => savePreference("ui-scale", "100"));
     pane.append(panel);
     preferences.refresh();
     pane.classList.add("plus-settings-pane-active");
@@ -262,15 +272,19 @@ document.addEventListener("input", (event) => {
 document.addEventListener("change", (event) => {
     const toggle = event.target;
     if (!(toggle instanceof HTMLInputElement) || !toggle.matches(".plus-settings-panel input[data-preference]")) return;
+    savePreference(toggle.dataset.preference, toggle.checked ? "on" : "off");
+});
+
+function savePreference(name, value) {
     try {
-        localStorage.setItem("sisedu-plus:" + toggle.dataset.preference, toggle.checked ? "on" : "off");
-        preferences.refresh();
-        loadEditorGamesPreference();
+        localStorage.setItem("sisedu-plus:" + name, value);
     } catch {
-        preferences.refresh();
         window.alert("Your browser blocked storage. The preference could not be saved.");
     }
-});
+    preferences.refresh();
+    if (name === "editor-games") loadEditorGamesPreference();
+}
+
 window.addEventListener("storage", (event) => {
     if (event.key === "sisedu-plus:editor-games" || event.key === null) loadEditorGamesPreference();
 });
