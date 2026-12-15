@@ -36,12 +36,31 @@ The daily chess puzzle, Lichess TV and the blitz replay request data directly fr
 
 ## Get started
 
-Choose a host to open sisedu-plus.
+Cloudflare Workers serves the primary site. Use Render as a fallback if Cloudflare is unavailable. Rooms and sign-in sessions are separate on each host.
 
-- [Open sisedu-plus](https://sisedu-plus.thousandguy.fyi)
-- [Open on Render](https://sisedu-plus.onrender.com)
+- [Open sisedu-plus on Cloudflare](https://sisedu-plus.thousandguy.fyi)
+- [Open the Render fallback](https://sisedu-plus.onrender.com)
 
 Sign in with your school account and password. To change your password, use the [official school portal](https://www.sisedu.org).
+
+## Local development and tests
+
+Use Node.js 22 or later. Run `npm test` (or `node --test`) from the repository root. The tests use only Node built-ins, synthetic portal fixtures and simulated sockets. They need no credentials, network access or installed packages. The room tests rebuild the Durable Object between events to check recovery from socket attachments.
+
+- Run `npm ci` and `npm start` for the Express fallback at `http://localhost:3000`.
+- Run `npx wrangler dev --local` for the Worker at `http://localhost:8787`.
+- On either server, `GET /health` returns `{"status":"ok"}` without contacting the portal. This checks the server only. Check that `/plus/skin.js` returns HTTP 200 and open `/games/` for a multiplayer test.
+
+Both servers use `src/portal.cjs` for proxy URL rewrites and asset injection, and `src/editor-navigation.cjs` for the editor guard. If portal markup changes, add a sanitized example under `test/fixtures/` before changing the matchers.
+
+## Deploy the Cloudflare Worker
+
+1. Run `npm test` and `npx wrangler deploy --dry-run`. Check that the binding list includes `GAME_ROOMS (GameRoom)` and `ASSETS`.
+2. Use `npx wrangler login` if needed and `npx wrangler whoami` to confirm the account serving `sisedu-plus.thousandguy.fyi`.
+3. Keep both migration tags in order. The first deployment of `game-rooms-v2` creates the SQLite-backed `GameRoom` namespace using `new_sqlite_classes` and deletes the old `RacingRooms` namespace. The previous relay used memory only. **Active rooms can disconnect during deployment.** Deploy during a quiet period and have players refresh before creating or joining a room.
+4. Run `npx wrangler deploy` from the repository root. Wrangler applies pending migrations from `wrangler.toml`. No separate database setup is needed. Check `https://sisedu-plus.thousandguy.fyi/health`, then create and join each game from two browsers on the primary host. Leave a lobby idle, resume play and check disconnect behavior.
+
+The Worker routes both sides of a game to the same object by game and room code. WebRacing supplies its code in the WebSocket handshake. Only live socket metadata survives [WebSocket hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/). No chat, moves or race logs are written to storage. Hibernating rooms accrue no duration charges. Active traffic and requests still count toward [Cloudflare usage limits](https://developers.cloudflare.com/durable-objects/platform/pricing/). Render continues to use process-local rooms.
 
 ## FAQ
 

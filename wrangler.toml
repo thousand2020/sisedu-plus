@@ -7,9 +7,14 @@ directory = "./public"
 binding = "ASSETS"
 
 [[durable_objects.bindings]]
-name = "RACING_ROOMS"
-class_name = "RacingRooms"
+name = "GAME_ROOMS"
+class_name = "GameRoom"
 
 [[migrations]]
 tag = "webracing-v1"
 new_sqlite_classes = ["RacingRooms"]
+
+[[migrations]]
+tag = "game-rooms-v2"
+new_sqlite_classes = ["GameRoom"]
+deleted_classes = ["RacingRooms"]

@@ -33,6 +33,11 @@
 
         send(message) {
             if (this.open && this.socket.readyState === WebSocket.OPEN) {
+                if (this.autoPong && message?.type === "PING") {
+                    this.pingTime = message.t;
+                    this.socket.send("ping");
+                    return;
+                }
                 this.socket.send(JSON.stringify(["data", this.incoming ? this.peer : null, message]));
             }
         }
@@ -87,9 +92,16 @@
             const guests = new Map();
             const outgoing = this.host ? null : new Channel(target, socket, false);
             let ready = false;
-            socket.onopen = () => socket.send(JSON.stringify(this.host ? ["host"] : ["join", this.id]));
+            // Render ignores the optional capability and keeps forwarding heartbeats.
+            const hello = this.host ? ["host"] : ["join", this.id];
+            if (outgoing && target.startsWith("delcard-")) hello.push("auto-pong");
+            socket.onopen = () => socket.send(JSON.stringify(hello));
             socket.onmessage = ({ data }) => {
                 if (this.destroyed || this.socket !== socket) return;
+                if (outgoing?.autoPong && data === "pong") {
+                    outgoing.emit("data", { type: "PONG", t: outgoing.pingTime });
+                    return;
+                }
                 const [action, id, message] = JSON.parse(data);
                 if (action === "error") {
                     this.socket = null;
@@ -97,6 +109,7 @@
                 } else if (action === "open") {
                     ready = true;
                     if (outgoing) {
+                        outgoing.autoPong = id === "auto-pong";
                         outgoing.open = true;
                         outgoing.emit("open");
                     } else this.emit("open", this.id);

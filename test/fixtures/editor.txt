@@ -1,0 +1,2 @@
+const portal="https://www.sisedu.org/settings";
+beforeNavigate(async({cancel:c,shallow:s})=>{d.hasUnsavedChanges&&(c(),notify(`Please save your changes before leaving`,{theme:t})),s||(c(),(notify(`Please use the Done button to leave`,{theme:t})))});

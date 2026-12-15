@@ -1,12 +1,13 @@
-const configureEditorNavigation = require("./src/editor-navigation.cjs");
+const { TARGET, patchableType, patchBody, rewriteLocation } = require("./src/portal.cjs");
 const express = require("express");
 const { WebSocketServer } = require("ws");
 const createRelay = require("./src/webracing.cjs");
 const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middleware");
 const { route: tableRoute, createTableRelay } = require("./src/table-relay.cjs");
 
-const TARGET = "https://www.sisedu.org";
 const app = express();
+
+app.get("/health", (req, res) => res.json({ status: "ok" }));
 
 app.get("/googlee31b11090d263f9c.html", (req, res) => {
     res.sendFile(__dirname + "/src/googlee31b11090d263f9c.html");
@@ -94,52 +95,24 @@ app.use(
         target: TARGET,
         changeOrigin: true,
         autoRewrite: true,          //fix redirect location header(s)
-    cookieDomainRewrite: "",    //yummy cookies
-    selfHandleResponse: true,   //need for editing responses
-    on: {
-        //tricks sveltekit into thinking its the portal
-        proxyReq: (proxyReq, req) => {
-            if (req.headers.origin) proxyReq.setHeader("origin", TARGET);
-            if (req.headers.referer) proxyReq.setHeader("referer", TARGET + req.url);
+        cookieDomainRewrite: "",
+        selfHandleResponse: true,
+        on: {
+            proxyReq: (proxyReq, req) => {
+                if (req.headers.origin) proxyReq.setHeader("origin", TARGET);
+                if (req.headers.referer) proxyReq.setHeader("referer", TARGET + req.url);
+            },
+            proxyRes: responseInterceptor(async (buffer, proxyRes, req, res) => {
+                res.removeHeader("content-security-policy");
+                res.removeHeader("x-frame-options");
+                const location = res.getHeader("location");
+                if (location) res.setHeader("location", rewriteLocation(location, TARGET + req.originalUrl));
+
+                const type = String(proxyRes.headers["content-type"] || "");
+                if (!patchableType(type)) return buffer;
+                return patchBody(buffer.toString("utf8"), type, "https://" + req.headers.host);
+            }),
         },
-
-        proxyRes: responseInterceptor(async (buffer, proxyRes, req, res) => {
-            //loose the headers that would block injected code
-            res.removeHeader("content-security-policy");
-            res.removeHeader("x-frame-options");
-
-            //keep redirects inside the proxy
-            const loc = res.getHeader("location");
-            if (loc) {
-                try {
-                    // SvelteKit removes trailing slashes with relative redirects such as ../12345.
-                    const u = new URL(String(loc), TARGET + req.originalUrl);
-                    if (u.host === new URL(TARGET).host) {
-                        res.setHeader("location", u.pathname + u.search + u.hash);
-                    }
-                } catch (e) {}
-            }
-
-            const type = String(proxyRes.headers["content-type"] || "");
-            const isHtml = type.includes("text/html");
-            const isJs = type.includes("javascript");
-            if (!isHtml && !isJs) return buffer;
-
-            const publicUrl = "https://" + req.headers.host;
-            let body = buffer.toString("utf8");
-            body = body.split(TARGET).join(publicUrl); //point absolute links at the proxy
-
-            if (isJs) body = configureEditorNavigation(body);
-            if (isHtml) {
-                body = body.replace(/<head[^>]*>/, (tag) => tag + '<script src="/plus/early.js"></script>');
-                const inject =
-                '<link rel="stylesheet" href="/plus/skin.css">' +
-                '<script src="/plus/skin.js" defer></script>';
-                body = body.replace("</head>", inject + "</head>");
-            }
-            return body;
-        }),
-    },
     })
 );
 

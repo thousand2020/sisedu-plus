@@ -14,7 +14,13 @@ export class Signal {
     this.code = null;
     this.role = null;
 
-    this.ws = new WSImpl(url);
+    this.WSImpl = WSImpl;
+  }
+
+  connect(code) {
+    // Route the upgrade before the first packet. Render still assigns its own
+    // room code and returns it in the normal room response.
+    this.ws = new this.WSImpl(this.url, "webracing." + code);
     this.ws.onopen = () => {
       this.open = true;
       for (const msg of this.queue) this.ws.send(JSON.stringify(msg));
@@ -66,11 +72,20 @@ export class Signal {
   }
 
   create() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const bytes = crypto.getRandomValues(new Uint8Array(4));
+    this.connect(Array.from(bytes, (byte) => alphabet[byte % 32]).join(""));
     this.send({ t: 'create' });
   }
 
   join(code) {
-    this.send({ t: 'join', code: String(code).toUpperCase().trim() });
+    code = String(code).toUpperCase().trim();
+    if (!/^[A-HJ-NP-Z2-9]{4}$/.test(code)) {
+      this.emit("error", { msg: "Invalid room code" });
+      return;
+    }
+    this.connect(code);
+    this.send({ t: "join", code });
   }
 
   close() {

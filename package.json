@@ -2,7 +2,10 @@
   "name": "sisedu-plus",
   "version": "1.0.0",
   "main": "index.js",
-  "scripts": { "start": "node index.js" },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
+  },
   "dependencies": {
     "express": "^4.19.2",
     "http-proxy-middleware": "^3.0.0",
