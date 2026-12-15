@@ -15,7 +15,10 @@
 
 /games/board/*
   Access-Control-Allow-Origin: *
-  Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
+  Content-Security-Policy: sandbox allow-scripts; connect-src 'self' https://lichess.org/api/puzzle/daily https://lichess.org/api/tv/feed https://lichess.org/api/tv/blitz/feed https://lichess.org/game/export/MPJcy1JW
+
+/games/puzzles/*
+  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-downloads; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'
 
 /games/2048/*
   Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
@@ -30,10 +33,10 @@
   Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'none'
 
 /games/clone-dash/*
-  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-downloads allow-popups; connect-src 'self'
+  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-downloads; connect-src 'self'
 
 /games/connect-four/*
-  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self'
+  Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'
 
 /games/delcard/*
   Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'

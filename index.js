@@ -33,6 +33,12 @@ app.get("/games", (req, res) => {
 });
 
 const standaloneGameHeaders = {
+    board: {
+        "Content-Security-Policy": "sandbox allow-scripts; connect-src 'self' https://lichess.org/api/puzzle/daily https://lichess.org/api/tv/feed https://lichess.org/api/tv/blitz/feed https://lichess.org/game/export/MPJcy1JW",
+    },
+    puzzles: {
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
+    },
     webracing: {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
     },
@@ -43,13 +49,13 @@ const standaloneGameHeaders = {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'none'",
     },
     "connect-four": {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self'",
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
     },
     delcard: {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
     },
     "clone-dash": {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads allow-popups; connect-src 'self'",
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads; connect-src 'self'",
     },
 };
 

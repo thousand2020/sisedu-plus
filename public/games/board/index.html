@@ -10,11 +10,16 @@
         main { width: min(100%, 34rem); width: min(100%, 34rem, max(16rem, calc(100dvh - 7rem))); margin: auto; }
         h1 { font-size: 1.25rem; margin: 0; }
         p { margin: .25rem 0 .5rem; }
-        .board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 2px solid #59351F; }
+        .square.last { box-shadow: inset 0 0 0 4px #257444; }
+        .board[inert] .square { cursor: default; }
+        #replay { margin-top: .5rem; text-align: center; }
+        #replay button { padding: .5rem 1rem; min-height: 44px; }
+        .board[hidden] { display: none; }
+        .board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 2px solid #59351F; container-type: inline-size; }
         button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
         .square {
             position: relative; display: grid; place-items: center; aspect-ratio: 1;
-            padding: 0; border: 0; background: #FFE8CC; font-size: clamp(1.25rem, 6.5vw, 2.75rem); line-height: 1;
+            padding: 0; border: 0; background: #FFE8CC; font-size: min(9cqw, 2.75rem); line-height: 1;
         }
         .dark { background: #B87856; }
         .square[aria-pressed="true"] { box-shadow: inset 0 0 0 4px #104F38; }
@@ -30,6 +35,18 @@
         .checker.red { background: #852A20; }
         dialog { border: 1px solid #976349; border-radius: .7rem; background: #FFFAF3; color: #303030; }
         dialog button { min-height: 44px; margin: .15rem; background: #FFCBAA; border: 1px solid #976349; border-radius: .3rem; }
+        @media (max-height: 440px) {
+            body { padding: 6px; font-size: 14px; }
+            main { width: 100%; }
+            h1 { font-size: 16px; }
+            #status { margin: 2px 0 4px; overflow-wrap: anywhere; }
+            .board { width: min(100%, max(168px, calc(100dvh - 4rem))); margin: auto; }
+            main:has(#replay:not([hidden])) .board { width: min(100%, max(168px, calc(100dvh - 7.25rem))); }
+        }
+        @media (max-height: 300px) and (min-aspect-ratio: 3/2) {
+            main { display: grid; grid-template-columns: minmax(0, 1fr) min(100dvh - 12px, 68%); column-gap: 8px; }
+            main .board, main:has(#replay:not([hidden])) .board { grid-area: 1 / 2 / 5 / 3; width: 100%; }
+        }
     </style>
 </head>
 <body>
@@ -37,6 +54,10 @@
         <h1 id="title"></h1>
         <p id="status" role="status"></p>
         <div class="board" id="board" role="group" aria-label="Game board"></div>
+        <div id="replay" hidden>
+            <button type="button">← Previous</button>
+            <button type="button">Next →</button>
+        </div>
     </main>
     <dialog id="promotion" aria-labelledby="promotion-title">
         <p id="promotion-title">Promote pawn to</p>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flip · Simon Tatham’s Portable Puzzle Collection</title>
+    <link rel="stylesheet" href="puzzle.css">
+    <script defer src="puzzle.js"></script>
+    <script defer src="controls.js"></script>
+</head>
+<body data-puzzle="flip">
+<div id="apology">Loading Flip…</div>
+<main id="puzzle">
+<form id="gamemenu"><ul>
+  <li><div tabindex="0">Game<ul>
+    <li><button type="button" id="specific">Enter game ID...</button></li>
+    <li><button type="button" id="random">Enter random seed...</button></li>
+    <li><button type="button" id="save">Download save file...</button></li>
+    <li><button type="button" id="load">Upload save file...</button></li>
+    <li><button type="button" id="prefs">Preferences...</button></li>
+  </ul></div></li>
+  <li><div tabindex="0">Type<ul role="menu" id="gametype"></ul></div></li>
+  <li role="separator"></li>
+  <li><button type="button" id="new">
+    New<span class="verbiage"> game</span>
+  </button></li>
+  <li><button type="button" id="restart">
+    Restart<span class="verbiage"> game</span>
+  </button></li>
+  <li><button type="button" id="undo">
+    Undo<span class="verbiage"> move</span>
+  </button></li>
+  <li><button type="button" id="redo">
+    Redo<span class="verbiage"> move</span>
+  </button></li>
+  <li><button type="button" id="solve">
+    Solve<span class="verbiage"> game</span>
+  </button></li>
+</ul></form>
+  <div id="puzzlecanvascontain">
+  <canvas id="puzzlecanvas" tabindex="0"></canvas>
+
+
+  </div>
+    <div id="statusbar"></div>
+</main>
+<details>
+    <summary>How to play Flip</summary>
+<p>
+Try to light up all the squares in the grid by flipping combinations
+of them.
+<p>
+Click in a square to flip it and some of its neighbours. The diagram
+in each square indicates which other squares will flip.
+<p>
+Select one of the 'Random' settings from the Type menu for more
+varied puzzles.
+    <p>Link to this puzzle by <a id="permalink-desc">game ID</a> or <a id="permalink-seed">random seed</a>.</p>
+</details>
+</body>
+</html>

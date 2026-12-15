@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Same Game · Simon Tatham’s Portable Puzzle Collection</title>
+    <link rel="stylesheet" href="puzzle.css">
+    <script defer src="puzzle.js"></script>
+    <script defer src="controls.js"></script>
+</head>
+<body data-puzzle="samegame">
+<div id="apology">Loading Same Game…</div>
+<main id="puzzle">
+<form id="gamemenu"><ul>
+  <li><div tabindex="0">Game<ul>
+    <li><button type="button" id="specific">Enter game ID...</button></li>
+    <li><button type="button" id="random">Enter random seed...</button></li>
+    <li><button type="button" id="save">Download save file...</button></li>
+    <li><button type="button" id="load">Upload save file...</button></li>
+    <li><button type="button" id="prefs">Preferences...</button></li>
+  </ul></div></li>
+  <li><div tabindex="0">Type<ul role="menu" id="gametype"></ul></div></li>
+  <li role="separator"></li>
+  <li><button type="button" id="new">
+    New<span class="verbiage"> game</span>
+  </button></li>
+  <li><button type="button" id="restart">
+    Restart<span class="verbiage"> game</span>
+  </button></li>
+  <li><button type="button" id="undo">
+    Undo<span class="verbiage"> move</span>
+  </button></li>
+  <li><button type="button" id="redo">
+    Redo<span class="verbiage"> move</span>
+  </button></li>
+  <li><button type="button" id="solve">
+    Solve<span class="verbiage"> game</span>
+  </button></li>
+</ul></form>
+  <div id="puzzlecanvascontain">
+  <canvas id="puzzlecanvas" tabindex="0"></canvas>
+
+
+  </div>
+    <div id="statusbar"></div>
+</main>
+<details>
+    <summary>How to play Same Game</summary>
+<p>
+Try to empty the playing area completely, by removing connected
+groups of two or more squares of the same colour. Then try to score
+as much as possible, by removing large groups at a time instead of
+small ones.
+<p>
+Click on a coloured square to highlight the rest of its connected
+group. The status line will print the number of squares selected,
+and the score you would gain by removing them. Click again to remove
+the group; other squares will fall down to fill the space, and if
+you empty a whole column then the other columns will move up. You
+cannot remove a single isolated square: try to avoid dead-end
+positions where all remaining squares are isolated.
+    <p>Link to this puzzle by <a id="permalink-desc">game ID</a> or <a id="permalink-seed">random seed</a>.</p>
+</details>
+</body>
+</html>

@@ -28,6 +28,12 @@
 
 Connect Four, DelCard and WebRacing use temporary rooms on the site you opened. Everyone in a room needs to use the same host, even on different networks. The server relays game messages, including DelCard nicknames and chat, without saving them to a database. Share your room code only with people you want to play with.
 
+## Games
+
+Open [the games catalog](https://sisedu-plus.thousandguy.fyi/games/) without signing in, or choose Games in the editor settings. Select **Browse games** to close the current game. Credits and instructions open inside the catalog.
+
+The daily chess puzzle, Lichess TV and the blitz replay request data directly from [Lichess](https://lichess.org/api) when selected. Those requests omit cookies and the page address. [Simon Tatham’s 40 puzzles](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) run locally from the site's own assets. Games marked **includes ads** load inside the player from HTMLGames or GameMonetize only when selected. These providers may collect data and serve ads. The player blocks popups and top-level navigation.
+
 ## Get started
 
 Choose a host to open sisedu-plus.

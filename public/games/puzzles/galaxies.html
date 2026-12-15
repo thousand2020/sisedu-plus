@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Galaxies · Simon Tatham’s Portable Puzzle Collection</title>
+    <link rel="stylesheet" href="puzzle.css">
+    <script defer src="puzzle.js"></script>
+    <script defer src="controls.js"></script>
+</head>
+<body data-puzzle="galaxies">
+<div id="apology">Loading Galaxies…</div>
+<main id="puzzle">
+<form id="gamemenu"><ul>
+  <li><div tabindex="0">Game<ul>
+    <li><button type="button" id="specific">Enter game ID...</button></li>
+    <li><button type="button" id="random">Enter random seed...</button></li>
+    <li><button type="button" id="save">Download save file...</button></li>
+    <li><button type="button" id="load">Upload save file...</button></li>
+    <li><button type="button" id="prefs">Preferences...</button></li>
+  </ul></div></li>
+  <li><div tabindex="0">Type<ul role="menu" id="gametype"></ul></div></li>
+  <li role="separator"></li>
+  <li><button type="button" id="new">
+    New<span class="verbiage"> game</span>
+  </button></li>
+  <li><button type="button" id="restart">
+    Restart<span class="verbiage"> game</span>
+  </button></li>
+  <li><button type="button" id="undo">
+    Undo<span class="verbiage"> move</span>
+  </button></li>
+  <li><button type="button" id="redo">
+    Redo<span class="verbiage"> move</span>
+  </button></li>
+  <li><button type="button" id="solve">
+    Solve<span class="verbiage"> game</span>
+  </button></li>
+</ul></form>
+  <div id="puzzlecanvascontain">
+  <canvas id="puzzlecanvas" tabindex="0"></canvas>
+
+
+  </div>
+    <div id="statusbar"></div>
+</main>
+<details>
+    <summary>How to play Galaxies</summary>
+<p>
+Draw lines along grid edges so as to divide the grid up into connected
+regions of squares.
+<p>
+Every region should have two-way rotational symmetry, should contain
+exactly one dot which is in its centre, and should contain no lines
+separating two of its own squares from each other. A region satisfying
+all of these requirements will be automatically highlighted.
+<p>
+Click on a grid edge to add or remove a line. Right-click on a dot
+and drag the mouse to place an arrow in a grid square pointing to
+that dot, to indicate that you think that square must belong in the
+same region as that dot. Right-drag an existing arrow to move it, or
+drop it off the edge of the grid to remove it.
+    <p>Link to this puzzle by <a id="permalink-desc">game ID</a> or <a id="permalink-seed">random seed</a>.</p>
+</details>
+</body>
+</html>

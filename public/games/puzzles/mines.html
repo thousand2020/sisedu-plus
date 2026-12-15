@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mines · Simon Tatham’s Portable Puzzle Collection</title>
+    <link rel="stylesheet" href="puzzle.css">
+    <script defer src="puzzle.js"></script>
+    <script defer src="controls.js"></script>
+</head>
+<body data-puzzle="mines">
+<div id="apology">Loading Mines…</div>
+<main id="puzzle">
+<form id="gamemenu"><ul>
+  <li><div tabindex="0">Game<ul>
+    <li><button type="button" id="specific">Enter game ID...</button></li>
+    <li><button type="button" id="random">Enter random seed...</button></li>
+    <li><button type="button" id="save">Download save file...</button></li>
+    <li><button type="button" id="load">Upload save file...</button></li>
+    <li><button type="button" id="prefs">Preferences...</button></li>
+  </ul></div></li>
+  <li><div tabindex="0">Type<ul role="menu" id="gametype"></ul></div></li>
+  <li role="separator"></li>
+  <li><button type="button" id="new">
+    New<span class="verbiage"> game</span>
+  </button></li>
+  <li><button type="button" id="restart">
+    Restart<span class="verbiage"> game</span>
+  </button></li>
+  <li><button type="button" id="undo">
+    Undo<span class="verbiage"> move</span>
+  </button></li>
+  <li><button type="button" id="redo">
+    Redo<span class="verbiage"> move</span>
+  </button></li>
+  <li><button type="button" id="solve">
+    Solve<span class="verbiage"> game</span>
+  </button></li>
+</ul></form>
+  <div id="puzzlecanvascontain">
+  <canvas id="puzzlecanvas" tabindex="0"></canvas>
+
+
+  </div>
+    <div id="statusbar"></div>
+</main>
+<details>
+    <summary>How to play Mines</summary>
+<p>
+Try to expose every cell of the grid that does not contain one of the
+hidden mines, without opening any cell that does contain a mine.
+<p>
+Click in a grid cell to open it. Every opened cell is marked with the
+number of mines in the surrounding cells, if there are any; if not,
+all the surrounding cell are automatically opened. Grid cells that
+touch only at a corner still count as adjacent, so on the default
+square grid setting, a cell has 8 neighbours, not 4.
+<p>
+Right-click in a cell to mark it with a flag if you think it is a
+mine. If a numbered cell has exactly the right number of flags around
+it, you can left-click in it to open all the cells around it that are
+not flagged.
+<p>
+The first cell you open is guaranteed to be safe, and (by default)
+you are guaranteed to be able to solve the whole grid by deduction
+rather than guesswork. (Deductions may require you to think about
+the total number of mines.)
+<p>
+As well as playing on a square grid, you can also choose to play the
+game on a collection of other tilings. Try several and see which you
+think is most fun. (Beware of tiles that touch at a corner
+unexpectedly, or in some cases, tiles that <em>nearly</em> touch but
+not quite.)
+<p>
+If you think you've found a grid which can't be solved without
+guessing, <b>think harder!</b> Mines was written in 2005, and since it
+was written, I've had over 50 reports claiming that a grid had two
+solutions, or required guessing at a safe space to open. <em>None</em>
+of those reports turned out to be a real bug in the game generation.
+    <p>Link to this puzzle by <a id="permalink-desc">game ID</a> or <a id="permalink-seed">random seed</a>.</p>
+</details>
+</body>
+</html>

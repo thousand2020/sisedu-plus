@@ -1,6 +1,13 @@
 (function (global) {
     "use strict";
 
+    if (window.parent !== window) {
+        document.querySelector(".back").addEventListener("click", (event) => {
+            event.preventDefault();
+            window.parent.postMessage({ type: "sisedu-close-game" }, location.origin);
+        });
+    }
+
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const prefix = "sisedu-connect-four-";
     const codePattern = /^[A-HJ-NP-Z2-9]{6}$/;

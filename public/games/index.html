@@ -46,8 +46,13 @@
         section { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.2rem; }
         :focus-visible { outline: 3px solid #79381E; outline-offset: 3px; }
         .catalog { margin-top: 1rem; }
-        .external-games ul { margin: .75rem 0 0; padding-left: 1.5rem; }
-        .external-games li + li { margin-top: .5rem; }
+        .quick-picks { display: grid; gap: .5rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+        .quick-picks button { text-align: left; background: var(--surface); }
+        .quick-picks button:hover, .quick-picks button:first-child { background: var(--peach); }
+        .quick-picks small { display: block; font-weight: 400; color: var(--subtitle); }
+        #credits-dialog { width: min(92%, 40rem); padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; color: var(--heading); background: var(--surface); }
+        #credits-dialog::backdrop { background: #11182799; }
+        #credits-dialog pre { max-height: 55dvh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: .9rem/1.5 system-ui, sans-serif; }
         button, select {
             min-height: 44px;
             padding: .5rem .8rem;
@@ -153,37 +158,107 @@
             <div class="game-picker">
                 <label for="game-select">Game</label>
                 <select id="game-select" aria-controls="game-player">
-                    <option value="" disabled selected>Choose a game</option>
-                    <option value="snake">Snake</option>
-                    <option value="2048">2048</option>
-                    <option value="hextris">Hextris</option>
-                    <option value="chess">Chess</option>
-                    <option value="checkers">Checkers</option>
-                    <option value="connect-four">Connect Four</option>
-                    <option value="webracing">WebRacing</option>
-                    <option value="delcard">DelCard Games</option>
-                    <option value="wbwwb">We Become What We Behold</option>
-                    <option value="trust">The Evolution of Trust</option>
-                    <option value="crowds">The Wisdom and/or Madness of Crowds</option>
-                    <option value="clone-dash">Clone Dash</option>
-                    <option value="open-golf">Open Golf</option>
+                    <option value="" selected>Browse games</option>
+                    <optgroup label="Lichess">
+                        <option value="lichess">Daily chess puzzle</option>
+                        <option value="lichess-tv">Lichess TV · Live</option>
+                        <option value="lichess-blitz">Lichess TV · Blitz</option>
+                        <option value="lichess-replay">Blitz replay · AstanehChess vs opperwezen</option>
+                    </optgroup>
+                    <optgroup label="Games">
+                        <option value="snake">Snake</option>
+                        <option value="2048">2048</option>
+                        <option value="hextris">Hextris</option>
+                        <option value="chess">Chess</option>
+                        <option value="checkers">Checkers</option>
+                        <option value="connect-four">Connect Four</option>
+                        <option value="webracing">WebRacing</option>
+                        <option value="delcard">DelCard Games</option>
+                        <option value="wbwwb">We Become What We Behold</option>
+                        <option value="trust">The Evolution of Trust</option>
+                        <option value="crowds">The Wisdom and/or Madness of Crowds</option>
+                        <option value="clone-dash">Clone Dash</option>
+                        <option value="open-golf">Open Golf</option>
+                    </optgroup>
+                    <optgroup label="HTMLGames · includes ads">
+                        <option value="DailyPipes">Daily Pipes</option>
+                        <option value="TropicalBlocks">Tropical Blocks</option>
+                        <option value="BridgeMahjong">Bridge Mahjong</option>
+                        <option value="Klondike">Klondike</option>
+                        <option value="ClassicJewels">Classic Jewels</option>
+                    </optgroup>
+                    <optgroup label="GameMonetize · includes ads">
+                        <option value="sweetsu">Sweetsu Tile Puzzle</option>
+                    </optgroup>
+                    <optgroup label="Simon Tatham’s puzzles">
+                        <option value="puzzles/blackbox">Black Box</option>
+                        <option value="puzzles/bridges">Bridges</option>
+                        <option value="puzzles/cube">Cube</option>
+                        <option value="puzzles/dominosa">Dominosa</option>
+                        <option value="puzzles/fifteen">Fifteen</option>
+                        <option value="puzzles/filling">Filling</option>
+                        <option value="puzzles/flip">Flip</option>
+                        <option value="puzzles/flood">Flood</option>
+                        <option value="puzzles/galaxies">Galaxies</option>
+                        <option value="puzzles/guess">Guess</option>
+                        <option value="puzzles/inertia">Inertia</option>
+                        <option value="puzzles/keen">Keen</option>
+                        <option value="puzzles/lightup">Light Up</option>
+                        <option value="puzzles/loopy">Loopy</option>
+                        <option value="puzzles/magnets">Magnets</option>
+                        <option value="puzzles/map">Map</option>
+                        <option value="puzzles/mines">Mines</option>
+                        <option value="puzzles/mosaic">Mosaic</option>
+                        <option value="puzzles/net">Net</option>
+                        <option value="puzzles/netslide">Netslide</option>
+                        <option value="puzzles/palisade">Palisade</option>
+                        <option value="puzzles/pattern">Pattern</option>
+                        <option value="puzzles/pearl">Pearl</option>
+                        <option value="puzzles/pegs">Pegs</option>
+                        <option value="puzzles/range">Range</option>
+                        <option value="puzzles/rect">Rectangles</option>
+                        <option value="puzzles/samegame">Same Game</option>
+                        <option value="puzzles/signpost">Signpost</option>
+                        <option value="puzzles/singles">Singles</option>
+                        <option value="puzzles/sixteen">Sixteen</option>
+                        <option value="puzzles/slant">Slant</option>
+                        <option value="puzzles/solo">Solo (Sudoku)</option>
+                        <option value="puzzles/tents">Tents</option>
+                        <option value="puzzles/towers">Towers</option>
+                        <option value="puzzles/tracks">Tracks</option>
+                        <option value="puzzles/twiddle">Twiddle</option>
+                        <option value="puzzles/undead">Undead</option>
+                        <option value="puzzles/unequal">Unequal</option>
+                        <option value="puzzles/unruly">Unruly</option>
+                        <option value="puzzles/untangle">Untangle</option>
+                    </optgroup>
                 </select>
+            </div>
+            <div class="quick-picks" id="quick-picks">
+                <button type="button" data-game="lichess">Daily chess puzzle<small>Lichess · Find the best move</small></button>
+                <button type="button" data-game="lichess-tv">Lichess TV<small>Watch live chess</small></button>
+                <button type="button" data-game="puzzles/solo">Sudoku<small>Simon Tatham’s puzzles</small></button>
+                <button type="button" data-game="DailyPipes">Daily Pipes<small>HTMLGames · includes ads</small></button>
             </div>
             <div class="player-controls" id="player-controls" hidden>
                 <button id="toggle-audio" type="button" disabled>Unmute</button>
                 <button id="toggle-fullscreen" type="button">Fullscreen</button>
                 <button id="restart-game" type="button">Restart game</button>
-                <a id="game-credits">Game credits and source</a>
+                <button type="button" id="game-credits">Credits</button>
             </div>
             <p id="game-note" hidden></p>
             <iframe id="game-player" title="Game player" sandbox="allow-scripts" allow="autoplay; fullscreen; gamepad; clipboard-write; web-share" hidden></iframe>
             <button id="exit-expanded-game" type="button" hidden>Exit fullscreen</button>
         </section>
+        <dialog id="credits-dialog" aria-labelledby="credits-title">
+            <h2 id="credits-title">Game credits and source</h2>
+            <pre></pre>
+            <form method="dialog"><button>Close</button></form>
+        </dialog>
     </main>
     <script>
         if (window.frameElement?.classList.contains("plus-editor-games-frame")) {
             document.documentElement.classList.add("embedded");
-            document.querySelector("#game-credits").textContent = "Credits";
             document.querySelector("#restart-game").textContent = "Restart";
         }
 
@@ -199,38 +274,97 @@
         const frameSandboxes = {
             "open-golf": "allow-scripts allow-same-origin",
             snake: "allow-scripts allow-same-origin",
-            "connect-four": "allow-scripts allow-same-origin allow-top-navigation-by-user-activation",
+            "connect-four": "allow-scripts allow-same-origin",
             webracing: "allow-scripts allow-same-origin",
             delcard: "allow-scripts allow-same-origin",
-            "clone-dash": "allow-scripts allow-same-origin allow-downloads allow-popups",
+            "clone-dash": "allow-scripts allow-same-origin allow-downloads",
         };
+        const quickPicks = document.querySelector("#quick-picks");
+        const creditsDialog = document.querySelector("#credits-dialog");
+        const htmlGames = new Set(["DailyPipes", "TropicalBlocks", "BridgeMahjong", "Klondike", "ClassicJewels"]);
+        const sweetsu = "https://html5.gamemonetize.games/8ze15rudl04u3ugrn13965oquot6qdns/";
+        const localPermissions = gamePlayer.allow;
         let muted = true;
         let gameResizeObserver;
 
         function openGame() {
             const { value: game, textContent: title } = gameSelect.selectedOptions[0];
-            if (!game) return;
             gameResizeObserver?.disconnect();
             gamePlayer.style.removeProperty("--inline-game-height");
+            quickPicks.hidden = Boolean(game);
+            if (!game) {
+                gamePlayer.hidden = playerControls.hidden = gameNote.hidden = true;
+                gamePlayer.removeAttribute("src");
+                return;
+            }
+
+            const puzzle = game.startsWith("puzzles/");
+            const lichess = game.startsWith("lichess");
+            const boardGame = game === "chess" || game === "checkers" || lichess;
+            const external = htmlGames.has(game) || game === "sweetsu";
             muted = true;
+            audioButton.hidden = puzzle || lichess || external;
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
-            const boardGame = game === "chess" || game === "checkers";
             gameNote.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
+            if (external) gameNote.textContent = (htmlGames.has(game) ? "HTMLGames" : "GameMonetize") + " · This game may show ads.";
             gameNote.hidden = !gameNote.textContent;
-            gameCredits.hidden = game === "checkers";
-            gameCredits.href = `/games/${boardGame ? "board" : game}/CREDITS.txt`;
+            gameCredits.dataset.source = external ? "" :
+                `/games/${puzzle ? "puzzles" : boardGame ? "board" : game}/CREDITS.txt`;
             gamePlayer.title = title;
-            gamePlayer.setAttribute("sandbox", frameSandboxes[game] || "allow-scripts");
-            gamePlayer.src = boardGame ? `/games/board/?game=${game}` : `/games/${game}/?catalog=1`;
+            gamePlayer.referrerPolicy = "no-referrer";
+            gamePlayer.allow = external ? "fullscreen" : localPermissions;
+            if (external) {
+                gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin");
+                gamePlayer.src = htmlGames.has(game) ? `https://cdn.htmlgames.com/${game}/` : sweetsu;
+            } else if (puzzle) {
+                gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin allow-downloads");
+                gamePlayer.src = `/games/${game}.html`;
+            } else {
+                gamePlayer.setAttribute("sandbox", frameSandboxes[game] || "allow-scripts");
+                gamePlayer.src = boardGame ? `/games/board/?game=${game}` : `/games/${game}/?catalog=1`;
+            }
             gamePlayer.hidden = false;
             playerControls.hidden = false;
         }
 
         gameSelect.addEventListener("change", openGame);
+        quickPicks.addEventListener("click", (event) => {
+            const button = event.target.closest("[data-game]");
+            if (!button) return;
+            gameSelect.value = button.dataset.game;
+            openGame();
+            gamePlayer.focus();
+        });
+
+        window.addEventListener("message", (event) => {
+            if (event.source !== gamePlayer.contentWindow || event.origin !== location.origin ||
+                event.data?.type !== "sisedu-close-game") return;
+            gameSelect.value = "";
+            openGame();
+            gameSelect.focus();
+        });
+
+        gameCredits.addEventListener("click", async () => {
+            const text = creditsDialog.querySelector("pre");
+            const source = gameCredits.dataset.source;
+            text.textContent = "Loading credits…";
+            creditsDialog.showModal();
+            if (!source) {
+                text.textContent = gameSelect.selectedOptions[0].textContent + "\n" + gameNote.textContent + "\n" + gamePlayer.src;
+                return;
+            }
+            try {
+                const response = await fetch(source);
+                if (!response.ok) throw new Error("Credits unavailable");
+                text.textContent = await response.text();
+            } catch {
+                text.textContent = "Couldn’t load credits. Close this window and try again.";
+            }
+        });
 
         gamePlayer.addEventListener("load", () => {
-            if (gameSelect.value) {
+            if (gameSelect.value && !audioButton.hidden) {
                 sendAudioState();
                 audioButton.disabled = false;
             }

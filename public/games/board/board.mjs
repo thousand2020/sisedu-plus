@@ -1,15 +1,21 @@
+import { request, watch, replay } from "./lichess.mjs";
 import { Chess } from "./chess.mjs";
 
 const files = "abcdefgh";
 const square = (index) => files[index % 8] + (8 - Math.floor(index / 8));
 const chessPieces = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" };
 const chessSymbols = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
-const checkers = new URLSearchParams(location.search).get("game") === "checkers";
+const game = new URLSearchParams(location.search).get("game");
+const checkers = game === "checkers";
+const daily = game === "lichess";
+const spectator = ["lichess-tv", "lichess-blitz", "lichess-replay"].includes(game);
+let solution = [];
+let feedback = "";
 const chess = checkers ? null : new Chess();
 const board = document.querySelector("#board");
 const status = document.querySelector("#status");
 const promotion = document.querySelector("#promotion");
-document.querySelector("#title").textContent = checkers ? "Checkers" : "Chess";
+document.querySelector("#title").textContent = daily ? "Lichess · Daily puzzle" : checkers ? "Checkers" : "Chess";
 
 let selected = null;
 let redTurn = false;
@@ -71,7 +77,63 @@ function movesFrom(index) {
         : chess.moves({ square: square(index), verbose: true });
 }
 
+async function loadBroadcast() {
+    board.hidden = true;
+    board.inert = true;
+    const recorded = game === "lichess-replay";
+    document.querySelector("#title").textContent = recorded ? "Lichess · Blitz replay" : "Lichess TV";
+    status.textContent = "Loading game…";
+    function update(fen, caption, move) {
+        if (!recorded) chess.load(fen);
+        board.hidden = false;
+        render();
+        for (const cell of cells) cell.classList.toggle("last", Boolean(move?.includes(cell.dataset.square)));
+        status.textContent = caption;
+    }
+    try {
+        if (recorded) await replay(chess, update);
+        else await watch(game, update);
+    } catch {
+        status.textContent = "Game unavailable or disconnected. Select Restart to reconnect.";
+    }
+}
+
+async function loadPuzzle() {
+    board.hidden = true;
+    status.textContent = "Loading today’s puzzle…";
+    try {
+        const response = await request("/api/puzzle/daily");
+        const { game, puzzle } = await response.json();
+        chess.loadPgn(game.pgn);
+        if (!puzzle.solution?.length) throw new Error("Missing solution");
+        solution = puzzle.solution;
+        if (chess.turn() === "b") board.append(...cells.slice().reverse());
+        board.hidden = false;
+        render();
+    } catch {
+        status.textContent = "Couldn’t load the daily puzzle. Try Select Restart to reconnect.";
+    }
+}
+
+function playChessMove(move) {
+    chess.move(move);
+    if (!daily) return;
+    if (move.from + move.to + (move.promotion || "") !== solution[0] && !chess.isCheckmate()) {
+        chess.undo();
+        feedback = "Try another move.";
+        return;
+    }
+    solution.shift();
+    if (chess.isCheckmate()) solution = [];
+    if (solution.length) {
+        const reply = solution.shift();
+        chess.move({ from: reply.slice(0, 2), to: reply.slice(2, 4), promotion: reply[4] });
+    }
+    feedback = solution.length ? "Correct! Keep going." : "Puzzle solved!";
+}
+
 function choose(index) {
+    if (daily && !solution.length) return;
     if (chess?.isGameOver()) return;
     const moves = movesFrom(selected).filter((move) => move.to === (checkers ? index : square(index)));
     if (moves.length) {
@@ -95,7 +157,7 @@ function choose(index) {
             promotion.returnValue = "";
             promotion.showModal();
         } else {
-            chess.move(move);
+            playChessMove(move);
             selected = null;
         }
     } else if (!mustContinue) {
@@ -106,7 +168,7 @@ function choose(index) {
 
 promotion.addEventListener("close", () => {
     if (promotion.returnValue && pendingPromotion) {
-        chess.move({ ...pendingPromotion, promotion: promotion.returnValue });
+        playChessMove({ ...pendingPromotion, promotion: promotion.returnValue });
         selected = null;
         render();
     }
@@ -136,6 +198,7 @@ function render() {
         }
     });
 
+    if (spectator) return;
     if (checkers) {
         const moves = allCheckerMoves();
         const turn = redTurn ? "Red" : "Black";
@@ -144,9 +207,15 @@ function render() {
             : `${turn} to move.${moves[0].capture !== undefined ? " A jump is required." : ""}`;
     } else {
         const turn = chess.turn() === "w" ? "White" : "Black";
+        if (daily) {
+            status.textContent = feedback || turn + " to move. Find the best move.";
+            return;
+        }
         status.textContent = chess.isCheckmate() ? `Checkmate. ${turn === "White" ? "Black" : "White"} wins.`
             : chess.isDraw() ? "Draw." : `${turn} to move.${chess.isCheck() ? " Check." : ""}`;
     }
 }
 
-render();
+if (spectator) loadBroadcast();
+else if (daily) loadPuzzle();
+else render();
