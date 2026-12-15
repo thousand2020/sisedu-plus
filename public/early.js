@@ -1,4 +1,6 @@
 (() => {
+    const editorRoute = /^\/student\/classroom\/[^/]+\/[^/]+\/[^/]+\/editor\/?$/;
+    let scaledForEditor;
     const defaults = {
         dark: false,
         back: true,
@@ -32,12 +34,25 @@
         document.getElementById("plus-scale-value").value = label;
     }
 
+    function applyScale(scale = readScale()) {
+        if (window !== window.top) return;
+        scaledForEditor = editorRoute.test(location.pathname);
+        const root = document.documentElement;
+        // Keep the editor's canvas, pointer events and viewport in the same pixel space.
+        root.style.zoom = !scaledForEditor && scale !== 100 ? String(scale / 100) : "";
+        root.style.fontSize = scaledForEditor && scale !== 100 ? scale + "%" : "";
+    }
+
+    function syncScaleRoute() {
+        if (window === window.top && scaledForEditor !== editorRoute.test(location.pathname)) applyScale();
+    }
+
     function refresh() {
         const root = document.documentElement;
         // Embedded games already inherit the portal's scale.
         if (window === window.top) {
             const scale = readScale();
-            root.style.zoom = scale === 100 ? "" : String(scale / 100);
+            applyScale(scale);
             const slider = document.getElementById("plus-ui-scale");
             if (slider) {
                 slider.value = scale;
@@ -53,7 +68,7 @@
         });
     }
 
-    window.siseduPlus = { enabled, refresh, updateScaleLabel };
+    window.siseduPlus = { enabled, refresh, updateScaleLabel, editorRoute, syncScaleRoute };
     window.addEventListener("storage", refresh);
     window.addEventListener("pageshow", refresh);
     refresh();

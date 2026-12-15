@@ -26,6 +26,8 @@
 
 **Your username, password, and session cookies pass through the proxy** on their way to the school portal. The proxy code does not log or store them. Render and Cloudflare may keep basic request logs.
 
+Connect Four, DelCard and WebRacing use temporary rooms on the site you opened. Everyone in a room needs to use the same host, even on different networks. The server relays game messages, including DelCard nicknames and chat, without saving them to a database. Share your room code only with people you want to play with.
+
 ## Get started
 
 Choose a host to open sisedu-plus.

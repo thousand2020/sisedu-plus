@@ -295,7 +295,7 @@
     position: relative;
 }
 
-.settings-body:has(> .plus-editor-games-compact) > .navigation {
+.settings-body:has(> .plus-editor-games-compact) > :is(.navigation, .detail) {
     visibility: hidden;
 }
 
@@ -303,15 +303,16 @@
     position: absolute;
     inset: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     background: Canvas;
 }
 
 .plus-editor-games-compact > button {
     justify-self: start;
-    margin: 0.5rem;
-    padding: 0.5rem;
-    font: inherit;
+    margin: 4px;
+    padding: 8px;
+    font: 14px/1.4 system-ui, sans-serif;
     color: inherit;
     cursor: pointer;
 }
@@ -331,9 +332,8 @@
     display: none !important;
 }
 
-div.mb-4.flex.items-center.justify-between.rounded-2xl.bg-linear-to-r.from-white.via-gray-50.to-white,
-div.grid[class~="grid-cols-[1fr_auto_1fr]"].bg-linear-to-r.from-white.via-gray-50.to-white {
-    background-image: none;
+.from-white.to-white {
+    background-image: none !important;
     background-color: var(--plus-surface, #fff);
 }
 

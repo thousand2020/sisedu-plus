@@ -3,5 +3,5 @@ Source: https://github.com/wavde/games/tree/4a54432035e70a665697c3965b57fcaf8e7e
 Game license: LICENSE.txt (MIT)
 Fira Mono license: fonts/OFL.txt
 
-Room-code multiplayer uses PeerJS 1.5.5 with the public PeerJS signaling service.
+Room-code multiplayer uses the shared sisedu-plus WebSocket relay.
 PeerJS license: PEERJS-LICENSE.txt

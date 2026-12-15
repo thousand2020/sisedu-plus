@@ -1,4 +1,3 @@
-// Connect Four uses PeerJS signaling to connect players without a game server.
 (function (global) {
     "use strict";
 
@@ -107,7 +106,7 @@
             cleanup();
             role = nextRole;
             const isHost = role === "host";
-            const current = isHost ? new global.Peer(prefix + code) : new global.Peer();
+            const current = isHost ? new global.TablePeer(prefix + code) : new global.TablePeer();
             peer = current;
             show(element("p", "net-say", isHost ? "Creating room…" : "Joining room…"), leaveButton("Cancel"));
             timer = setTimeout(() => {
@@ -156,7 +155,7 @@
                     return;
                 }
                 clearTimeout(timer);
-                const waiting = element("p", "net-say", "Share this code with your friend.");
+                const waiting = element("p", "net-say", "Share this code with a friend on the same site.");
                 const field = element("input");
                 field.value = code;
                 field.readOnly = true;

@@ -4,6 +4,7 @@ document.querySelectorAll("button, a").forEach((el) => {
     if (/google/i.test(el.textContent)) el.style.display = "none";
 });
 function updatePortalPage() {
+    preferences.syncScaleRoute();
     hide();
     if (location.pathname === "/login" || location.pathname === "/login/") {
         document.querySelectorAll('div[class="relative my-6"]').forEach((div) => div.remove());
@@ -22,7 +23,7 @@ const preferences = window.siseduPlus;
 const plusSettingsUrl = "/settings?sisedu-plus=1";
 const notificationSettingsLinks = 'a[href="/settings/notifications"], a[href="/settings/notifications/"]';
 const settingsOverviewRoute = /^\/settings\/?$/;
-const editorRoute = /^\/student\/classroom\/[^/]+\/[^/]+\/[^/]+\/editor\/?$/;
+const editorRoute = preferences.editorRoute;
 const settingsNavigation = ".settings-shell .settings-body > .navigation > nav[aria-label=\"Settings categories\"]";
 const currentEditorCategory = '.nav-item:not(.plus-editor-games-option):is(.current, [aria-current="page"])';
 let editorGamesEnabled = true;
@@ -229,7 +230,7 @@ function addEditorGamesOption() {
             frame.src = "/games";
             frame.allow = "autoplay; fullscreen";
             const detail = body.querySelector(":scope > .detail");
-            if (detail) {
+            if (detail && detail.clientWidth >= 480) {
                 detail.append(frame);
             } else {
                 const panel = document.createElement("div");

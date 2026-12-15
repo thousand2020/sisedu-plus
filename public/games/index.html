@@ -92,6 +92,52 @@
             z-index: 2;
         }
         html.has-expanded-game { overflow: hidden; }
+        @media (max-width: 620px), (max-height: 540px) {
+            main { padding: .5rem; }
+            .catalog { padding: .625rem; }
+            .game-picker select { flex: 1; }
+            .player-controls button { padding: .375rem .5rem; font-size: .875rem; }
+        }
+
+        /* The editor already provides the page title and navigation. */
+        .embedded main { max-width: none; padding: 0; }
+        .embedded header, .embedded .catalog > h2, .embedded .catalog > p:first-of-type { display: none; }
+        .embedded .catalog {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            margin: 0;
+            padding: 6px;
+            border: 0;
+            border-radius: 0;
+            gap: 6px;
+        }
+        .embedded .game-picker, .embedded .player-controls, .embedded #game-note {
+            margin: 0;
+            gap: 4px;
+            font-size: 14px;
+        }
+        .embedded .game-picker { min-width: 0; }
+        .embedded select { flex: 1; padding: 4px; }
+        .embedded .player-controls button { padding: 4px 7px; font-size: 14px; }
+        .embedded .catalog > iframe:not(:fullscreen):not(.is-expanded) {
+            flex: 1 0 150px;
+            min-height: 0;
+            margin: 0;
+        }
+        @media (min-width: 500px) {
+            .embedded .catalog:has(#player-controls:not([hidden])) {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                grid-template-rows: auto auto minmax(150px, 1fr);
+            }
+            .embedded #game-note { grid-column: 1 / -1; }
+            .embedded #game-player:not(:fullscreen):not(.is-expanded) {
+                grid-area: 3 / 1 / 4 / -1;
+                height: 100%;
+            }
+        }
     </style>
 </head>
 <body>
@@ -136,7 +182,9 @@
     </main>
     <script>
         if (window.frameElement?.classList.contains("plus-editor-games-frame")) {
-            document.querySelector("#back-to-sisedu").hidden = true;
+            document.documentElement.classList.add("embedded");
+            document.querySelector("#game-credits").textContent = "Credits";
+            document.querySelector("#restart-game").textContent = "Restart";
         }
 
         const fullscreenButton = document.querySelector("#toggle-fullscreen");
@@ -188,7 +236,7 @@
             }
             gameResizeObserver?.disconnect();
             gamePlayer.style.removeProperty("--inline-game-height");
-            if (gameSelect.value !== "connect-four") return;
+            if (gameSelect.value !== "connect-four" || document.documentElement.classList.contains("embedded")) return;
 
             // Measure the game itself because the document is at least as tall as the frame.
             const content = gamePlayer.contentDocument?.querySelector("body.g-connect-four > main.wrap");

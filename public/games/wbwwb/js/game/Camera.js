@@ -79,7 +79,7 @@ function Camera(scene, options){
 
     // Controls!
     self.frozen = false;
-    Game.stage.mousemove = function(mouseData){
+    Game.stage.touchstart = Game.stage.touchmove = Game.stage.mousemove = function(mouseData){
 	    var pos = mouseData.data.global;
 	    self.x = pos.x;
 	    self.y = pos.y;
@@ -105,7 +105,11 @@ function Camera(scene, options){
 		Game.sounds.cam_snap.play();
 
 	};
-	Game.stage.mouseup = function(mouseData){}; // nothing at all
+	Game.stage.touchend = function(event){
+        Game.stage.mousemove(event);
+        Game.stage.mousedown(event);
+    };
+    Game.stage.mouseup = function(mouseData){}; // nothing at all
 
 
 

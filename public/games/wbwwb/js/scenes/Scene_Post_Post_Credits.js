@@ -53,7 +53,7 @@ function Scene_Post_Post_Credits(){
 			bg.gotoAndStop(0);
 			Tween_get(button.scale).to({x:1, y:1}, _s(0.2));
 		};
-		button.mousedown = function(){
+		button.touchstart = button.mousedown = function(){
 			isHovering = false;
 			Game.sounds.squeak.play();
 			callback();
@@ -89,7 +89,7 @@ function Scene_Post_Post_Credits(){
 			isHovering = false;
 			Tween_get(button.scale).to({x:1, y:1}, _s(0.2));
 		};
-		button.mousedown = function(){
+		button.touchstart = button.mousedown = function(){
 			isHovering = false;
 			Game.sounds.squeak.play();
 			callback();

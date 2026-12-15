@@ -62,69 +62,33 @@ function Slider(config){
 	};
 	if(config.message) listen(self, config.message, self.setValue);
 
-	// Mouse events
-	var _isDragging = false;
-	var _offsetX = 0;
-	var _mouseToParam = function(event){
-
-		// Mouse to Param to Value
-		var param = (event.clientX - _offsetX - dom.getBoundingClientRect().left - 8)/(config.width-30);
-		if(param<0) param=0;
-		if(param>1) param=1;
-		var value = _paramToValue(param);
-
-		// Publish these changes! (only if ACTUALLY changed)
-		if(self.value != value){
-			if(config.message) publish(config.message, [value]);
-			if(config.onchange) config.onchange(value);
-		}
-
-	};
-	var _onDomMouseDown = function(event){
-		if(config.onselect) config.onselect();
-		_mouseToParam(event);
-		_isDragging = true;
-		_offsetX = 0;
-	};
-	var _onKnobMouseDown = function(event){
-		_isDragging = true;
-		if(config.onselect) config.onselect();
-		_offsetX = event.clientX - knob.getBoundingClientRect().left;
-	};
-	var _onWindowMouseMove = function(event){
-		if(_isDragging) _mouseToParam(event);
-	};
-	var _onWindowMouseUp = function(){
-		_isDragging = false;
-	};
-	dom.addEventListener("mousedown",_onDomMouseDown,false);
-	knob.addEventListener("mousedown",_onKnobMouseDown,false);
-	window.addEventListener("mousemove",_onWindowMouseMove,false);
-	window.addEventListener("mouseup",_onWindowMouseUp,false);
-
-	// FOR TOUCH
-	var _fakeEventWrapper = function(event){
-		var fake = {};
-		fake.clientX = event.changedTouches[0].clientX;
-		fake.clientY = event.changedTouches[0].clientY;
-		return fake;
-	};
-	dom.addEventListener("touchstart",function(event){
-		event = _fakeEventWrapper(event);
-		_onDomMouseDown(event);
-	},false);
-	knob.addEventListener("touchstart",function(event){
-		event = _fakeEventWrapper(event);
-		_onKnobMouseDown(event);
-	},false);
-	window.addEventListener("touchmove",function(event){
-		event = _fakeEventWrapper(event);
-		_onWindowMouseMove(event);
-	},false);
-	window.addEventListener("touchend",_onWindowMouseUp,false);
-
-
-	////////////////////////////////////////
+    // Convert screen coordinates back to the original slide units.
+    dom.style.touchAction = "none";
+    let pointer;
+    let offset;
+    function localX(event) {
+        const rect = dom.getBoundingClientRect();
+        return (event.clientX - rect.left) * config.width / rect.width;
+    }
+    function update(event) {
+        const param = (localX(event) - offset) / (config.width - 30);
+        const value = _paramToValue(Math.max(0, Math.min(1, param)));
+        if (self.value === value) return;
+        if (config.message) publish(config.message, [value]);
+        if (config.onchange) config.onchange(value);
+    }
+    dom.addEventListener("pointerdown", (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        pointer = event.pointerId;
+        dom.setPointerCapture(pointer);
+        if (config.onselect) config.onselect();
+        offset = knob.contains(event.target) ? localX(event) - knob.offsetLeft : 15;
+        update(event);
+    });
+    dom.addEventListener("pointermove", (event) => {
+        if (pointer === event.pointerId) update(event);
+    });
+    dom.addEventListener("lostpointercapture", () => { pointer = null; });
 
 	// Add...
 	self.add = function(){

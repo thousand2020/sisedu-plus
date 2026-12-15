@@ -3,6 +3,7 @@ const express = require("express");
 const { WebSocketServer } = require("ws");
 const createRelay = require("./src/webracing.cjs");
 const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middleware");
+const { route: tableRoute, createTableRelay } = require("./src/table-relay.cjs");
 
 const TARGET = "https://www.sisedu.org";
 const app = express();
@@ -42,16 +43,17 @@ const standaloneGameHeaders = {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'none'",
     },
     "connect-four": {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com",
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-top-navigation-by-user-activation; script-src 'self'; connect-src 'self'",
     },
     delcard: {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com",
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
     },
     "clone-dash": {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads allow-popups; connect-src 'self'",
     },
 };
 
+app.all(tableRoute, (req, res) => res.sendStatus(426));
 app.all("/games/webracing/relay", (req, res) => res.sendStatus(426));
 
 app.use("/games", express.static(__dirname + "/public/games", {
@@ -104,7 +106,8 @@ app.use(
             const loc = res.getHeader("location");
             if (loc) {
                 try {
-                    const u = new URL(String(loc), TARGET);
+                    // SvelteKit removes trailing slashes with relative redirects such as ../12345.
+                    const u = new URL(String(loc), TARGET + req.originalUrl);
                     if (u.host === new URL(TARGET).host) {
                         res.setHeader("location", u.pathname + u.search + u.hash);
                     }
@@ -136,12 +139,19 @@ app.use(
 
 const server = app.listen(process.env.PORT || 3000);
 const racing = new WebSocketServer({ noServer: true, maxPayload: 16384 });
+const tables = new WebSocketServer({ noServer: true, maxPayload: 262144 });
+const connectTable = createTableRelay();
 const connectRacer = createRelay();
 server.on("upgrade", (req, socket, head) => {
     const origin = req.headers.origin;
-    if (req.url !== "/games/webracing/relay" ||
-        (origin && ![`http://${req.headers.host}`, `https://${req.headers.host}`].includes(origin))) {
+    if (origin && ![`http://${req.headers.host}`, `https://${req.headers.host}`].includes(origin)) {
         return socket.destroy();
     }
-    racing.handleUpgrade(req, socket, head, connectRacer);
+    if (tableRoute.test(req.url)) {
+        tables.handleUpgrade(req, socket, head, (client) => connectTable(client, req.url));
+    } else if (req.url === "/games/webracing/relay") {
+        racing.handleUpgrade(req, socket, head, connectRacer);
+    } else {
+        socket.destroy();
+    }
 });

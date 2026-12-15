@@ -15,3 +15,7 @@ Run HUSKY=0 npm ci and npm run build. Copy the output and the client
 SvelteKit bootstrap from index.html in boot.js and load it as an external
 classic script at /games/delcard/boot.js. Use a globalThis property for
 the generated __sveltekit_* binding.
+
+For this site's WebSocket multiplayer, load /games/table-peer.js before
+boot.js and replace the bundled Peer constructor alias (var Nt=fe in
+BDK-Fowc.js) with var Nt=globalThis.TablePeer before deploying the build.

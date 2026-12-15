@@ -1,3 +1,4 @@
+import tables from "./table-relay.cjs";
 import configureEditorNavigation from "./editor-navigation.cjs";
 import createRelay from "./webracing.cjs";
 import googleVerification from "./googlee31b11090d263f9c.html";
@@ -5,12 +6,15 @@ import googleVerification from "./googlee31b11090d263f9c.html";
 export class RacingRooms {
     constructor() {
         this.connect = createRelay();
+        this.connectTable = tables.createTableRelay();
     }
 
-    fetch() {
+    fetch(request) {
+        const path = new URL(request.url).pathname;
         const [client, server] = Object.values(new WebSocketPair());
         server.accept();
-        this.connect(server);
+        if (tables.route.test(path)) this.connectTable(server, path);
+        else this.connect(server);
         return new Response(null, { status: 101, webSocket: client });
     }
 }
@@ -43,13 +47,14 @@ export default {
             });
         }
 
-        if (url.pathname === "/games/webracing/relay") {
+        const table = tables.route.test(url.pathname);
+        if (table || url.pathname === "/games/webracing/relay") {
             if (req.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
                 return new Response(null, { status: 426 });
             }
             const origin = req.headers.get("Origin");
             if (origin && origin !== url.origin) return new Response(null, { status: 403 });
-            const id = env.RACING_ROOMS.idFromName("webracing");
+            const id = env.RACING_ROOMS.idFromName(table ? url.pathname : "webracing");
             return env.RACING_ROOMS.get(id).fetch(url.href, { headers: { Upgrade: "websocket" } });
         }
 
@@ -101,7 +106,8 @@ export default {
         const loc = res.headers.get("location");
         if (loc) {
             try {
-                const u = new URL(loc, TARGET);
+                // SvelteKit removes trailing slashes with relative redirects such as ../12345.
+                const u = new URL(loc, upstreamUrl);
                 if (u.host === new URL(TARGET).host) {
                     const headers = cleanHeaders(res);
                     headers.set("location", u.pathname + u.search + u.hash);
