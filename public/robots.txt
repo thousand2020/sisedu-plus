@@ -1,0 +1,34 @@
+Sitemap: https://sisedu-plus.thousandguy.fyi/sitemap.xml
+
+# Search indexing
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Kagibot
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: Bravebot
+User-agent: YandexBot
+User-agent: Baiduspider
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Allow: /
+
+# Visits requested by a person
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+User-agent: Google-Read-Aloud
+User-agent: Google-InspectionTool
+Allow: /
+
+# Opt out of AI training even when the search crawler is allowed.
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: GPTBot
+User-agent: ClaudeBot
+Disallow: /
+
+# Scrapers and all other unlisted bots
+User-agent: *
+Disallow: /

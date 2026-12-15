@@ -7,6 +7,18 @@ const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middl
 const TARGET = "https://www.sisedu.org";
 const app = express();
 
+app.get("/googlee31b11090d263f9c.html", (req, res) => {
+    res.sendFile(__dirname + "/src/googlee31b11090d263f9c.html");
+});
+
+app.get("/robots.txt", (req, res) => {
+    res.sendFile(__dirname + "/public/robots.txt");
+});
+
+app.get("/sitemap.xml", (req, res) => {
+    res.sendFile(__dirname + "/public/sitemap.xml");
+});
+
 app.get("/plus/settings", (req, res) => {
     res.redirect(308, "/settings/plus");
 });

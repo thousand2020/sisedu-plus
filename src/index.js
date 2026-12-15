@@ -1,5 +1,6 @@
 import configureEditorNavigation from "./editor-navigation.cjs";
 import createRelay from "./webracing.cjs";
+import googleVerification from "./googlee31b11090d263f9c.html";
 
 export class RacingRooms {
     constructor() {
@@ -35,6 +36,12 @@ function cleanHeaders(res) {
 export default {
     async fetch(req, env) {
         const url = new URL(req.url);
+
+        if ((req.method === "GET" || req.method === "HEAD") && url.pathname === "/googlee31b11090d263f9c.html") {
+            return new Response(googleVerification, {
+                headers: { "Content-Type": "text/html; charset=utf-8" },
+            });
+        }
 
         if (url.pathname === "/games/webracing/relay") {
             if (req.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
