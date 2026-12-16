@@ -1,5 +1,5 @@
 // One host owns the game state. Guests can only exchange messages with that host.
-const route = /^\/games\/(?:connect-four\/relay\/[A-HJ-NP-Z2-9]{6}|delcard\/relay\/[A-HJ-NP-Z2-9]{4}(?:-m\d{1,3})?)$/;
+const route = /^\/games\/(?:(?:party\/(?:sketch|rare)|connect-four)\/relay\/[A-HJ-NP-Z2-9]{6}|delcard\/relay\/[A-HJ-NP-Z2-9]{4}(?:-m\d{1,3})?)$/;
 
 function createTableRelay() {
     const rooms = new Map();

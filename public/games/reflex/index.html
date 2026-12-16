@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reflex games</title>
+<link rel="stylesheet" href="../arcade.css">
+<style>
+    #arena { display:grid; grid-template-columns:repeat(4,1fr); margin:auto; gap:5px; width:min(100%,max(160px,100dvh - 115px)); }
+    #arena button { aspect-ratio:1; padding:0; min-height:0; background:#2e436c; color:white; font-size:clamp(18px,6vmin,42px); }
+    #arena .lit { background:#87f1d8; color:#10172d; box-shadow:inset 0 -5px #0002; }
+    #arena .decoy { background:#fb9a88; color:#10172d; }
+</style>
+<main>
+    <h1></h1>
+    <p role="status"></p>
+    <button id="start">Start</button>
+    <div id="arena"></div>
+</main>
+<script src="/games/editor-clock.js"></script>
+<script src="reflex.js"></script>
+</html>

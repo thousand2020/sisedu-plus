@@ -7,6 +7,7 @@ const chessPieces = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight"
 const chessSymbols = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 const game = new URLSearchParams(location.search).get("game");
 const checkers = game === "checkers";
+const bot = game === "bot-easy" || game === "bot-hard";
 const daily = game === "lichess";
 const spectator = ["lichess-tv", "lichess-blitz", "lichess-replay"].includes(game);
 let solution = [];
@@ -15,7 +16,7 @@ const chess = checkers ? null : new Chess();
 const board = document.querySelector("#board");
 const status = document.querySelector("#status");
 const promotion = document.querySelector("#promotion");
-document.querySelector("#title").textContent = daily ? "Lichess · Daily puzzle" : checkers ? "Checkers" : "Chess";
+document.querySelector("#title").textContent = daily ? "Lichess · Daily puzzle" : checkers ? "Checkers" : bot ? "Chess · You play White" : "Chess";
 
 let selected = null;
 let redTurn = false;
@@ -117,6 +118,12 @@ async function loadPuzzle() {
 
 function playChessMove(move) {
     chess.move(move);
+    if (bot && !chess.isGameOver()) {
+        setTimeout(() => {
+            chess.move(botReply());
+            render();
+        }, 300);
+    }
     if (!daily) return;
     if (move.from + move.to + (move.promotion || "") !== solution[0] && !chess.isCheckmate()) {
         chess.undo();
@@ -132,7 +139,30 @@ function playChessMove(move) {
     feedback = solution.length ? "Correct! Keep going." : "Puzzle solved!";
 }
 
+function botReply() {
+    const value = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+    const gain = (move) => move.san.endsWith("#") ? 1000 :
+        (value[move.captured] || 0) + (value[move.promotion] || 1) - 1;
+    const moves = chess.moves({ verbose: true });
+    if (game === "bot-easy") return moves[Math.floor(Math.random() * moves.length)];
+    let best = -Infinity;
+    let choice;
+    for (const move of moves) {
+        chess.move(move);
+        const risk = Math.max(0, ...chess.moves({ verbose: true }).map(gain));
+        const score = gain(move) - risk + (chess.isCheck() ? 0.3 : 0)
+            + (/[de][45]/.test(move.to) ? 0.2 : 0) + Math.random() * 0.15;
+        chess.undo();
+        if (score > best) {
+            best = score;
+            choice = move;
+        }
+    }
+    return choice;
+}
+
 function choose(index) {
+    if (bot && chess.turn() === "b") return;
     if (daily && !solution.length) return;
     if (chess?.isGameOver()) return;
     const moves = movesFrom(selected).filter((move) => move.to === (checkers ? index : square(index)));

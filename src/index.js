@@ -1,3 +1,4 @@
+import jinxed from "./jinxed.cjs";
 import portal from "./portal.cjs";
 import { routeRoom } from "./game-room.mjs";
 import googleVerification from "./googlee31b11090d263f9c.html";
@@ -18,6 +19,24 @@ export default {
 
         if (req.method === "GET" && url.pathname === "/health") {
             return Response.json({ status: "ok" });
+        }
+
+        if (url.pathname === jinxed.prefix || url.pathname.startsWith(jinxed.prefix + "/")) {
+            try {
+                if (req.headers.get("Upgrade")?.toLowerCase() !== "websocket") return await jinxed.relay(req);
+                const protocol = req.headers.get("Sec-WebSocket-Protocol");
+                const target = jinxed.socketTarget(url, req.headers.get("Origin"), protocol);
+                if (!target) return new Response(null, { status: 403 });
+                const upstream = await fetch(target, {
+                    headers: { Upgrade: "websocket", Origin: jinxed.site }, redirect: "manual",
+                });
+                if (!upstream.webSocket) return new Response(null, { status: 502 });
+                return new Response(null, {
+                    status: 101, webSocket: upstream.webSocket, headers: { "Sec-WebSocket-Protocol": protocol },
+                });
+            } catch {
+                return new Response("Jinxed unavailable", { status: 502 });
+            }
         }
 
         const room = routeRoom(req, env);

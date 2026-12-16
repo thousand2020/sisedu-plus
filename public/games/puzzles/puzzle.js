@@ -1794,12 +1794,18 @@ var _environ_sizes_get = (penviron_count, penviron_buf_size) => {
   HEAPU32[penviron_buf_size >> 2] = bufSize;
   return 0;
 };
+var editorPaused = false;
+window.addEventListener("message", ({ source, origin, data }) => {
+    if (source !== parent || origin !== location.origin || data?.type !== "sisedu-editor-pause") return;
+    editorPaused = data.paused;
+    timer_reference = performance.now();
+});
 function _js_activate_timer() {
   timer_reference = performance.now();
   var frame = function (now) {
     timer = window.requestAnimationFrame(frame);
     // The callback might call js_deactivate_timer() below.
-    timer_callback((now - timer_reference) / 1000.0);
+    if (!editorPaused) timer_callback(Math.max(0, now - timer_reference) / 1000.0);
     timer_reference = now;
   };
   timer = window.requestAnimationFrame(frame);

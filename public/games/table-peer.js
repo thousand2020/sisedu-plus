@@ -59,6 +59,8 @@
 
     function roomPath(id) {
         if (id.startsWith("sisedu-connect-four-")) return "/games/connect-four/relay/" + id.slice("sisedu-connect-four-".length);
+        const party = /^party-(sketch|rare)-([A-HJ-NP-Z2-9]{6})$/.exec(id);
+        if (party) return `/games/party/${party[1]}/relay/${party[2]}`;
         if (id.startsWith("delcard-")) return "/games/delcard/relay/" + id.slice("delcard-".length);
     }
 

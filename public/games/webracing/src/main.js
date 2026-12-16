@@ -953,6 +953,12 @@ function setPaused(on) {
   else if (soundOn) motor.start();
 }
 
+window.addEventListener("message", ({ source, origin, data }) => {
+    if (source === parent && origin === location.origin && data?.type === "sisedu-editor-pause" && data.paused) {
+        setPaused(true);
+    }
+});
+
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') setPaused(!game.paused);
 });

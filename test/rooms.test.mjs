@@ -21,6 +21,11 @@ test("upgrades route by game and room only, without forwarding browser headers",
         return routeRoom(new Request(origin + path, { headers }), env);
     }
     assert.equal(request(table + "?ignored=1").name, table);
+    for (const game of ["sketch", "rare"]) {
+        const path = `/games/party/${game}/relay/ABC234`;
+        assert.equal(request(path).name, path);
+        assert.equal(request(path + "X"), null);
+    }
     assert.equal(request("/games/delcard/relay/ABCD-m1").name, "/games/delcard/relay/ABCD-m1");
     const result = request(racing, "webracing.ABCD");
     assert.equal(result.name, racing + "/ABCD");

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Party rooms</title>
+<link rel="stylesheet" href="../arcade.css">
+<style>
+    canvas,img { display:block; margin:8px auto; border-radius:12px; background:white; width:min(100%,max(180px,110dvh - 172px)); }
+    canvas { touch-action:none; cursor:crosshair; }
+    #room { color:#87f1d8; font-weight:700; letter-spacing:.08em; }
+    article { background:#ffffff0d; border-radius:14px; padding:10px; margin:8px 0; overflow-wrap:anywhere; }
+    #play { overflow-wrap:anywhere; }
+    input { font-size:16px; }
+</style>
+<main>
+    <h1></h1>
+    <p id="room" role="status"></p>
+    <div id="play"></div>
+</main>
+<script src="../table-peer.js"></script>
+<script src="party.js"></script>
+</html>

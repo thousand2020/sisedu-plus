@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tile arcade</title>
+<link rel="stylesheet" href="../arcade.css">
+<style>
+    #grid { display:grid; gap:3px; padding:5px; border-radius:14px; background:#091129; margin:auto; }
+    #grid button { padding:0; aspect-ratio:1; background:#212e4b; min-height:0; border-radius:18%; }
+    #grid button:enabled:hover { outline:2px solid white; }
+    #grid .gem, i { box-shadow:inset 0 3px #ffffff45,inset 0 -4px #0003; color:#132139; font-size:min(4vw,3vh); }
+    #grid .fall { border:2px solid white; }
+    #tray button { display:grid; padding:6px; gap:2px; }
+    i { width:clamp(7px,3vmin,18px); aspect-ratio:1; border-radius:22%; }
+    [aria-pressed=true] { outline:2px solid #75efd6; }
+    #controls button { padding:6px 10px; }
+    #controls, #tray { margin-top:10px; }
+</style>
+<main>
+    <h1></h1>
+    <p role="status"></p>
+    <div id="grid"></div>
+    <div id="tray" class="row"></div>
+    <div id="controls" class="row" hidden>
+        <button aria-label="Left">←</button><button aria-label="Rotate colors">↻</button>
+        <button aria-label="Right">→</button><button>Drop</button><button>Pause</button>
+    </div>
+</main>
+<script src="/games/editor-clock.js"></script>
+<script src="tiles.js"></script>
+</html>

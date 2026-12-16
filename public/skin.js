@@ -153,9 +153,26 @@ function updatePlusSettingsPanel() {
     pane.classList.add("plus-settings-pane-active");
 }
 
+// Keep the browsing context outside the settings subtree while Svelte destroys it.
+// Removing and re-appending an iframe would reload the game.
+let parkedGames;
+
+function pauseEditorGames() {
+    const frame = document.querySelector(".settings-body .plus-editor-games-frame");
+    if (frame && document.body.moveBefore && frame.contentWindow?.canPauseEditorGame?.()) {
+        parkedGames = document.createElement("div");
+        parkedGames.hidden = true;
+        parkedGames.dataset.editorPath = location.pathname;
+        document.body.append(parkedGames);
+        frame.contentWindow.setEditorPaused(true);
+        parkedGames.moveBefore(frame, null);
+    }
+    closeEditorGames();
+}
+
 function closeEditorGames() {
     document.querySelectorAll(".plus-editor-games-compact").forEach((panel) => panel.remove());
-    document.querySelectorAll(".plus-editor-games-frame").forEach((frame) => frame.remove());
+    document.querySelectorAll(".settings-body .plus-editor-games-frame").forEach((frame) => frame.remove());
     document.querySelectorAll(".plus-editor-games-option[aria-current]").forEach((button) => {
         button.classList.remove("current");
         button.removeAttribute("aria-current");
@@ -170,13 +187,17 @@ function closeEditorGames() {
 }
 
 function addEditorGamesOption() {
+    if (parkedGames && (!editorGamesEnabled || parkedGames.dataset.editorPath !== location.pathname)) {
+        parkedGames.remove();
+        parkedGames = null;
+    }
     if (!editorGamesEnabled || !editorRoute.test(location.pathname)) {
         closeEditorGames();
         document.querySelectorAll(".plus-editor-games-option").forEach((button) => button.remove());
         return;
     }
 
-    document.querySelectorAll(".plus-editor-games-frame").forEach((frame) => {
+    document.querySelectorAll(".settings-body .plus-editor-games-frame").forEach((frame) => {
         if (!frame.closest(".settings-body")?.querySelector(".plus-editor-games-option")) {
             (frame.closest(".plus-editor-games-compact") || frame).remove();
         }
@@ -224,14 +245,21 @@ function addEditorGamesOption() {
             const body = nav.closest(".settings-body");
             if (!body || body.querySelector(".plus-editor-games-frame")) return;
 
-            const frame = document.createElement("iframe");
+            const frame = parkedGames?.firstElementChild || document.createElement("iframe");
             frame.className = "plus-editor-games-frame";
             frame.title = "Games";
-            frame.src = "/games";
+            if (!parkedGames) frame.src = "/games";
             frame.allow = "autoplay; fullscreen";
+            function mount(container) {
+                if (!parkedGames) return container.append(frame);
+                container.moveBefore(frame, null);
+                parkedGames.remove();
+                parkedGames = null;
+                frame.contentWindow.setEditorPaused(false);
+            }
             const detail = body.querySelector(":scope > .detail");
             if (detail && detail.clientWidth >= 480) {
-                detail.append(frame);
+                mount(detail);
             } else {
                 const panel = document.createElement("div");
                 panel.className = "plus-editor-games-compact";
@@ -242,8 +270,9 @@ function addEditorGamesOption() {
                     closeEditorGames();
                     button.focus();
                 });
-                panel.append(back, frame);
+                panel.append(back);
                 body.append(panel);
+                mount(panel);
                 back.focus();
             }
             const previous = nav.querySelector(currentEditorCategory);
@@ -261,7 +290,10 @@ function addEditorGamesOption() {
 }
 
 document.addEventListener("click", (event) => {
-    if (event.target instanceof Element && event.target.closest('.settings-shell nav[aria-label="Settings categories"] button:not(.plus-editor-games-option), .settings-shell .header-actions button')) {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest(".settings-shell .header-actions button")) {
+        pauseEditorGames();
+    } else if (event.target.closest('.settings-shell nav[aria-label="Settings categories"] button:not(.plus-editor-games-option)')) {
         closeEditorGames();
     }
 }, true);

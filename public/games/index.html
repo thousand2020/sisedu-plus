@@ -165,6 +165,36 @@
                         <option value="lichess-blitz">Lichess TV · Blitz</option>
                         <option value="lichess-replay">Blitz replay · AstanehChess vs opperwezen</option>
                     </optgroup>
+                    <optgroup label="TwoPlayerGames · May include ads">
+                        <option value="basket-random">Basket Random</option>
+                        <option value="soccer-random">Soccer Random</option>
+                        <option value="tic-tac-toe">Tic-Tac-Toe</option>
+                        <option value="night-city">Night City Racing · 3D · 1–2 players</option>
+                        <option value="duel">Stick Duel · The War</option>
+                    </optgroup>
+                    <optgroup label="Reflex games">
+                        <option value="flash">Flash Tag · Reflex challenge</option>
+                        <option value="human">Human Check · Memory challenge</option>
+                    </optgroup>
+                    <optgroup label="Online multiplayer · May include ads">
+                        <option value="skribbl">skribbl.io · Draw and guess</option>
+                        <option value="moomoo">MooMoo.io · Survival</option>
+                    </optgroup>
+                    <optgroup label="In-game embeds · May be blocked">
+                        <option value="krunker">Krunker.io · Online</option>
+                        <option value="neal">Neal.fun · I’m Not a Robot</option>
+                    </optgroup>
+                    <optgroup label="Tabletop &amp; puzzles">
+                        <option value="cascade">Cascade · Falling gems</option>
+                        <option value="mosaic">Pocket Mosaic · Block puzzle</option>
+                        <option value="bot-easy">Chess bot · Casual</option>
+                        <option value="bot-hard">Chess bot · Tactical</option>
+                    </optgroup>
+                    <optgroup label="Party rooms · Online">
+                        <option value="jinxed">Jinxed.party · Original · Guest play</option>
+                        <option value="sketch">Sketch Relay · Draw and guess</option>
+                        <option value="rare">Odd One In · Unique answers</option>
+                    </optgroup>
                     <optgroup label="Games">
                         <option value="snake">Snake</option>
                         <option value="2048">2048</option>
@@ -244,6 +274,7 @@
                 <button id="toggle-audio" type="button" disabled>Unmute</button>
                 <button id="toggle-fullscreen" type="button">Fullscreen</button>
                 <button id="restart-game" type="button">Restart game</button>
+                <button type="button" id="fallback" hidden></button>
                 <button type="button" id="game-credits">Credits</button>
             </div>
             <p id="game-note" hidden></p>
@@ -270,8 +301,10 @@
         const audioButton = document.querySelector("#toggle-audio");
         const restartButton = document.querySelector("#restart-game");
         const gameCredits = document.querySelector("#game-credits");
+        const fallback = document.querySelector("#fallback");
         const gameNote = document.querySelector("#game-note");
         const frameSandboxes = {
+            jinxed: "allow-scripts allow-forms",
             "open-golf": "allow-scripts allow-same-origin",
             snake: "allow-scripts allow-same-origin",
             "connect-four": "allow-scripts allow-same-origin",
@@ -283,9 +316,41 @@
         const creditsDialog = document.querySelector("#credits-dialog");
         const htmlGames = new Set(["DailyPipes", "TropicalBlocks", "BridgeMahjong", "Klondike", "ClassicJewels"]);
         const sweetsu = "https://html5.gamemonetize.games/8ze15rudl04u3ugrn13965oquot6qdns/";
+        const twoPlayerGames = {
+            "basket-random": "other/Basket_Random",
+            "soccer-random": "other/Soccer_Random",
+            "tic-tac-toe": "other/Tic_Tac_Toe_Paper_Note_2",
+            "night-city": "o1/Night_City_Racing",
+            duel: "o1/Stick_Duel_The_War",
+        };
+        const embeds = {
+            sweetsu,
+            skribbl: "https://skribbl.io/",
+            moomoo: "https://moomoo.io/",
+            krunker: "https://krunker.io/",
+            neal: "https://embed.neal.fun/not-a-robot/5",
+        };
+        for (const [game, path] of Object.entries(twoPlayerGames)) {
+            embeds[game] = `https://files.twoplayergames.org/files/games/${path}/index.html`;
+        }
+        for (const game of htmlGames) embeds[game] = `https://cdn.htmlgames.com/${game}/`;
         const localPermissions = gamePlayer.allow;
         let muted = true;
         let gameResizeObserver;
+        let editorPaused = false;
+        const embedded = document.documentElement.classList.contains("embedded");
+
+        // Cross-origin players have no common pause protocol. Close them on exit.
+        function canPauseEditorGame() {
+            return embedded && gameSelect.value && !Object.hasOwn(embeds, gameSelect.value);
+        }
+
+        function setEditorPaused(paused) {
+            editorPaused = paused;
+            if (!canPauseEditorGame()) return;
+            gamePlayer.contentWindow.postMessage({ type: "sisedu-editor-pause", paused }, "*");
+            sendAudioState();
+        }
 
         function openGame() {
             const { value: game, textContent: title } = gameSelect.selectedOptions[0];
@@ -300,29 +365,55 @@
 
             const puzzle = game.startsWith("puzzles/");
             const lichess = game.startsWith("lichess");
-            const boardGame = game === "chess" || game === "checkers" || lichess;
-            const external = htmlGames.has(game) || game === "sweetsu";
+            const party = game === "sketch" || game === "rare";
+            const reflex = game === "human" || game === "flash";
+            const tiles = game === "cascade" || game === "mosaic";
+            const boardGame = game.startsWith("bot-") || game === "chess" || game === "checkers" || lichess;
+            const external = Object.hasOwn(embeds, game);
+            const folder = puzzle ? "puzzles" : boardGame ? "board" : party ? "party" : tiles ? "tiles" : reflex ? "reflex" : game;
             muted = true;
-            audioButton.hidden = puzzle || lichess || external;
+            audioButton.hidden = puzzle || lichess || external || party || tiles || reflex || game.startsWith("bot-");
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
             gameNote.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
-            if (external) gameNote.textContent = (htmlGames.has(game) ? "HTMLGames" : "GameMonetize") + " · This game may show ads.";
+            if (game === "jinxed") gameNote.textContent = "Jinxed.party · Guest play. Share the room code. Sign-in and purchases are unavailable.";
+            if (external) {
+                const provider = {
+                    sweetsu: "GameMonetize",
+                    skribbl: "skribbl.io",
+                    moomoo: "MooMoo.io",
+                    krunker: "Krunker.io · Mouse and keyboard",
+                }[game] || (htmlGames.has(game) ? "HTMLGames" : "TwoPlayerGames");
+                gameNote.textContent = game === "neal" ? "Neal.fun · CAPTCHA challenge 5" : provider + " · This game may show ads.";
+            }
+            if (external) gameNote.textContent += " · Use the game’s sound controls after starting.";
+            fallback.hidden = game !== "neal" && game !== "krunker";
+            if (!fallback.hidden) {
+                const alternative = game === "neal" ? "human" : "flash";
+                fallback.textContent = game === "neal" ? "Play Human Check" : "Play Flash Tag";
+                fallback.onclick = () => {
+                    gameSelect.value = alternative;
+                    openGame();
+                };
+                gameNote.textContent += " · If loading fails, try the local game above.";
+            }
             gameNote.hidden = !gameNote.textContent;
-            gameCredits.dataset.source = external ? "" :
-                `/games/${puzzle ? "puzzles" : boardGame ? "board" : game}/CREDITS.txt`;
+            gameCredits.dataset.source = external || game === "jinxed" ? "" :
+                `/games/${folder}/CREDITS.txt`;
             gamePlayer.title = title;
             gamePlayer.referrerPolicy = "no-referrer";
-            gamePlayer.allow = external ? "fullscreen" : localPermissions;
+            // Cross-origin audio after a user gesture is controlled by the provider.
+            gamePlayer.allow = external ? "fullscreen; autoplay 'none'" : localPermissions;
             if (external) {
-                gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin");
-                gamePlayer.src = htmlGames.has(game) ? `https://cdn.htmlgames.com/${game}/` : sweetsu;
+                gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin" + (game === "krunker" ? " allow-pointer-lock" : ""));
+                gamePlayer.src = embeds[game];
             } else if (puzzle) {
                 gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin allow-downloads");
                 gamePlayer.src = `/games/${game}.html`;
             } else {
-                gamePlayer.setAttribute("sandbox", frameSandboxes[game] || "allow-scripts");
-                gamePlayer.src = boardGame ? `/games/board/?game=${game}` : `/games/${game}/?catalog=1`;
+                gamePlayer.setAttribute("sandbox", party ? "allow-scripts allow-same-origin" : frameSandboxes[game] || "allow-scripts");
+                const source = boardGame || party || tiles || reflex ? `/games/${folder}/?game=${game}` : `/games/${game}/?catalog=1`;
+                gamePlayer.src = source + (embedded ? "&editor=1" : "");
             }
             gamePlayer.hidden = false;
             playerControls.hidden = false;
@@ -351,7 +442,8 @@
             text.textContent = "Loading credits…";
             creditsDialog.showModal();
             if (!source) {
-                text.textContent = gameSelect.selectedOptions[0].textContent + "\n" + gameNote.textContent + "\n" + gamePlayer.src;
+                const sourceLabel = gameSelect.value === "jinxed" ? "Jinxed by M3K Labs LLC · jinxed.party" : gamePlayer.src;
+                text.textContent = gameSelect.selectedOptions[0].textContent + "\n" + gameNote.textContent + "\n" + sourceLabel;
                 return;
             }
             try {
@@ -364,6 +456,7 @@
         });
 
         gamePlayer.addEventListener("load", () => {
+            if (editorPaused) setEditorPaused(true);
             if (gameSelect.value && !audioButton.hidden) {
                 sendAudioState();
                 audioButton.disabled = false;
@@ -386,7 +479,7 @@
 
         function sendAudioState() {
             // A sandboxed frame has an opaque origin.
-            gamePlayer.contentWindow.postMessage({ type: "sisedu-game-audio", muted }, "*");
+            gamePlayer.contentWindow.postMessage({ type: "sisedu-game-audio", muted: muted || editorPaused }, "*");
         }
 
         audioButton.addEventListener("click", () => {

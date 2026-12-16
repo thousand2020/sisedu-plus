@@ -40,3 +40,12 @@
 
 /games/delcard/*
   Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'
+
+/games/party/*
+  Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'
+
+/games/tiles/*
+  Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
+
+/games/reflex/*
+  Content-Security-Policy: sandbox allow-scripts; connect-src 'self'

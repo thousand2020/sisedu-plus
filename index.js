@@ -5,7 +5,10 @@ const createRelay = require("./src/webracing.cjs");
 const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middleware");
 const { route: tableRoute, createTableRelay } = require("./src/table-relay.cjs");
 
+const jinxed = require("./src/jinxed-node.cjs");
 const app = express();
+
+app.use("/games/jinxed", express.raw({ type: "application/json", limit: "64kb" }), jinxed.handle);
 
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
@@ -34,6 +37,9 @@ app.get("/games", (req, res) => {
 });
 
 const standaloneGameHeaders = {
+    party: {
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
+    },
     board: {
         "Content-Security-Policy": "sandbox allow-scripts; connect-src 'self' https://lichess.org/api/puzzle/daily https://lichess.org/api/tv/feed https://lichess.org/api/tv/blitz/feed https://lichess.org/game/export/MPJcy1JW",
     },
@@ -122,6 +128,7 @@ const tables = new WebSocketServer({ noServer: true, maxPayload: 262144 });
 const connectTable = createTableRelay();
 const connectRacer = createRelay();
 server.on("upgrade", (req, socket, head) => {
+    if (req.url.startsWith("/games/jinxed/")) return jinxed.upgrade(req, socket, head);
     const origin = req.headers.origin;
     if (origin && ![`http://${req.headers.host}`, `https://${req.headers.host}`].includes(origin)) {
         return socket.destroy();
