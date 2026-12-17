@@ -4,7 +4,6 @@ document.querySelectorAll("button, a").forEach((el) => {
     if (/google/i.test(el.textContent)) el.style.display = "none";
 });
 function updatePortalPage() {
-    preferences.syncScaleRoute();
     hide();
     if (location.pathname === "/login" || location.pathname === "/login/") {
         document.querySelectorAll('div[class="relative my-6"]').forEach((div) => div.remove());

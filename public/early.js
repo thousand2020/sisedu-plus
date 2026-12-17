@@ -1,6 +1,6 @@
 (() => {
     const editorRoute = /^\/student\/classroom\/[^/]+\/[^/]+\/[^/]+\/editor\/?$/;
-    let scaledForEditor;
+    let resizeFrame;
     const defaults = {
         dark: false,
         back: true,
@@ -36,20 +36,21 @@
 
     function applyScale(scale = readScale()) {
         if (window !== window.top) return;
-        scaledForEditor = editorRoute.test(location.pathname);
         const root = document.documentElement;
-        // Keep the editor's canvas, pointer events and viewport in the same pixel space.
-        root.style.zoom = !scaledForEditor && scale !== 100 ? String(scale / 100) : "";
-        root.style.fontSize = scaledForEditor && scale !== 100 ? scale + "%" : "";
-    }
+        // Portal spacing and typography use rem. Zooming the document also
+        // changes fixed offsets and breaks viewport-based renderer measurements.
+        const size = scale === 100 ? "" : scale + "%";
+        if (root.style.fontSize === size) return;
+        root.style.fontSize = size;
 
-    function syncScaleRoute() {
-        if (window === window.top && scaledForEditor !== editorRoute.test(location.pathname)) applyScale();
+        // Renderers listening to window resize don't see a font-size change.
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
     }
 
     function refresh() {
         const root = document.documentElement;
-        // Embedded games already inherit the portal's scale.
+        // Game frames manage their own layout independently of portal controls.
         if (window === window.top) {
             const scale = readScale();
             applyScale(scale);
@@ -68,7 +69,7 @@
         });
     }
 
-    window.siseduPlus = { enabled, refresh, updateScaleLabel, editorRoute, syncScaleRoute };
+    window.siseduPlus = { enabled, refresh, updateScaleLabel, editorRoute };
     window.addEventListener("storage", refresh);
     window.addEventListener("pageshow", refresh);
     refresh();

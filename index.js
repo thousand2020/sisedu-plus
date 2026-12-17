@@ -6,7 +6,19 @@ const { createProxyMiddleware, responseInterceptor } = require("http-proxy-middl
 const { route: tableRoute, createTableRelay } = require("./src/table-relay.cjs");
 
 const jinxed = require("./src/jinxed-node.cjs");
+const youtube = require("./src/youtube.cjs");
+const fs = require("node:fs");
+const { parseEnv } = require("node:util");
+const localVars = __dirname + "/.dev.vars";
+const youtubeKey = process.env.YOUTUBE_API_KEY ||
+    (fs.existsSync(localVars) && parseEnv(fs.readFileSync(localVars, "utf8")).YOUTUBE_API_KEY);
 const app = express();
+
+app.get("/games/youtube/browse", async (req, res) => {
+    const url = new URL(req.originalUrl, "http://localhost");
+    const result = await youtube.browse(url.searchParams, youtubeKey);
+    res.set("Cache-Control", "no-store").status(result.error || 200).json(result);
+});
 
 app.use("/games/jinxed", express.raw({ type: "application/json", limit: "64kb" }), jinxed.handle);
 

@@ -29,8 +29,9 @@
         }
         .legal.occupied::after { inset: 4px; background: none; border: 3px solid #104F38; box-shadow: none; }
         :focus-visible { outline: 3px solid #124C83; outline-offset: -3px; z-index: 1; }
-        .white-piece { color: #FFF8E7; text-shadow: -1px -1px #222, -1px 1px #222, 1px -1px #222, 1px 1px #222; }
-        .black-piece { color: #202020; }
+        .square svg { position: absolute; width: 94%; height: 94%; pointer-events: none; stroke-linejoin: round; stroke-linecap: round; }
+        .white-piece { fill: #fffdf6; stroke: #24212b; stroke-width: 2; }
+        .black-piece { fill: #201d29; stroke: #f8e4ca; stroke-width: 1.3; }
         .checker { width: 69%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #FFF1DC; display: grid; place-items: center; background: #262626; color: white; font-size: .62em; }
         .checker.red { background: #852A20; }
         dialog { border: 1px solid #976349; border-radius: .7rem; background: #FFFAF3; color: #303030; }

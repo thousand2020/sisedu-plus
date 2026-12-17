@@ -69,7 +69,23 @@
         select { max-width: 100%; min-width: 0; }
         button:disabled { opacity: .6; cursor: wait; }
         [hidden] { display: none; }
-        iframe {
+        #game-stage { display: contents; }
+        #game-stage[data-game] {
+            display: block;
+            position: relative;
+            min-width: 0;
+            overflow: hidden;
+        }
+        #game-stage[data-game] > iframe {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+            transform: translate(-50%, -50%) scale(var(--player-scale, 1));
+        }
+        iframe, #game-stage[data-game] {
             display: block;
             width: 100%;
             height: var(--inline-game-height, clamp(24rem, 75vh, 44rem));
@@ -78,17 +94,25 @@
             border-radius: .55rem;
             background: #fff;
         }
-        #game-player:fullscreen, #game-player.is-expanded {
+        #game-stage[data-game] { background: #111827; }
+        html:not(.embedded) #game-stage[data-game]:not(:fullscreen, .is-expanded) {
+            height: min(75dvh, 44rem);
+        }
+        :is(#game-player, #game-stage[data-game]):is(:fullscreen, .is-expanded) {
             width: 100%;
             height: 100%;
             margin: 0;
             border: 0;
             border-radius: 0;
         }
-        #game-player.is-expanded {
+        :is(#game-player, #game-stage[data-game]).is-expanded {
             position: fixed;
             inset: 0;
             z-index: 1;
+        }
+        #game-stage[data-game].is-expanded {
+            top: calc(3.5rem + env(safe-area-inset-top));
+            height: auto;
         }
         #exit-expanded-game {
             position: fixed;
@@ -105,6 +129,25 @@
         }
 
         /* The editor already provides the page title and navigation. */
+        #game-stage #game-player[data-youtube] { min-width: 202px; min-height: 202px; }
+        html:not(.embedded) #game-player[data-youtube]:not(:fullscreen) { aspect-ratio: 16 / 9; height: auto; }
+        #youtube-info { font-size: .85rem; color: var(--subtitle); margin: .45rem 0; }
+        #youtube-form { display: flex; gap: 6px; flex-wrap: wrap; }
+        #youtube-link { min-width: 0; flex: 1 1 180px; border: 1px solid var(--border); border-radius: .55rem; font: inherit; font-size: 16px; padding: .5rem; }
+        #youtube-topics { display: flex; gap: .4rem; overflow-x: auto; margin: .7rem 0; }
+        #youtube-topics button { border-radius: 2rem; min-height: 38px; white-space: nowrap; }
+        #youtube-topics button[aria-pressed="false"], #youtube-videos button { background: var(--surface); }
+        #youtube-status, #youtube-videos small { font-size: .875rem; color: var(--subtitle); font-weight: 400; }
+        #youtube-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr)); gap: .8rem; }
+        #youtube-videos button { text-align: left; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+        #youtube-videos button:hover { border-color: var(--heading); }
+        #youtube-videos img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: var(--peach); }
+        #youtube-videos span { margin: .5rem .65rem .25rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+        #youtube-videos small { margin: auto .65rem .6rem; }
+        #youtube-more:not([hidden]) { margin: .8rem auto; display: block; }
+        .embedded #game-note:has(#youtube-browser:not([hidden])) { min-height: 0; overflow-y: auto; }
+        #player-message { margin: 0; }
+        #game-note { margin-top: .5rem; }
         .embedded main { max-width: none; padding: 0; }
         .embedded header, .embedded .catalog > h2, .embedded .catalog > p:first-of-type { display: none; }
         .embedded .catalog {
@@ -126,10 +169,18 @@
         .embedded .game-picker { min-width: 0; }
         .embedded select { flex: 1; padding: 4px; }
         .embedded .player-controls button { padding: 4px 7px; font-size: 14px; }
-        .embedded .catalog > iframe:not(:fullscreen):not(.is-expanded) {
+        .embedded #game-stage:not([data-game]) > iframe:not(:fullscreen):not(.is-expanded),
+        .embedded #game-stage[data-game]:not(:fullscreen):not(.is-expanded) {
             flex: 1 0 150px;
             min-height: 0;
             margin: 0;
+        }
+        .embedded #game-stage[data-game]:not(:fullscreen):not(.is-expanded) { flex-basis: 0; }
+        @media (max-height: 360px) {
+            .embedded .catalog:has(#game-stage[data-game]) :is(select, .player-controls button) {
+                min-height: 32px;
+                padding-block: 2px;
+            }
         }
         @media (min-width: 500px) {
             .embedded .catalog:has(#player-controls:not([hidden])) {
@@ -137,8 +188,12 @@
                 grid-template-columns: minmax(0, 1fr) auto;
                 grid-template-rows: auto auto minmax(150px, 1fr);
             }
+            .embedded .catalog:has(#game-stage[data-game]) {
+                grid-template-rows: auto auto minmax(0, 1fr);
+            }
             .embedded #game-note { grid-column: 1 / -1; }
-            .embedded #game-player:not(:fullscreen):not(.is-expanded) {
+            .embedded #game-stage:not([data-game]) > iframe:not(:fullscreen):not(.is-expanded),
+            .embedded #game-stage[data-game]:not(:fullscreen):not(.is-expanded) {
                 grid-area: 3 / 1 / 4 / -1;
                 height: 100%;
             }
@@ -159,6 +214,7 @@
                 <label for="game-select">Game</label>
                 <select id="game-select" aria-controls="game-player">
                     <option value="" selected>Browse games</option>
+                    <option value="youtube">YouTube · Browse and play</option>
                     <optgroup label="Lichess">
                         <option value="lichess">Daily chess puzzle</option>
                         <option value="lichess-tv">Lichess TV · Live</option>
@@ -169,8 +225,8 @@
                         <option value="basket-random">Basket Random</option>
                         <option value="soccer-random">Soccer Random</option>
                         <option value="tic-tac-toe">Tic-Tac-Toe</option>
-                        <option value="night-city">Night City Racing · 3D · 1–2 players</option>
-                        <option value="duel">Stick Duel · The War</option>
+                        <option value="drift-n-nitro">Drift n Nitro · Touch racing</option>
+                        <option value="flip-duel">Flip Duel · Touch controls</option>
                     </optgroup>
                     <optgroup label="Reflex games">
                         <option value="flash">Flash Tag · Reflex challenge</option>
@@ -271,14 +327,35 @@
                 <button type="button" data-game="DailyPipes">Daily Pipes<small>HTMLGames · includes ads</small></button>
             </div>
             <div class="player-controls" id="player-controls" hidden>
+                <button id="youtube-back" type="button" hidden>‹ Videos</button>
                 <button id="toggle-audio" type="button" disabled>Unmute</button>
                 <button id="toggle-fullscreen" type="button">Fullscreen</button>
                 <button id="restart-game" type="button">Restart game</button>
                 <button type="button" id="fallback" hidden></button>
                 <button type="button" id="game-credits">Credits</button>
             </div>
-            <p id="game-note" hidden></p>
-            <iframe id="game-player" title="Game player" sandbox="allow-scripts" allow="autoplay; fullscreen; gamepad; clipboard-write; web-share" hidden></iframe>
+            <div id="game-note" hidden>
+                <p id="player-message"></p>
+                <div id="youtube-browser" hidden>
+                    <form id="youtube-form">
+                        <input type="search" id="youtube-link" aria-label="Search videos or paste a YouTube link or ID" placeholder="Search videos or paste a YouTube link" autocomplete="off">
+                        <button type="submit" id="youtube-submit">Search</button>
+                        <button id="youtube-play-id" type="button" hidden>Play ID</button>
+                    </form>
+                    <details id="youtube-info">
+                        <summary>About YouTube search and privacy</summary>
+                        <p>YouTube provides these videos. Site-wide searches and video checks send your query or video ID to Google through this server. Thumbnails and the privacy-enhanced player connect directly to YouTube. YouTube may collect device and playback data and show ads.</p>
+                        <p>By using YouTube here you agree to the <a href="https://www.youtube.com/t/terms" rel="noreferrer">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy" rel="noreferrer">Google Privacy Policy</a>.</p>
+                    </details>
+                    <div id="youtube-topics" role="group" aria-label="Video topics"></div>
+                    <p id="youtube-status" role="status"></p>
+                    <div id="youtube-videos"></div>
+                    <button type="button" id="youtube-more" hidden>Show more</button>
+                </div>
+            </div>
+            <div id="game-stage">
+                <iframe id="game-player" title="Game player" sandbox="allow-scripts" allow="autoplay; fullscreen; gamepad; clipboard-write; web-share" hidden></iframe>
+            </div>
             <button id="exit-expanded-game" type="button" hidden>Exit fullscreen</button>
         </section>
         <dialog id="credits-dialog" aria-labelledby="credits-title">
@@ -287,6 +364,8 @@
             <form method="dialog"><button>Close</button></form>
         </dialog>
     </main>
+    <script src="/games/fit-player.js"></script>
+    <script src="/games/youtube.js"></script>
     <script>
         if (window.frameElement?.classList.contains("plus-editor-games-frame")) {
             document.documentElement.classList.add("embedded");
@@ -297,12 +376,16 @@
         const exitExpandedButton = document.querySelector("#exit-expanded-game");
         const gameSelect = document.querySelector("#game-select");
         const gamePlayer = document.querySelector("#game-player");
+        const gameStage = document.querySelector("#game-stage");
+        const fitPlayer = createPlayerFit(gameStage, gamePlayer);
         const playerControls = document.querySelector("#player-controls");
         const audioButton = document.querySelector("#toggle-audio");
         const restartButton = document.querySelector("#restart-game");
         const gameCredits = document.querySelector("#game-credits");
         const fallback = document.querySelector("#fallback");
         const gameNote = document.querySelector("#game-note");
+        const playerMessage = document.querySelector("#player-message");
+        const youtube = createYoutubeBrowser(gamePlayer, playerControls, gameNote);
         const frameSandboxes = {
             jinxed: "allow-scripts allow-forms",
             "open-golf": "allow-scripts allow-same-origin",
@@ -320,8 +403,8 @@
             "basket-random": "other/Basket_Random",
             "soccer-random": "other/Soccer_Random",
             "tic-tac-toe": "other/Tic_Tac_Toe_Paper_Note_2",
-            "night-city": "o1/Night_City_Racing",
-            duel: "o1/Stick_Duel_The_War",
+            "drift-n-nitro": "g1/drift-n-nitro-v1b",
+            "flip-duel": "g1/flip-duel-v1b",
         };
         const embeds = {
             sweetsu,
@@ -342,7 +425,7 @@
 
         // Cross-origin players have no common pause protocol. Close them on exit.
         function canPauseEditorGame() {
-            return embedded && gameSelect.value && !Object.hasOwn(embeds, gameSelect.value);
+            return embedded && gameSelect.value && gameSelect.value !== "youtube" && !Object.hasOwn(embeds, gameSelect.value);
         }
 
         function setEditorPaused(paused) {
@@ -357,12 +440,31 @@
             gameResizeObserver?.disconnect();
             gamePlayer.style.removeProperty("--inline-game-height");
             quickPicks.hidden = Boolean(game);
+            fullscreenButton.textContent = "Fullscreen";
+            delete gamePlayer.dataset.youtube;
+            youtube.close();
+            fitPlayer(Object.hasOwn(embeds, game) || game === "jinxed" ? game : null);
             if (!game) {
                 gamePlayer.hidden = playerControls.hidden = gameNote.hidden = true;
                 gamePlayer.removeAttribute("src");
                 return;
             }
 
+            if (game === "youtube") {
+                gamePlayer.hidden = playerControls.hidden = audioButton.hidden = fallback.hidden = true;
+                gamePlayer.removeAttribute("src");
+                gamePlayer.title = "YouTube video";
+                gamePlayer.referrerPolicy = "strict-origin-when-cross-origin";
+                gamePlayer.allow = "fullscreen; encrypted-media; picture-in-picture; autoplay 'none'";
+                // Keep YouTube's own player controls and user-activated links functional.
+                gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox");
+                gamePlayer.dataset.youtube = "";
+                gameCredits.dataset.source = "";
+                playerMessage.textContent = "";
+                gameNote.hidden = false;
+                youtube.open();
+                return;
+            }
             const puzzle = game.startsWith("puzzles/");
             const lichess = game.startsWith("lichess");
             const party = game === "sketch" || game === "rare";
@@ -375,8 +477,8 @@
             audioButton.hidden = puzzle || lichess || external || party || tiles || reflex || game.startsWith("bot-");
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
-            gameNote.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
-            if (game === "jinxed") gameNote.textContent = "Jinxed.party · Guest play. Share the room code. Sign-in and purchases are unavailable.";
+            playerMessage.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
+            if (game === "jinxed") playerMessage.textContent = "Jinxed.party · Guest play. Share the room code. Sign-in and purchases are unavailable.";
             if (external) {
                 const provider = {
                     sweetsu: "GameMonetize",
@@ -384,9 +486,9 @@
                     moomoo: "MooMoo.io",
                     krunker: "Krunker.io · Mouse and keyboard",
                 }[game] || (htmlGames.has(game) ? "HTMLGames" : "TwoPlayerGames");
-                gameNote.textContent = game === "neal" ? "Neal.fun · CAPTCHA challenge 5" : provider + " · This game may show ads.";
+                playerMessage.textContent = game === "neal" ? "Neal.fun · CAPTCHA challenge 5" : provider + " · This game may show ads.";
             }
-            if (external) gameNote.textContent += " · Use the game’s sound controls after starting.";
+            if (external) playerMessage.textContent += " · Use the game’s sound controls after starting.";
             fallback.hidden = game !== "neal" && game !== "krunker";
             if (!fallback.hidden) {
                 const alternative = game === "neal" ? "human" : "flash";
@@ -395,9 +497,9 @@
                     gameSelect.value = alternative;
                     openGame();
                 };
-                gameNote.textContent += " · If loading fails, try the local game above.";
+                playerMessage.textContent += " · If loading fails, try the local game above.";
             }
-            gameNote.hidden = !gameNote.textContent;
+            gameNote.hidden = !playerMessage.textContent;
             gameCredits.dataset.source = external || game === "jinxed" ? "" :
                 `/games/${folder}/CREDITS.txt`;
             gamePlayer.title = title;
@@ -443,7 +545,7 @@
             creditsDialog.showModal();
             if (!source) {
                 const sourceLabel = gameSelect.value === "jinxed" ? "Jinxed by M3K Labs LLC · jinxed.party" : gamePlayer.src;
-                text.textContent = gameSelect.selectedOptions[0].textContent + "\n" + gameNote.textContent + "\n" + sourceLabel;
+                text.textContent = gameSelect.selectedOptions[0].textContent + "\n" + playerMessage.textContent + "\n" + sourceLabel;
                 return;
             }
             try {
@@ -488,9 +590,13 @@
             audioButton.textContent = muted ? "Unmute" : "Mute";
         });
 
-        restartButton.addEventListener("click", openGame);
+        restartButton.addEventListener("click", () => {
+            if (gameSelect.value === "youtube") gamePlayer.src = gamePlayer.src;
+            else openGame();
+        });
 
         function closeExpandedGame() {
+            gameStage.classList.remove("is-expanded");
             gamePlayer.classList.remove("is-expanded");
             document.documentElement.classList.remove("has-expanded-game");
             exitExpandedButton.hidden = true;
@@ -498,11 +604,17 @@
         }
 
         fullscreenButton.addEventListener("click", async () => {
+            const target = gameStage.dataset.game ? gameStage : gamePlayer;
             try {
-                await gamePlayer.requestFullscreen();
+                await target.requestFullscreen();
                 gamePlayer.focus();
             } catch {
-                gamePlayer.classList.add("is-expanded");
+                if (gameSelect.value === "youtube") {
+                    // The fallback exit button would cover the embedded player.
+                    fullscreenButton.textContent = "Use YouTube fullscreen";
+                    return;
+                }
+                target.classList.add("is-expanded");
                 document.documentElement.classList.add("has-expanded-game");
                 exitExpandedButton.hidden = false;
                 exitExpandedButton.focus();

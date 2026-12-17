@@ -4,7 +4,26 @@ import { Chess } from "./chess.mjs";
 const files = "abcdefgh";
 const square = (index) => files[index % 8] + (8 - Math.floor(index / 8));
 const chessPieces = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" };
-const chessSymbols = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+// Shared silhouettes avoid platform emoji fonts overriding pawn colours.
+const shapes = {
+    p: "M17 31Q21 27 20 21A7 7 0 1 1 28 21Q27 27 31 31L34 36H14Z",
+    r: "M12 7H17V12H21V7H27V12H31V7H36V17L32 21V30L35 36H13L16 30V21L12 17ZM13 17H35M16 21H32M16 30H32",
+    n: "M12 36Q12 30 20 25L25 19L20 21L14 26L8 22L15 13L20 11L19 5L25 9L30 6L29 10Q39 16 36 36ZM19 15L20 15M12 21L13 20M28 15Q35 21 32 30",
+    b: "M19 30Q9 21 24 9Q39 21 29 30L35 36H13ZM19 30H29M28 14L22 21M24 9A3 3 0 1 1 24.01 9Z",
+    q: "M15 31L8 14L18 23L16 10L24 22L32 10L30 23L40 14L33 31L35 36H13ZM15 31Q24 27 33 31",
+    k: "M16 30C3 15 16 10 24 20C32 10 45 15 32 30L35 36H13ZM16 30Q24 26 32 30M24 5V26M19 10H29",
+};
+
+function chessSymbol(piece) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 48 48");
+    svg.classList.add(piece.color === "w" ? "white-piece" : "black-piece");
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    path.setAttribute("d", shapes[piece.type] + " M13 36H35L38 42H10Z");
+    svg.append(path);
+    return svg;
+}
+
 const game = new URLSearchParams(location.search).get("game");
 const checkers = game === "checkers";
 const bot = game === "bot-easy" || game === "bot-hard";
@@ -219,11 +238,12 @@ function render() {
         cell.classList.toggle("occupied", Boolean(piece));
         cell.replaceChildren();
         if (piece) {
-            const symbol = document.createElement("span");
+            const symbol = checkers ? document.createElement("span") : chessSymbol(piece);
             symbol.setAttribute("aria-hidden", "true");
-            symbol.className = checkers ? (piece.red ? "checker red" : "checker")
-                : (piece.color === "w" ? "white-piece" : "black-piece");
-            symbol.textContent = checkers ? (piece.king ? "♛" : "") : chessSymbols[piece.type];
+            if (checkers) {
+                symbol.className = piece.red ? "checker red" : "checker";
+                if (piece.king) symbol.textContent = "♛";
+            }
             cell.append(symbol);
         }
     });

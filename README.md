@@ -32,6 +32,20 @@ Connect Four, DelCard, WebRacing, Sketch Relay and Odd One In use temporary room
 
 Open [the games catalog](https://sisedu-plus.thousandguy.fyi/games/) without signing in, or choose Games in the editor settings. Select **Browse games** to close the current game. Credits and instructions open inside the catalog.
 
+### YouTube
+
+Choose **YouTube · Browse and play**. The starting grid shows recent public uploads from ten channels, cached in server memory for 15 minutes. Search uses the [YouTube Data API v3](https://developers.google.com/youtube/v3/docs/search/list) with strict SafeSearch and embeddable video filters when configured. Without a key, search covers the starting grid only. You can also paste a video link, or paste an 11-character ID and select **Play ID**. Select **‹ Videos** to return to your results.
+
+1. Enable **YouTube Data API v3** in a Google Cloud project. Create an API key restricted to that API.
+2. From an authenticated Cloudflare account, run `npx wrangler secret put YOUTUBE_API_KEY` for this Worker and enter the key at the prompt. Both local Wrangler and Express read `YOUTUBE_API_KEY` from the untracked `.dev.vars` file at the project root. Restart after changing the file. On Render, set the service environment variable `YOUTUBE_API_KEY`, which takes precedence over the file.
+3. Deploy the updated app and confirm the search message says **Search across YouTube**. Monitor the API project's quota and rate limit the public `/games/youtube/browse` route. Never include the key in a client script, commit or URL.
+
+When configured, the server sends queries and selected video IDs to Google and checks video status before playback. Requests may appear in hosting logs. Thumbnails load from YouTube. The official privacy-enhanced player receives the site origin and selected video ID. Playback requires a user action. The catalog opens videos inline and leaves YouTube’s own links functional. Review the [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies), including child-directed site requirements, for your audience before deployment.
+
+### Other players
+
+Drift n Nitro and Flip Duel support touch controls. In Open Golf, drag back from the ball and release to shoot along the preview.
+
 The daily chess puzzle, Lichess TV and the blitz replay request data directly from [Lichess](https://lichess.org/api) when selected. Those requests omit cookies and the page address. [Simon Tatham’s 40 puzzles](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) run locally from the site's own assets.
 
 Sketch Relay and Odd One In support 2–8 players. Choose the same game, create a room and share the six-character code. The host keeps the answers and drawings in browser memory. Leaving mid-game resets the round and closing the host ends the room. The Casual and Tactical chess bots play locally.
@@ -40,7 +54,7 @@ Choose **Jinxed.party · Original · Guest play** under Party rooms. Enter a nic
 
 The Jinxed relay in `src/jinxed.cjs` serves the publisher’s live player under `/games/jinxed/`. Both hosts use an opaque sandbox and forward only guest routes to fixed destinations. Keep the frame isolated from portal cookies. Avoid logging room responses, WebSocket protocols and upstream URLs because they can contain guest reconnect tokens.
 
-TwoPlayerGames, skribbl.io, MooMoo.io, Krunker, Neal.fun, HTMLGames and GameMonetize load inside the player only when selected. These providers may collect data and serve ads. The player blocks popups and top-level navigation.
+TwoPlayerGames, skribbl.io, MooMoo.io, Krunker, Neal.fun, HTMLGames and GameMonetize load inside the player only when selected. These providers may collect data and serve ads. These game frames block popups and top-level navigation.
 
 ## Get started
 

@@ -1,4 +1,5 @@
 import jinxed from "./jinxed.cjs";
+import youtube from "./youtube.cjs";
 import portal from "./portal.cjs";
 import { routeRoom } from "./game-room.mjs";
 import googleVerification from "./googlee31b11090d263f9c.html";
@@ -19,6 +20,11 @@ export default {
 
         if (req.method === "GET" && url.pathname === "/health") {
             return Response.json({ status: "ok" });
+        }
+
+        if (url.pathname === "/games/youtube/browse" && req.method === "GET") {
+            const result = await youtube.browse(url.searchParams, env.YOUTUBE_API_KEY);
+            return Response.json(result, { status: result.error || 200, headers: { "Cache-Control": "no-store" } });
         }
 
         if (url.pathname === jinxed.prefix || url.pathname.startsWith(jinxed.prefix + "/")) {
