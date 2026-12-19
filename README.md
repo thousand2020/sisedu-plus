@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/readme-banner.svg" alt="sisedu-plus" width="600">
+  <img src="assets/readme-banner.svg" alt="sisedu plus — games, dark mode, youtube, more" width="880">
 </h1>
 
 <p align="center">
