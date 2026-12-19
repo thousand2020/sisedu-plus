@@ -10,9 +10,12 @@ const youtube = require("./src/youtube.cjs");
 const fs = require("node:fs");
 const { parseEnv } = require("node:util");
 const localVars = __dirname + "/.dev.vars";
-const youtubeKey = process.env.YOUTUBE_API_KEY ||
-    (fs.existsSync(localVars) && parseEnv(fs.readFileSync(localVars, "utf8")).YOUTUBE_API_KEY);
+const localEnv = fs.existsSync(localVars) ? parseEnv(fs.readFileSync(localVars, "utf8")) : {};
+const youtubeKey = process.env.YOUTUBE_API_KEY || localEnv.YOUTUBE_API_KEY;
+const community = require("./src/community-node.cjs");
 const app = express();
+
+app.all("/plus/feedback", express.json({ limit: 10000 }), community.inbox(process.env.FEEDBACK_TOKEN || localEnv.FEEDBACK_TOKEN));
 
 app.get("/games/youtube/browse", async (req, res) => {
     const url = new URL(req.originalUrl, "http://localhost");
@@ -49,6 +52,9 @@ app.get("/games", (req, res) => {
 });
 
 const standaloneGameHeaders = {
+    chat: {
+        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-forms; default-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'",
+    },
     party: {
         "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
     },
@@ -79,6 +85,7 @@ const standaloneGameHeaders = {
 };
 
 app.all(tableRoute, (req, res) => res.sendStatus(426));
+app.all("/games/chat/socket", (req, res) => res.sendStatus(426));
 app.all("/games/webracing/relay", (req, res) => res.sendStatus(426));
 
 app.use("/games", express.static(__dirname + "/public/games", {
@@ -145,6 +152,7 @@ server.on("upgrade", (req, socket, head) => {
     if (origin && ![`http://${req.headers.host}`, `https://${req.headers.host}`].includes(origin)) {
         return socket.destroy();
     }
+    if (req.url === "/games/chat/socket") return community.upgrade(req, socket, head);
     if (tableRoute.test(req.url)) {
         tables.handleUpgrade(req, socket, head, (client) => connectTable(client, req.url));
     } else if (req.url === "/games/webracing/relay") {

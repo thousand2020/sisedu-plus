@@ -20,3 +20,11 @@ new_sqlite_classes = ["RacingRooms"]
 tag = "game-rooms-v2"
 new_sqlite_classes = ["GameRoom"]
 deleted_classes = ["RacingRooms"]
+
+[[durable_objects.bindings]]
+name = "COMMUNITY"
+class_name = "Community"
+
+[[migrations]]
+tag = "community-v1"
+new_sqlite_classes = ["Community"]

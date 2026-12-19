@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Feedback inbox · sisedu-plus</title>
+    <link rel="stylesheet" href="chat.css">
+    <script defer src="inbox.js"></script>
+</head>
+<body>
+    <main>
+        <h1>Feedback inbox</h1>
+        <form>
+            <label for="token">Maintainer token</label>
+            <div class="row">
+                <input type="password" id="token" required autocomplete="off">
+                <button class="primary">Open</button>
+            </div>
+        </form>
+        <button id="close" hidden>Close inbox</button>
+        <p id="status" role="status"></p>
+        <section aria-label="Feedback"></section>
+    </main>
+</body>
+</html>

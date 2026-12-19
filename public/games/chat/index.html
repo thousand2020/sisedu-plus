@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student chat · sisedu-plus</title>
+    <link rel="stylesheet" href="chat.css">
+    <script src="/plus/early.js"></script>
+    <script defer src="chat.js"></script>
+</head>
+<body>
+    <main>
+        <section id="lobby">
+            <h1>Student chat</h1>
+            <p>Choose a public chatroom. To meet friends, open the same room on the same site.</p>
+            <div id="rooms">
+                <button data-room="A">Chatroom A</button>
+                <button data-room="B">Chatroom B</button>
+                <button data-room="C">Chatroom C</button>
+                <button data-room="D">Chatroom D</button>
+                <button data-room="E">Chatroom E</button>
+                <button data-room="F">Chatroom F</button>
+            </div>
+            <p><strong>Anyone can join.</strong> School accounts aren’t verified. Keep names, passwords and personal details private.</p>
+            <small>Up to 24 people per room. Messages are live only.</small>
+        </section>
+        <section id="room" hidden>
+            <div class="row">
+                <h1 id="room-name"></h1>
+                <button id="leave">Leave room</button>
+            </div>
+            <details>
+                <summary id="count"></summary>
+                <div id="members"></div>
+                <small>Mute hides future messages for you.</small>
+            </details>
+            <div id="log" role="log" aria-label="Chat messages" tabindex="0"></div>
+            <form id="compose" class="row">
+                <input id="message" required maxlength="300" aria-label="Message" placeholder="Type a message" autocomplete="off">
+                <button class="primary">Send</button>
+            </form>
+        </section>
+        <div id="status" role="status"></div>
+    </main>
+</body>
+</html>

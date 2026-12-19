@@ -1,24 +1,51 @@
-# Repository Guidelines
+# Repository guidelines
 
-## Project Structure
+Keep credentials, session cookies, and student data out of logs, fixtures, and screenshots. Use synthetic data when reproducing portal issues.
 
-- `index.js` is the CommonJS entry point for the Node.js and Express proxy. It forwards requests to the school portal, rewrites redirects and response content, and injects browser assets.
-- `src/index.js` is the Cloudflare Worker entry point. `wrangler.toml` configures the Worker and its asset binding.
-- `public/` contains browser assets served at `/plus/`, including `skin.js`, `skin.css`, and `early.js`.
-- `package.json` declares dependencies and the start command. `README.md` describes usage, hosting, and privacy.
+## Find the relevant code
 
-## Local Development
+- **Express and Render** — `index.js` starts the CommonJS proxy and forwards requests to the school portal.
+- **Cloudflare Workers** — `src/index.js` is the ES module entry point. `wrangler.toml` defines asset and game room bindings and migrations.
+- **Shared portal behavior** — `src/portal.cjs` rewrites redirects and response content and injects browser assets. `src/editor-navigation.cjs` guards editor navigation.
+- **Browser assets** — `public/` contains `skin.js`, `skin.css`, and `early.js`, served under `/plus/`. Games live in `public/games/`.
+- **Tests** — `test/` contains Node tests. Add sanitized portal examples to `test/fixtures/` before changing markup matchers.
+- **Documentation** — [README.md](README.md) covers usage and privacy. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, verification, and deployment.
 
-Run `npm install` from the repository root to install dependencies, then run `npm start` to start the proxy at `http://localhost:3000`. Set a different port with `PORT=3001 npm start`. Browsing proxied pages requires connectivity to the upstream portal. The project has no separate build step.
+## Run locally
 
-## Coding Style
+Use Node.js 22 or later from the repository root. The project has no separate build step. See `package.json` for dependencies and scripts.
 
-Use four-space indentation, double quotes, and semicolons in JavaScript. Keep server code in CommonJS and browser assets in plain JavaScript. Name functions and variables in camelCase and use descriptive filenames for new assets. Match the surrounding code and keep formatting changes scoped to the lines you edit. The project has no configured linter or formatter.
+- **Express** — Run `npm install`, then `npm start`. Open [localhost:3000](http://localhost:3000). Use `PORT=3001 npm start` to change the port.
+- **Worker** — Run `npx wrangler dev --local` and open [localhost:8787](http://localhost:8787).
 
-## Testing
+Proxied pages require connectivity to the upstream portal. Tests run offline.
 
-There is no automated test suite or coverage threshold. Run `node --check index.js` and `node --check public/skin.js` for syntax checks. With the server running, verify that `/plus/skin.js` returns HTTP 200. For proxy changes, manually check redirects and asset loading on affected pages. For UI changes, check browser behavior on the affected page. Keep credentials, session cookies, and student data out of logs, fixtures, and screenshots.
+## Match the surrounding code
 
-## Commits and Pull Requests
+- Use four-space indentation, double quotes, and semicolons in JavaScript.
+- Keep the Node server in CommonJS, the Worker entry point in ES modules, and browser assets in plain JavaScript.
+- Use camelCase for functions and variables. Give new assets descriptive filenames.
+- Limit formatting changes to edited lines. The project has no configured linter or formatter.
 
-Recent commits use short, plain summaries such as `edit readme.md` and `bugfix #3`. Describe the specific change in the subject and reference the issue when applicable. In the pull request, describe the affected behavior, link related issues, and list the checks you ran. Include redacted before-and-after screenshots for visible changes when helpful.
+## Verify changes
+
+Run the test suite and syntax checks from the repository root.
+
+```sh
+npm test
+node --check index.js
+node --check public/skin.js
+```
+
+Run `node --check` on any other JavaScript files you edited. There’s no coverage threshold.
+
+- **Server** — With the server running, check that `/health` returns `{"status":"ok"}` and `/plus/skin.js` returns HTTP 200.
+- **Proxy** — Check redirects and asset loading on affected pages. Verify shared behavior on both hosts.
+- **Interface** — Open the affected page in a browser and exercise the changed controls.
+- **Multiplayer** — Create and join a room from two browsers on the same host. Check idle recovery and disconnects.
+
+## Commit and describe the change
+
+Use a short, specific commit subject. Reference the issue when applicable.
+
+In the pull request, describe the affected behavior, link related issues, and list checks you ran or couldn’t complete. Include redacted before-and-after screenshots for visible changes when helpful.

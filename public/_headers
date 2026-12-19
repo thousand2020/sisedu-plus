@@ -49,3 +49,6 @@
 
 /games/reflex/*
   Content-Security-Policy: sandbox allow-scripts; connect-src 'self'
+
+/games/chat/*
+  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-forms; default-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'

@@ -1,17 +1,101 @@
 # Contributing to sisedu-plus
 
-Issues and pull requests are welcome.
+[Report an issue](#report-an-issue) · [Run locally](#run-locally) · [Submit a pull request](#submit-a-pull-request) · [Deploy the Worker](#deploy-the-cloudflare-worker)
 
 ## Report an issue
 
-Include the deployment you used (Render or Cloudflare Workers), the affected page, steps to reproduce the problem, and what you expected to happen. Remove credentials, session cookies, and student information from logs and screenshots.
+**Remove credentials, session cookies, and student information** from examples, logs, and screenshots before sharing them.
+
+[Open an issue](https://github.com/thousand2020/sisedu-plus/issues) and include the following details.
+
+- Which host you used (Cloudflare Workers, Render, or a local server)
+- The affected page and steps to reproduce the problem
+- What you expected and what happened instead
 
 ## Run locally
 
-Use `npm install` to install the Node.js dependencies, then run `npm start` and open `http://localhost:3000`. The Node proxy used by Render starts from `index.js`. The Cloudflare Worker starts from `src/index.js` and uses `wrangler.toml`. Both serve assets from `public/`.
+Use Node.js 22 or later. From the repository root, run the tests with `npm test` or `node --test`. They use Node built-ins, synthetic portal fixtures, and simulated sockets. They run offline without credentials or installed dependencies.
+
+Choose the server that matches your change. Both serve files from `public/`. Proxied school pages require access to the upstream portal.
+
+### Express on Render
+
+```sh
+npm ci
+npm start
+```
+
+Open [localhost:3000](http://localhost:3000). To use another port, run `PORT=3001 npm start`. The entry point is `index.js`.
+
+### Cloudflare Worker
+
+```sh
+npx wrangler dev --local
+```
+
+Open [localhost:8787](http://localhost:8787). The Worker starts in `src/index.js` and uses the bindings in `wrangler.toml`.
+
+### Check your changes
+
+1. Open `/health` on the local server. Expect `{"status":"ok"}`. This checks the server without contacting the portal.
+2. Verify that `/plus/skin.js` returns HTTP 200. For proxy changes, check redirects and asset loading on the affected page.
+3. For multiplayer changes, open `/games/` in two browsers on the same host. Create a room in one and join it in the other.
+
+Both servers use `src/portal.cjs` for URL rewrites and asset injection and `src/editor-navigation.cjs` for the editor guard. When portal markup changes, add a sanitized example under `test/fixtures/` before updating the matchers.
 
 ## Submit a pull request
 
-Keep each pull request focused on one change. Describe what changed and why, link any related issue, and list the checks you ran. Include redacted screenshots when they help explain a visual change.
+Keep each pull request focused on one change.
 
-For JavaScript changes, run `node --check` on the files you edited and verify the affected behavior in a browser. If a change affects shared assets or proxy behavior on both deployments, check both targets and mention any verification you could not complete.
+- Describe what changed and why. Link any related issue.
+- Run `node --check` on each edited JavaScript file and verify the affected behavior in a browser.
+- Check both deployments when shared assets or proxy behavior affect both. List the checks you ran and any you couldn’t complete.
+- Include redacted before-and-after screenshots when they help explain a visual change.
+
+## Configure YouTube search
+
+Without a key, search covers recent uploads from ten channels. The server caches this grid in memory for 15 minutes.
+
+1. Enable the [YouTube Data API v3](https://developers.google.com/youtube/v3/docs/search/list) in a Google Cloud project. Restrict the API key to that API.
+2. Set `YOUTUBE_API_KEY` for your environment using the instructions below.
+3. Restart locally or deploy the updated app. Open YouTube in the catalog and check for **Search across YouTube**.
+
+**Keep the key out of client scripts, commits, and URLs.**
+
+- **Local development** — Put `YOUTUBE_API_KEY` in the untracked `.dev.vars` file at the repository root. Both Express and Wrangler read it.
+- **Cloudflare** — Sign in to Wrangler, run `npx wrangler secret put YOUTUBE_API_KEY`, and enter the key at the prompt.
+- **Render** — Set the service environment variable `YOUTUBE_API_KEY`. It takes precedence over the file.
+
+Search uses strict SafeSearch and filters for embeddable videos. Monitor API quota and rate-limit the public `/games/youtube/browse` route. Keep playback inline and preserve YouTube’s links. Review the [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies), including requirements for child-directed sites, before deploying.
+
+## Manage feedback
+
+Open `/games/chat/inbox.html` on your deployment to review or delete feedback. Set a random `FEEDBACK_TOKEN` of at least 24 characters first. Keep the token out of URLs, source files, and logs. Only use HTTPS or localhost.
+
+- **Cloudflare** — Run `npx wrangler secret put FEEDBACK_TOKEN`. The inbox uses SQLite in a dedicated `Community` Durable Object.
+- **Express** — Set the service environment variable. The inbox uses a private `.feedback.json` file outside the public directory. An ephemeral filesystem can lose entries on restart or redeploy.
+- **Local development** — Set the token in the untracked `.dev.vars` file and restart the server.
+
+Each host accepts submissions even before a token is configured. Reading and deleting require the token. Review and delete resolved entries regularly. At 200 entries the inbox stops accepting new submissions. The server temporarily tracks source addresses in memory to limit submissions.
+
+## Deploy the Cloudflare Worker
+
+**Active rooms can disconnect during deployment.** Choose a quiet period and ask players to refresh before creating or joining a room afterward.
+
+1. Run `npm test` and `npx wrangler deploy --dry-run`. Check for the `GAME_ROOMS` binding to `GameRoom`, the `COMMUNITY` binding to `Community`, and the `ASSETS` binding.
+2. Run `npx wrangler login` if needed. Use `npx wrangler whoami` to confirm the account serving `sisedu-plus.thousandguy.fyi`.
+3. Keep the migrations in order in `wrangler.toml` — `webracing-v1`, `game-rooms-v2`, then `community-v1`. The third migration creates the SQLite-backed `Community` namespace for feedback and public chatrooms. The first deployment of the second migration creates the SQLite-backed `GameRoom` namespace with `new_sqlite_classes` and deletes the old in-memory relay’s `RacingRooms` namespace.
+4. Run `npx wrangler deploy` from the repository root. Wrangler applies pending migrations automatically. No separate database setup is needed.
+5. Check the [production health endpoint](https://sisedu-plus.thousandguy.fyi/health). For each room game, create and join a room from two browsers on the primary host. Leave the lobby idle, resume play, and test disconnects.
+
+Student chat uses one `Community` object per public chatroom (A–F). Verify that two people in the same room can exchange messages, that another room receives none, and that leaving doesn’t disconnect others. Chat messages stay out of storage. Express keeps chat rooms in process memory.
+
+### How rooms recover
+
+The Worker routes players to the same Durable Object by game and room code. WebRacing sends its code in the WebSocket handshake. Only live socket metadata survives [WebSocket hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/). Room tests rebuild the object between events to verify recovery from socket attachments.
+
+The Worker writes no chat, moves, or race logs to storage. Hibernating rooms incur no duration charges. Active traffic and requests count toward [Cloudflare usage limits](https://developers.cloudflare.com/durable-objects/platform/pricing/). Render keeps rooms in process memory.
+
+### Keep Jinxed guest sessions isolated
+
+The relay in `src/jinxed.cjs` serves the publisher’s live player at `/games/jinxed/`. Both hosts use an opaque sandbox and forward only guest routes to fixed destinations. Keep the frame isolated from portal cookies. Room responses, WebSocket protocols, and upstream URLs can contain guest reconnect tokens. Keep them out of logs.

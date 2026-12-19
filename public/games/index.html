@@ -214,6 +214,7 @@
                 <label for="game-select">Game</label>
                 <select id="game-select" aria-controls="game-player">
                     <option value="" selected>Browse games</option>
+                    <option value="chat">Student chat · Chatrooms A–F</option>
                     <option value="youtube">YouTube · Browse and play</option>
                     <optgroup label="Lichess">
                         <option value="lichess">Daily chess puzzle</option>
@@ -321,6 +322,7 @@
                 </select>
             </div>
             <div class="quick-picks" id="quick-picks">
+                <button type="button" data-game="chat">Student chat<small>Choose a chatroom</small></button>
                 <button type="button" data-game="lichess">Daily chess puzzle<small>Lichess · Find the best move</small></button>
                 <button type="button" data-game="lichess-tv">Lichess TV<small>Watch live chess</small></button>
                 <button type="button" data-game="puzzles/solo">Sudoku<small>Simon Tatham’s puzzles</small></button>
@@ -387,6 +389,7 @@
         const playerMessage = document.querySelector("#player-message");
         const youtube = createYoutubeBrowser(gamePlayer, playerControls, gameNote);
         const frameSandboxes = {
+            chat: "allow-scripts allow-same-origin allow-forms",
             jinxed: "allow-scripts allow-forms",
             "open-golf": "allow-scripts allow-same-origin",
             snake: "allow-scripts allow-same-origin",
@@ -423,9 +426,9 @@
         let editorPaused = false;
         const embedded = document.documentElement.classList.contains("embedded");
 
-        // Cross-origin players have no common pause protocol. Close them on exit.
+        // Close live chat and cross-origin players when leaving the editor.
         function canPauseEditorGame() {
-            return embedded && gameSelect.value && gameSelect.value !== "youtube" && !Object.hasOwn(embeds, gameSelect.value);
+            return embedded && gameSelect.value && !["youtube", "chat"].includes(gameSelect.value) && !Object.hasOwn(embeds, gameSelect.value);
         }
 
         function setEditorPaused(paused) {
@@ -474,7 +477,7 @@
             const external = Object.hasOwn(embeds, game);
             const folder = puzzle ? "puzzles" : boardGame ? "board" : party ? "party" : tiles ? "tiles" : reflex ? "reflex" : game;
             muted = true;
-            audioButton.hidden = puzzle || lichess || external || party || tiles || reflex || game.startsWith("bot-");
+            audioButton.hidden = game === "chat" || puzzle || lichess || external || party || tiles || reflex || game.startsWith("bot-");
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
             playerMessage.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";

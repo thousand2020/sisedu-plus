@@ -1,3 +1,5 @@
+import { routeCommunity } from "./community.mjs";
+export { Community } from "./community.mjs";
 import jinxed from "./jinxed.cjs";
 import youtube from "./youtube.cjs";
 import portal from "./portal.cjs";
@@ -11,6 +13,7 @@ const { TARGET, patchResponse } = portal;
 export default {
     async fetch(req, env) {
         const url = new URL(req.url);
+        if (url.pathname === "/plus/feedback" || url.pathname === "/games/chat/socket") return routeCommunity(req, env);
 
         if ((req.method === "GET" || req.method === "HEAD") && url.pathname === "/googlee31b11090d263f9c.html") {
             return new Response(googleVerification, {

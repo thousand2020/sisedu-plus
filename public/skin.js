@@ -88,6 +88,37 @@ function findSettingsPane() {
         : null;
 }
 
+async function sendFeedback(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const status = form.querySelector('[role="status"]');
+    const button = form.querySelector("button");
+    const data = Object.fromEntries(new FormData(form));
+    if (!data.text.trim()) {
+        status.textContent = "Write a message first.";
+        return;
+    }
+    button.disabled = true;
+    status.textContent = "Sending…";
+    try {
+        const response = await fetch("/plus/feedback", {
+            method: "POST", credentials: "omit", referrerPolicy: "origin",
+            headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+        });
+        if (response.status === 429) {
+            status.textContent = "Wait 10 seconds before sending more feedback.";
+            return;
+        }
+        if (response.status !== 201) throw new Error();
+        if (form.elements.text.value === data.text) form.reset();
+        status.textContent = "Feedback sent. Thank you!";
+    } catch {
+        status.textContent = "Couldn’t send feedback. Please try again later.";
+    } finally {
+        button.disabled = false;
+    }
+}
+
 function updatePlusSettingsPanel() {
     const showPanel = settingsOverviewRoute.test(location.pathname) &&
         (new URLSearchParams(location.search).get("sisedu-plus") === "1" || location.hash === "#sisedu-plus");
@@ -142,7 +173,22 @@ function updatePlusSettingsPanel() {
                 <span>Show Games in Editor Settings</span>
                 <input type="checkbox" role="switch" id="plus-editor-games-toggle" data-preference="editor-games">
             </label>
-        </section>`;
+        </section>
+        <details class="plus-feedback plus-settings-section">
+            <summary>Report an issue or suggest an improvement</summary>
+            <form>
+                <label>Feedback type
+                    <select name="kind"><option>Issue</option><option>Suggestion</option></select>
+                </label>
+                <label>What would you like us to know?
+                    <textarea name="text" rows="4" maxlength="1500" required aria-describedby="feedback-privacy"></textarea>
+                </label>
+                <small id="feedback-privacy">Only maintainers can read this. Leave out names, passwords and student information.</small>
+                <button type="submit">Send feedback</button>
+                <span role="status"></span>
+            </form>
+        </details>`;
+    panel.querySelector(".plus-feedback form").addEventListener("submit", sendFeedback);
     const slider = panel.querySelector("#plus-ui-scale");
     slider.addEventListener("input", () => preferences.updateScaleLabel(slider));
     slider.addEventListener("change", () => savePreference("ui-scale", slider.value));

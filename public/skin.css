@@ -727,3 +727,41 @@ html.plus-dark .student-dashboard .period-card-button {
 html.plus-dark .student-dashboard .period-card-button:hover {
     background: #1d4fae;
 }
+
+.plus-feedback summary {
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.plus-feedback form, .plus-feedback label {
+    display: grid;
+    gap: .6rem;
+    min-width: 0;
+}
+
+.plus-feedback form {
+    margin-top: 1rem;
+    gap: 1rem;
+}
+
+.plus-feedback :is(textarea, select, button) {
+    color: inherit;
+    font: inherit;
+    border: 1px solid currentColor;
+    border-radius: .6rem;
+    padding: .65rem;
+    min-width: 0;
+    background: transparent;
+}
+
+.plus-feedback button {
+    justify-self: start;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.plus-feedback button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
