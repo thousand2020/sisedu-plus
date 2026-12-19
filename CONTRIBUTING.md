@@ -78,6 +78,21 @@ Open `/games/chat/inbox.html` on your deployment to review or delete feedback. S
 
 Each host accepts submissions even before a token is configured. Reading and deleting require the token. Review and delete resolved entries regularly. At 200 entries the inbox stops accepting new submissions. The server temporarily tracks source addresses in memory to limit submissions.
 
+### Sync feedback to a private Google Sheet
+
+The optional [Google Apps Script](integrations/feedback.gs) copies feedback from the primary Cloudflare site. It uses the existing inbox endpoint and requires no public webhook. For Render, use a separate sheet and change `inboxUrl` to the Render origin with the same path.
+
+1. Configure `FEEDBACK_TOKEN` on the site as described above. Confirm the maintainer inbox opens with that token.
+2. [Create a Google Sheet](https://sheets.new) in a private folder. Keep **General access** set to **Restricted**. Only the owner should have edit access because spreadsheet editors can access the bound script and its secrets.
+3. Open **Extensions → Apps Script**. Replace the starter code with the full contents of [feedback.gs](integrations/feedback.gs) and save.
+4. In **Project Settings → Script Properties**, add `FEEDBACK_TOKEN` with the same value as the site's secret. Keep it out of the script and sheet cells.
+5. Return to the editor, choose `installFeedbackSync`, click **Run**, and authorize the script. The first successful run creates a **Feedback** tab with the current inbox entries. A timer then checks for new submissions every five minutes.
+6. Submit a test suggestion without personal details. Run `syncFeedback` manually or wait for the timer. Check that the entry appears once. Review **Executions** if a sync fails.
+
+Keep the four column headings and submission IDs intact. You can add review notes in column E. The script appends new IDs and leaves existing rows alone. After confirming entries have synced, delete resolved items in the site inbox to stay below its 200-entry limit. To remove an entry from both places, delete it in the inbox first, then remove its row. Otherwise the next sync restores the row.
+
+To stop syncing, remove the `syncFeedback` trigger in Apps Script and delete the script property. Existing spreadsheet rows remain until you delete them.
+
 ## Deploy the Cloudflare Worker
 
 **Active rooms can disconnect during deployment.** Choose a quiet period and ask players to refresh before creating or joining a room afterward.

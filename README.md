@@ -63,7 +63,7 @@ The proxy forwards your credentials and session cookies to the school portal. Th
 
 ### Feedback
 
-In **Sisedu plus Settings**, select **Report an issue or suggest an improvement**. Choose **Issue** or **Suggestion**, describe it, and select **Send feedback**. The site stores your message, category, time, and a random submission ID in a private maintainer inbox until deleted. Leave out credentials and student information.
+In **Sisedu plus Settings**, select **Report an issue or suggest an improvement**. Choose **Issue** or **Suggestion**, describe it, and select **Send feedback**. The site stores your message, category, time, and a random submission ID in a private maintainer inbox until deleted. Maintainers can sync these entries to a private Google Sheet. Sheet copies remain until separately deleted. Leave out credentials and student information.
 
 ### Game rooms
 

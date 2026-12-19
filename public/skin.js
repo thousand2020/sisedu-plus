@@ -183,7 +183,7 @@ function updatePlusSettingsPanel() {
                 <label>What would you like us to know?
                     <textarea name="text" rows="4" maxlength="1500" required aria-describedby="feedback-privacy"></textarea>
                 </label>
-                <small id="feedback-privacy">Only maintainers can read this. Leave out names, passwords and student information.</small>
+                <small id="feedback-privacy">Maintainers may save feedback in a private Google Sheet. Leave out names, passwords and student information.</small>
                 <button type="submit">Send feedback</button>
                 <span role="status"></span>
             </form>
