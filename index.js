@@ -1,3 +1,5 @@
+const { publicOrigin, streamResponse } = require("./src/stream-node.cjs");
+const routes = require("./src/routes.cjs");
 const { TARGET, patchableType, patchBody, rewriteLocation } = require("./src/portal.cjs");
 const express = require("express");
 const { WebSocketServer } = require("ws");
@@ -39,50 +41,22 @@ app.get("/sitemap.xml", (req, res) => {
     res.sendFile(__dirname + "/public/sitemap.xml");
 });
 
-app.get("/plus/settings", (req, res) => {
-    res.redirect(308, "/settings/plus");
-});
-
-app.get("/settings/plus", (req, res) => {
-    res.redirect("/settings?sisedu-plus=1");
-});
+for (const [path, status, target] of routes.redirects) {
+    app.get(path, (req, res) => res.redirect(status, target));
+}
 
 app.get("/games", (req, res) => {
     res.sendFile("games/index.html", { root: __dirname + "/public" });
 });
 
-const standaloneGameHeaders = {
-    chat: {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-forms; default-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'",
-    },
-    party: {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
-    },
-    board: {
-        "Content-Security-Policy": "sandbox allow-scripts; connect-src 'self' https://lichess.org/api/puzzle/daily https://lichess.org/api/tv/feed https://lichess.org/api/tv/blitz/feed https://lichess.org/game/export/MPJcy1JW",
-    },
-    puzzles: {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
-    },
-    webracing: {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
-    },
-    "open-golf": {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; connect-src 'self'",
-    },
-    snake: {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'none'",
-    },
-    "connect-four": {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
-    },
-    delcard: {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'",
-    },
-    "clone-dash": {
-        "Content-Security-Policy": "sandbox allow-scripts allow-same-origin allow-downloads; connect-src 'self'",
-    },
-};
+// Cloudflare reads public/_headers directly. Reuse its per-game sandbox policies.
+const policies = new Map();
+const headers = fs.readFileSync(__dirname + "/public/_headers", "utf8");
+for (const block of headers.split(/\r?\n\s*\r?\n/)) {
+    const game = block.match(/^\/games\/([\w-]+)\/\*\s*$/m)?.[1];
+    const policy = block.match(/^ +Content-Security-Policy: (.+)$/mi)?.[1];
+    if (game && policy) policies.set(game, policy);
+}
 
 app.all(tableRoute, (req, res) => res.sendStatus(426));
 app.all("/games/chat/socket", (req, res) => res.sendStatus(426));
@@ -92,27 +66,31 @@ app.use("/games", express.static(__dirname + "/public/games", {
     setHeaders(res, file) {
         const game = file.slice((__dirname + "/public/games/").length).split("/")[0];
         res.setHeader("Access-Control-Allow-Origin", "*");
-        res.setHeader("Content-Security-Policy", "sandbox allow-scripts; connect-src 'self'");
-        if (Object.hasOwn(standaloneGameHeaders, game)) {
-            for (const [name, value] of Object.entries(standaloneGameHeaders[game])) {
-                res.setHeader(name, value);
-            }
-        }
+        res.setHeader("Content-Security-Policy", policies.get(game) || "sandbox allow-scripts; connect-src 'self'");
     },
 }));
 
-app.get(/^\/games\/delcard\/(?:join|stats|(?:game|games|decks|dice|lab)(?:\/[\w-]+)*)\/?$/, (req, res) => {
-    res.set(standaloneGameHeaders.delcard);
+app.get(routes.delcard, (req, res) => {
+    res.set("Content-Security-Policy", policies.get("delcard"));
     res.sendFile("games/delcard/index.html", { root: __dirname + "/public" });
 });
 
-app.use("/plus", express.static("public", {
+// Keep the existing Express static aliases available to older clients.
+app.use("/plus", express.static(__dirname + "/public", {
     setHeaders(res, file) {
         if (file.startsWith(__dirname + "/public/games/")) {
             res.setHeader("Content-Security-Policy", "sandbox allow-scripts; connect-src 'self'");
         }
     },
 }));
+
+const interceptText = responseInterceptor(async (buffer, proxyRes, req, res) => {
+    res.removeHeader("content-security-policy");
+    res.removeHeader("x-frame-options");
+    const location = res.getHeader("location");
+    if (location) res.setHeader("location", rewriteLocation(location, TARGET + req.originalUrl));
+    return patchBody(buffer.toString("utf8"), proxyRes.headers["content-type"], publicOrigin(req));
+});
 
 app.use(
     "/",
@@ -127,16 +105,12 @@ app.use(
                 if (req.headers.origin) proxyReq.setHeader("origin", TARGET);
                 if (req.headers.referer) proxyReq.setHeader("referer", TARGET + req.url);
             },
-            proxyRes: responseInterceptor(async (buffer, proxyRes, req, res) => {
-                res.removeHeader("content-security-policy");
-                res.removeHeader("x-frame-options");
-                const location = res.getHeader("location");
-                if (location) res.setHeader("location", rewriteLocation(location, TARGET + req.originalUrl));
-
-                const type = String(proxyRes.headers["content-type"] || "");
-                if (!patchableType(type)) return buffer;
-                return patchBody(buffer.toString("utf8"), type, "https://" + req.headers.host);
-            }),
+            proxyRes(upstream, req, res) {
+                if (req.method === "HEAD" || !patchableType(upstream.headers["content-type"] || "")) {
+                    return streamResponse(upstream, req, res);
+                }
+                return interceptText(upstream, req, res);
+            },
         },
     })
 );
