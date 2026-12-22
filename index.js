@@ -135,3 +135,5 @@ server.on("upgrade", (req, socket, head) => {
         socket.destroy();
     }
 });
+
+module.exports = server;

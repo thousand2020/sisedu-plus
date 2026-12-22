@@ -43,6 +43,16 @@ Open [localhost:8787](http://localhost:8787). The Worker starts in `src/index.js
 
 Both servers use `src/portal.cjs` for URL rewrites and asset injection and `src/editor-navigation.cjs` for the editor guard. When portal markup changes, add a sanitized example under `test/fixtures/` before updating the matchers.
 
+### Automated checks
+
+Run `npm test` for the offline unit suite. CI also uses Node 24 with `npm ci --ignore-scripts` and the following checks.
+
+- `npm run lint` runs a pinned ESLint version through npx, including semicolon and whitespace checks. First use requires registry access.
+- `npm run test:hosts` checks Express on a temporary port and imports the Worker with a local assets binding. Run `node scripts/check-hosts.mjs --worker-only` to check just the Worker routes. These checks do not start Durable Objects.
+- `npm run test:browser` needs Firefox on PATH and local loopback access. It uses a disposable profile and synthetic login and settings markup. It never signs in.
+
+Keep shared redirects, the DelCard matcher and Worker asset list in `src/routes.cjs`. Express reads the game sandbox directives from `public/_headers` on startup. Use a separate block for each game and restart Express after edits. Portal settings live in `public/plus-settings.js`, which loads before `skin.js`.
+
 ## Submit a pull request
 
 Keep each pull request focused on one change.
@@ -54,7 +64,7 @@ Keep each pull request focused on one change.
 
 ## Configure YouTube search
 
-Without a key, search covers recent uploads from ten channels. The server caches this grid in memory for 15 minutes.
+Without a key, search covers recent uploads from ten channels. Each instance caches feeds in memory for 15 minutes and shares concurrent refreshes. A failed refresh retains older uploads and delays the next attempt for 30 seconds. Search queries are not cached here.
 
 1. Enable the [YouTube Data API v3](https://developers.google.com/youtube/v3/docs/search/list) in a Google Cloud project. Restrict the API key to that API.
 2. Set `YOUTUBE_API_KEY` for your environment using the instructions below.
@@ -73,7 +83,7 @@ Search uses strict SafeSearch and filters for embeddable videos. Monitor API quo
 Open `/games/chat/inbox.html` on your deployment to review or delete feedback. Set a random `FEEDBACK_TOKEN` of at least 24 characters first. Keep the token out of URLs, source files, and logs. Only use HTTPS or localhost.
 
 - **Cloudflare** — Run `npx wrangler secret put FEEDBACK_TOKEN`. The inbox uses SQLite in a dedicated `Community` Durable Object.
-- **Express** — Set the service environment variable. The inbox uses a private `.feedback.json` file outside the public directory. An ephemeral filesystem can lose entries on restart or redeploy.
+- **Express** — Set the service environment variable. The inbox uses a private `.feedback.json` file outside the public directory. Operations are queued per process. Use a single writer per file. An ephemeral filesystem can lose entries on restart or redeploy.
 - **Local development** — Set the token in the untracked `.dev.vars` file and restart the server.
 
 Each host accepts submissions even before a token is configured. Reading and deleting require the token. Review and delete resolved entries regularly. At 200 entries the inbox stops accepting new submissions. The server temporarily tracks source addresses in memory to limit submissions.
