@@ -13,7 +13,7 @@ test("injects once inside the actual head, before and after portal scripts", () 
     const output = patch(html);
     assert.match(output, /<HEAD data-value="a > b"><script src="\/plus\/early.js"><\/script>/);
     assert.ok(output.includes('const marker = "</head>";'));
-    assert.match(output, /app.js"><\/script>\s*<link rel="stylesheet" href="\/plus\/skin.css"><script src="\/plus\/skin.js" defer><\/script><\/HEAD>/);
+    assert.match(output, /app.js"><\/script>\s*<link rel="stylesheet" href="\/plus\/skin.css"><script src="\/plus\/plus-settings.js" defer><\/script><script src="\/plus\/skin.js" defer><\/script><\/HEAD>/);
     assert.ok(output.includes('href="https://proxy.example/student"'));
     assert.equal(patch(output), output);
     assert.ok(patch("<html><head></head><body></body></html>").includes("/plus/skin.js"));

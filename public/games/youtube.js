@@ -118,7 +118,10 @@ function createYoutubeBrowser(player, controls, panel) {
             return words.every(word => text.includes(word));
         });
         const scope = feed.wideSearch ? "Search across YouTube above." : "Search is limited to these channels.";
-        const warning = feed.partial ? " Some channels are unavailable." : "";
+        const warning = feed.partial ? " Some channels could not refresh. Uploads may be out of date." : "";
+        if (!feed.videos.length && feed.partial) {
+            return display([], "Recent uploads unavailable. Select Latest to retry in 30 seconds.");
+        }
         display(videos, (videos.length ? "Recent uploads. " : "No matching uploads. ") + scope + warning);
     }
 

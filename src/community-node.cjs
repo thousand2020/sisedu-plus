@@ -1,14 +1,14 @@
-const fs = require("node:fs");
+const { createInboxStore } = require("./inbox-store.cjs");
 const { timingSafeEqual } = require("node:crypto");
 const { WebSocketServer } = require("ws");
 const chat = require("./chat.cjs");
 const feedback = require("./feedback.cjs");
 
 const cooldowns = new Map();
-const file = __dirname + "/../.feedback.json";
+const store = createInboxStore(__dirname + "/../.feedback.json");
 
 function inbox(token) {
-    return (req, res) => {
+    return async (req, res) => {
         res.set("Cache-Control", "no-store");
         const origin = req.get("origin");
         // Render terminates TLS before forwarding requests to Express.
@@ -19,25 +19,18 @@ function inbox(token) {
         if (req.method !== "POST" && !feedback.authorized(req.get("Authorization"), token, timingSafeEqual)) {
             return res.sendStatus(403);
         }
+        const { method, body } = req;
+        if (method === "DELETE" && typeof body?.id !== "string") return res.sendStatus(400);
+        const item = method === "POST" ? feedback.parse(body) : null;
+        if (method === "POST") {
+            if (!item) return res.sendStatus(400);
+            const source = req.get("x-forwarded-for")?.split(",").at(-1).trim() || req.ip;
+            if (!feedback.allow(cooldowns, source)) return res.sendStatus(429);
+        }
         try {
-            const items = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
-            if (req.method === "GET") return res.json(items);
-            if (req.method === "DELETE") {
-                if (typeof req.body?.id !== "string") return res.sendStatus(400);
-                const index = items.findIndex((item) => item.id === req.body.id);
-                if (index !== -1) items.splice(index, 1);
-            } else {
-                const item = feedback.parse(req.body);
-                if (!item) return res.sendStatus(400);
-                if (!feedback.allow(cooldowns, req.get("x-forwarded-for")?.split(",").at(-1).trim() || req.ip)) {
-                    return res.sendStatus(429);
-                }
-                if (items.length >= feedback.limit) return res.sendStatus(503);
-                items.unshift(item);
-            }
-            fs.writeFileSync(file + ".tmp", JSON.stringify(items), { mode: 0o600 });
-            fs.renameSync(file + ".tmp", file);
-            res.sendStatus(req.method === "POST" ? 201 : 204);
+            const result = await store(method, item || body);
+            if (method === "GET") return res.json(result);
+            res.sendStatus(result);
         } catch {
             res.sendStatus(503);
         }

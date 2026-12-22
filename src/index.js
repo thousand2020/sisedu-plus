@@ -1,3 +1,4 @@
+import routes from "./routes.cjs";
 import { routeCommunity } from "./community.mjs";
 export { Community } from "./community.mjs";
 import jinxed from "./jinxed.cjs";
@@ -51,14 +52,12 @@ export default {
         const room = routeRoom(req, env);
         if (room) return room;
 
-        if ((req.method === "GET" || req.method === "HEAD") &&
-            (url.pathname === "/plus/settings" || url.pathname === "/plus/settings/")) {
-            return new Response(null, { status: 308, headers: { Location: "/settings/plus" } });
-        }
-
-        if ((req.method === "GET" || req.method === "HEAD") &&
-            (url.pathname === "/settings/plus" || url.pathname === "/settings/plus/")) {
-            return new Response(null, { status: 302, headers: { Location: "/settings?sisedu-plus=1" } });
+        if (req.method === "GET" || req.method === "HEAD") {
+            for (const [path, status, target] of routes.redirects) {
+                if (url.pathname === path || url.pathname === path + "/") {
+                    return new Response(null, { status, headers: { Location: target } });
+                }
+            }
         }
 
         if ((req.method === "GET" || req.method === "HEAD") &&
@@ -68,7 +67,7 @@ export default {
         }
 
         if ((req.method === "GET" || req.method === "HEAD") &&
-            /^\/games\/delcard\/(?:join|stats|(?:game|games|decks|dice|lab)(?:\/[\w-]+)*)\/?$/.test(url.pathname)) {
+            routes.delcard.test(url.pathname)) {
             url.pathname = "/games/delcard/";
             return env.ASSETS.fetch(new Request(url, req));
         }
@@ -76,7 +75,7 @@ export default {
         // The assets binding serves files relative to public/.
         if (url.pathname.startsWith("/plus/")) {
             const assetPath = url.pathname.slice("/plus".length);
-            if (!["/skin.js", "/skin.css", "/early.js", "/sisedu-plus.svg"].includes(assetPath)) {
+            if (!routes.assets.includes(assetPath)) {
                 return new Response(null, { status: 404 });
             }
             url.pathname = assetPath;

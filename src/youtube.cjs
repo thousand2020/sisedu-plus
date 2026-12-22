@@ -7,6 +7,10 @@ const channels = {
     Learning: ["UCsooa4yRKGN_zEE8iknghZA", "UC8butISFwT-Wl7EV0hUK0BQ"],
 };
 const cache = new Map();
+const pending = new Map();
+const feedLifetime = 15 * 60_000;
+const retryDelay = 30_000;
+const requestTimeout = 8_000;
 
 function decode(value) {
     const entities = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
@@ -32,7 +36,7 @@ function parseFeed(xml, topic) {
 }
 
 async function load(url, headers) {
-    const response = await fetch(url, { headers, redirect: "manual", signal: AbortSignal.timeout(8000) });
+    const response = await fetch(url, { headers, redirect: "manual", signal: AbortSignal.timeout(requestTimeout) });
     if (!response.ok) {
         const error = new Error("Video metadata unavailable");
         if (response.status === 403 || response.status === 429) {
@@ -45,18 +49,28 @@ async function load(url, headers) {
     return response;
 }
 
-async function channelFeed(id, topic) {
+function channelFeed(id, topic) {
     const cached = cache.get(id);
-    if (cached?.expires > Date.now()) return cached.videos;
+    if (cached?.expires > Date.now()) return cached;
+    if (!pending.has(id)) {
+        const task = refreshFeed(id, topic, cached).finally(() => pending.delete(id));
+        pending.set(id, task);
+    }
+    return pending.get(id);
+}
+
+async function refreshFeed(id, topic, cached) {
+    let entry;
     try {
         const response = await load("https://www.youtube.com/feeds/videos.xml?channel_id=" + id);
         const videos = parseFeed(await response.text(), topic);
         if (!videos.length) throw new Error("Empty channel");
-        cache.set(id, { videos, expires: Date.now() + 900000 });
-        return videos;
+        entry = { videos, expires: Date.now() + feedLifetime, failed: false };
     } catch {
-        return cached?.videos || [];
+        entry = { videos: cached?.videos || [], expires: Date.now() + retryDelay, failed: true };
     }
+    cache.set(id, entry);
+    return entry;
 }
 
 async function browse(params, key) {
@@ -66,8 +80,8 @@ async function browse(params, key) {
     if (id === null && !query && !page) {
         const feeds = await Promise.all(Object.entries(channels).flatMap(([topic, ids]) =>
             ids.map(id => channelFeed(id, topic))));
-        const videos = feeds.flat().sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
-        return { videos, wideSearch: Boolean(key), partial: feeds.some(feed => !feed.length) };
+        const videos = feeds.flatMap(feed => feed.videos).sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+        return { videos, wideSearch: Boolean(key), partial: feeds.some(feed => feed.failed) };
     }
 
     const lookup = id !== null;
