@@ -215,6 +215,11 @@ function choose(index) {
     render();
 }
 
+// The game sandbox blocks form submission, including method="dialog".
+for (const button of promotion.querySelectorAll("button")) {
+    button.addEventListener("click", () => promotion.close(button.value));
+}
+
 promotion.addEventListener("close", () => {
     if (promotion.returnValue && pendingPromotion) {
         playChessMove({ ...pendingPromotion, promotion: promotion.returnValue });

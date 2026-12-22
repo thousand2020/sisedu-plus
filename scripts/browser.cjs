@@ -7,6 +7,30 @@ const { join } = require("node:path");
 const { once } = require("node:events");
 const { patchBody } = require("../src/portal.cjs");
 
+async function exercisePromotion(piece, name) {
+    const square = id => document.querySelector(`[data-square="${id}"]`);
+    const dialog = document.querySelector("#promotion");
+    const choose = async value => {
+        if (!dialog.open) throw new Error("Promotion dialog did not open");
+        const closed = new Promise(resolve => dialog.addEventListener("close", resolve, { once: true }));
+        dialog.querySelector(`button[value="${value}"]`).click();
+        if (dialog.open) throw new Error("Promotion button did not close the dialog");
+        await closed;
+    };
+    // Race both pawns up the board, then capture the rook on a8.
+    for (const id of "a2 a4 h7 h5 a4 a5 h5 h4 a5 a6 h4 h3 a6 b7 h3 g2 b7 a8".split(" ")) {
+        square(id).click();
+    }
+    await choose("");
+    if (square("b7").getAttribute("aria-label") !== "b7, white pawn") throw new Error("Cancel moved the pawn");
+    square("a8").click();
+    await choose(piece);
+    if (square("a8").getAttribute("aria-label") !== "a8, white " + name ||
+        !document.querySelector("#status").textContent.startsWith("Black to move")) {
+        throw new Error("Failed to promote to " + name);
+    }
+}
+
 async function exercisePortal() {
     const check = (condition, message) => {
         if (!condition) throw new Error(message);
@@ -35,13 +59,43 @@ async function exercisePortal() {
     check(!control.hidden, "Login filter ran outside login");
     await visit("/settings#sisedu-plus");
     check(document.querySelector("[data-preference=dark]").checked, "Preference lost on navigation");
+
+    for (const piece of ["q", "r", "b", "n"]) {
+        const frame = document.createElement("iframe");
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.src = "/games/board/?piece=" + piece;
+        const result = new Promise(resolve => {
+            function receive(event) {
+                if (event.source !== frame.contentWindow) return;
+                window.removeEventListener("message", receive);
+                resolve(event.data);
+            }
+            window.addEventListener("message", receive);
+        });
+        document.body.append(frame);
+        const message = await result;
+        frame.remove();
+        check(message === "ok", message);
+    }
 }
 
 async function run() {
     const html = readFileSync("test/fixtures/login.html", "utf8");
     const assets = new Map(["early.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
         ["/plus/" + name, readFileSync("public/" + name)]));
+    for (const file of ["editor-clock.js", "board/board.mjs", "board/chess.mjs", "board/lichess.mjs"]) {
+        assets.set("/games/" + file, readFileSync("public/games/" + file));
+    }
+    const board = readFileSync("public/games/board/index.html", "utf8");
     const server = createServer((req, res) => {
+        const piece = req.url.match(/^\/games\/board\/\?piece=([qrbn])$/)?.[1];
+        if (piece) {
+            const name = { q: "queen", r: "rook", b: "bishop", n: "knight" }[piece];
+            res.setHeader("Content-Type", "text/html");
+            const script = `<script>onload = () => (${exercisePromotion})("${piece}", "${name}").then(
+                () => parent.postMessage("ok", "*"), error => parent.postMessage(error.message, "*"))</script>`;
+            return res.end(board.replace("</body>", script + "</body>"));
+        }
         if (req.url === "/login") {
             res.setHeader("Content-Type", "text/html");
             const script = `<script>onload = () => (${exercisePortal})().then(() => fetch("/ok"),
@@ -49,6 +103,7 @@ async function run() {
             return res.end(patchBody(html.replace("</body>", script + "</body>"), "text/html", origin));
         }
         if (assets.has(req.url)) {
+            if (req.url.startsWith("/games/")) res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Content-Type", req.url.endsWith(".css") ? "text/css" : "text/javascript");
             return res.end(assets.get(req.url));
         }
@@ -68,7 +123,7 @@ async function run() {
             once(browser, "exit").then(() => { throw new Error("Firefox exited before checks completed"); }),
         ]);
         if (result !== "/ok") throw new Error(decodeURIComponent(result.slice(6)));
-        console.log("Firefox login, navigation and preferences passed");
+        console.log("Firefox login, navigation, preferences and chess promotions passed");
     } finally {
         server.close();
         browser.kill();
