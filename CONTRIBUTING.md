@@ -64,6 +64,7 @@ Without a key, search covers recent uploads from ten channels. The server caches
 
 - **Local development** — Put `YOUTUBE_API_KEY` in the untracked `.dev.vars` file at the repository root. Both Express and Wrangler read it.
 - **Cloudflare** — Sign in to Wrangler, run `npx wrangler secret put YOUTUBE_API_KEY`, and enter the key at the prompt.
+- **Cloudflare Worker Previews** — Previews do not inherit production secrets. If pasted video links play but search only covers channel uploads, [configure a separate preview secret](https://developers.cloudflare.com/workers/previews/configuration/#secrets) named `YOUTUBE_API_KEY` for that preview.
 - **Render** — Set the service environment variable `YOUTUBE_API_KEY`. It takes precedence over the file.
 
 Search uses strict SafeSearch and filters for embeddable videos. Monitor API quota and rate-limit the public `/games/youtube/browse` route. Keep playback inline and preserve YouTube’s links. Review the [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies), including requirements for child-directed sites, before deploying.
