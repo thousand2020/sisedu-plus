@@ -671,4 +671,15 @@
             <circle cx="12" cy="37" r="4" fill="#37b59b" stroke-width="2.4"/>
         </g>
     </symbol>
+    <symbol id="game-webdashers" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#192d65"/>
+        <g stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 16h8M7 22h4M6 38h36" stroke="#63d9ff" stroke-width="3"/>
+            <path d="M27 36l7-14 7 14Z" stroke="#fff" stroke-width="2" fill="#576bca"/>
+            <g transform="rotate(24 23 16)">
+                <rect x="14" y="7" width="18" height="18" rx="3" fill="#c3fb52"/>
+                <path d="M20 12l5 4-5 4" fill="none" stroke="#192d65" stroke-width="3"/>
+            </g>
+        </g>
+    </symbol>
 </svg>

@@ -81,7 +81,7 @@ The site relays moves, drawings, answers, DelCard nicknames, and chat through te
 
 - **YouTube** supplies thumbnails. When YouTube search is configured, the server sends queries and selected video IDs to Google and checks video status before playback. Requests may appear in hosting logs. The privacy-enhanced player receives the site origin and video ID. Playback starts only after you interact with the player.
 - **[Lichess](https://lichess.org/api)** receives requests directly from your browser when you select an online chess feature. These requests omit cookies and the page address.
-- **Embedded games** from TwoPlayerGames, skribbl.io, MooMoo.io, Krunker, Neal.fun, HTMLGames, and GameMonetize load only when selected. Providers may collect data and serve ads. The game frames block popups and top-level navigation.
+- **Embedded games** from Web Dashers, TwoPlayerGames, skribbl.io, MooMoo.io, Krunker, Neal.fun, HTMLGames, and GameMonetize load only when selected. Providers may collect data and serve ads. The game frames block popups and top-level navigation.
 
 ## FAQ
 

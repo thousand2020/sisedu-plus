@@ -13,7 +13,7 @@ function gameDetails(id, chogan) {
     }
     if (id.startsWith("puzzles/")) return { category: "puzzles", mode: "solo" };
     const categories = {
-        arcade: ["snake", "hextris", "clone-dash", "flash", "flip-duel", "moomoo", "krunker"],
+        arcade: ["snake", "hextris", "webdashers", "flash", "flip-duel", "moomoo", "krunker"],
         board: ["chess", "checkers", "bot-easy", "bot-hard", "connect-four", "tic-tac-toe", "lichess"],
         cards: ["delcard", "Klondike"],
         puzzles: ["2048", "human", "neal", "cascade", "mosaic", "DailyPipes", "TropicalBlocks", "BridgeMahjong", "ClassicJewels", "sweetsu"],
@@ -35,7 +35,6 @@ function gameIconPath(id) {
     const local = {
         snake: "snake/img/favicon.svg",
         hextris: "hextris/images/icons/apple-touch.svg",
-        "clone-dash": "clone-dash/icon.svg",
         "connect-four": "connect-four/favicon.svg",
         delcard: "delcard/favicon.svg",
     };

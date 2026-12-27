@@ -1,6 +1,11 @@
 // Cross-origin frames cannot report their content size. Give each player enough
 // layout space for its controls, then scale the whole viewport uniformly.
 function playerLayout(game, width, height) {
+    // Keep Phaser's canvas stable across rotations and fullscreen transitions.
+    if (game === "webdashers") {
+        const unit = Math.max(72, Math.ceil(Math.min(width / 16, height / 9)));
+        return { width: unit * 16, height: unit * 9, scale: Math.min(width / 16, height / 9) / unit };
+    }
     const portrait = height > width * 1.15;
     let minimum = portrait ? [360, 560] : [640, 420];
     switch (game) {

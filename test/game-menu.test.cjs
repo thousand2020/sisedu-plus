@@ -28,7 +28,7 @@ test("every catalog option has a category and a player mode", () => {
 
 test("the menu distinguishes shared-device games, online rooms, solo games and extras", () => {
     for (const [id, expected] of Object.entries({
-        "connect-four": "both", webracing: "both", sketch: "multi", "bot-hard": "solo",
+        "connect-four": "both", webracing: "both", webdashers: "solo", sketch: "multi", "bot-hard": "solo",
         checkers: "multi", "puzzles/solo": "solo", chat: "none", youtube: "none",
         eightball: "both", dots: "both", "tower-defence": "solo",
     })) {

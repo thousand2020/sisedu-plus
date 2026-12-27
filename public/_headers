@@ -32,9 +32,6 @@
 /games/snake/*
   Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'none'
 
-/games/clone-dash/*
-  Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-downloads; connect-src 'self'
-
 /games/connect-four/*
   Content-Security-Policy: sandbox allow-scripts allow-same-origin; script-src 'self'; connect-src 'self'
 
