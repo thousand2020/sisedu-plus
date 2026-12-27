@@ -37,7 +37,7 @@ const back = `    var fromMenu = ss(NAV_KEY) === 'menu';
 write("lib/chogan.js", replaceOnce(runtime, back, `    if (global.parent !== global) {
       global.parent.postMessage({ type: 'sisedu-close-game' }, global.location.origin);
     } else global.location.href = '/games';`));
-for (const { id, cat, name, path } of JSON.parse(read("www/games.json")).games) {
+for (const { id, cat, name, path, people } of JSON.parse(read("www/games.json")).games) {
     if (existing.has(id)) continue;
     if (!/^[a-z0-9-]+$/.test(id) || path !== "games/" + id + "/index.html") throw new Error(id);
     copy("games/" + id);
@@ -47,7 +47,7 @@ for (const { id, cat, name, path } of JSON.parse(read("www/games.json")).games) 
     const version = '<script src="../../version.js"></script>';
     const deferred = replaceOnce(shell, version, '<template id="chogan-scripts">\n' + early + "\n" + version);
     write(path, replaceOnce(deferred, "</body>", '</template>\n<script src="../../boot.js"></script>\n</body>'));
-    catalog.push([cat, id, name.en]);
+    catalog.push([cat, id, name.en, people]);
 }
 catalog.sort((a, b) => a[2].localeCompare(b[2], "en"));
 write("catalog.js", "window.choganGames = [\n" + catalog.map(row => "    " + JSON.stringify(row) + ",").join("\n") + "\n];");

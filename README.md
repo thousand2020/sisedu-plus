@@ -27,7 +27,7 @@ If the main site on Cloudflare is unavailable, try the [Render fallback](https:/
 
 Open the catalog directly or choose **Games** in the editor settings. Select **Browse games** to close a game and return to the catalog. You can also open instructions and credits there.
 
-Search by title or category, or type **Chogan** to browse 144 locally hosted games. The collection includes board games, cards, puzzles, and arcade games. Chogan games save supported progress, scores, achievements, and preferences in this browser on this site. Reopen the game to resume. Restart reloads the game with its saved data. Use the game’s own new game control to start over. Use **Credits** for the source revision, MIT license, font licenses, and sound credits.
+Browse the full list below the search box, or combine a category with **Singleplayer** or **Multiplayer**. Games with both modes appear under either filter. Choose **All** and **Extras** for chat, YouTube, and chess broadcasts. Search by title or category, or type **Chogan** to browse 144 locally hosted games. The collection includes board games, cards, puzzles, and arcade games. Chogan games save supported progress, scores, achievements, and preferences in this browser on this site. Reopen the game to resume. Restart reloads the game with its saved data. Use the game’s own new game control to start over. Use **Credits** for the source revision, MIT license, font licenses, and sound credits.
 
 The catalog keeps the existing versions of 15 overlapping games. To refresh the local collection, run `node scripts/import-chogan.cjs /path/to/chogan` with a clean [Chogan checkout](https://github.com/choganhq/chogan). The imported files are served directly without a build step.
 

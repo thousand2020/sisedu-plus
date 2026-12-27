@@ -46,16 +46,47 @@
         section { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1.2rem; }
         :focus-visible { outline: 3px solid #79381E; outline-offset: 3px; }
         .catalog { margin-top: 1rem; }
-        .quick-picks { display: grid; gap: .5rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
         #game-search {
             width: 100%; margin-top: .75rem; padding: .65rem .8rem; font: inherit;
             border-radius: .55rem; border: 1px solid var(--border); background: var(--surface); color: var(--heading);
         }
-        #game-results { max-height: 50dvh; overflow: auto; }
-        .embedded #game-browse { overflow: auto; }
-        .quick-picks button { text-align: left; background: var(--surface); }
-        .quick-picks button:hover, .quick-picks button:first-child { background: var(--peach); }
-        .quick-picks small { display: block; font-weight: 400; color: var(--subtitle); }
+        #game-browse { min-height: 0; }
+        #game-browse button { background: transparent; font-size: .875rem; }
+        #game-browse button:is(:hover, [aria-pressed="true"]) { background: var(--peach); }
+        .mode-row, #game-categories { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin-top: .75rem; }
+        #game-modes { display: flex; padding: 3px; border-radius: .7rem; background: var(--background); }
+        #game-modes button { border: 0; padding: .4rem .7rem; min-height: 38px; }
+        #game-count { margin-left: auto; font-size: .85rem; color: var(--subtitle); font-variant-numeric: tabular-nums; }
+        #game-categories button { min-height: 36px; padding: .35rem .7rem; border-radius: 2rem; }
+        #game-results {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr));
+            gap: .5rem; margin-top: .8rem; max-height: 60dvh; overflow-y: auto;
+            align-content: start; padding: 4px; margin-inline: -4px;
+        }
+        #game-results button { display: grid; gap: .35rem; text-align: left; align-content: space-between; overflow-wrap: anywhere; }
+        #game-results [data-game] {
+            grid-template-columns: 2.5rem minmax(0, 1fr);
+            align-items: center; column-gap: .65rem; line-height: 1.3;
+        }
+        #game-results :is(img, svg) { width: 100%; height: auto; aspect-ratio: 1; border-radius: 23%; pointer-events: none; }
+        #game-results small { grid-column: 1 / -1; color: var(--subtitle); font-size: .77rem; font-weight: 450; }
+        .embedded #game-browse { display: flex; flex-direction: column; flex: 1; overflow: auto; }
+        .embedded #game-browse > * { flex-shrink: 0; }
+        .embedded #game-results { max-height: none; flex: 1 0 8rem; }
+        @media (max-height: 360px) {
+            .embedded #game-browse { display: block; }
+            .embedded #game-results { overflow: visible; }
+        }
+        @media (max-width: 490px), (max-height: 460px) {
+            #game-results { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); }
+            #game-results button { padding: .5rem; }
+            #game-results [data-game] { grid-template-columns: 2rem minmax(0, 1fr); column-gap: .45rem; }
+            #game-modes button, #game-categories button { padding-inline: .52rem; font-size: .8rem; }
+            #game-categories { flex-wrap: nowrap; overflow-x: auto; padding-block: 4px; }
+            #game-categories button { flex: none; }
+            #game-browse :focus-visible { outline-offset: -3px; }
+            .mode-row, #game-results, #game-categories, #game-search { margin-top: .4rem; }
+        }
         #credits-dialog { width: min(92%, 40rem); padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; color: var(--heading); background: var(--surface); }
         #credits-dialog::backdrop { background: #11182799; }
         #credits-dialog pre { max-height: 55dvh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: .9rem/1.5 system-ui, sans-serif; }
@@ -74,7 +105,7 @@
         .game-picker label { font-weight: 650; }
         select { max-width: 100%; min-width: 0; }
         button:disabled { opacity: .6; cursor: wait; }
-        [hidden] { display: none; }
+        [hidden], .embedded #game-browse[hidden] { display: none; }
         #game-stage { display: contents; }
         #game-stage[data-game] {
             display: block;
@@ -215,7 +246,6 @@
         </header>
         <section class="catalog" id="game-section" aria-labelledby="catalog-title">
             <h2 id="catalog-title">Choose a game</h2>
-            <p>Choose a game to play.</p>
             <div class="game-picker">
                 <label for="game-select">Game</label>
                 <select id="game-select" aria-controls="game-player">
@@ -329,16 +359,16 @@
             </div>
             <div id="game-browse">
                 <input type="search" id="game-search" placeholder="Search games by name or category" aria-label="Search games" aria-controls="game-results">
-                <div class="quick-picks" id="game-results" hidden></div>
-                <div class="quick-picks" id="quick-picks">
-                    <button type="button" data-game="chat">Student chat<small>Choose a chatroom</small></button>
-                    <button type="button" data-game="lichess">Daily chess puzzle<small>Lichess · Find the best move</small></button>
-                    <button type="button" data-game="lichess-tv">Lichess TV<small>Watch live chess</small></button>
-                    <button type="button" data-game="puzzles/solo">Sudoku<small>Simon Tatham’s puzzles</small></button>
-                    <button type="button" data-game="DailyPipes">Daily Pipes<small>HTMLGames · includes ads</small></button>
-                    <button type="button" data-game="chogan/tower-defence">Tower Defence<small>Chogan · Strategy</small></button>
-                    <button type="button" data-game="chogan/eightball">8-Ball Pool<small>Chogan · Sports</small></button>
+                <div class="mode-row">
+                    <div id="game-modes" role="group" aria-label="Player mode">
+                        <button type="button" value="all" aria-pressed="true">All</button>
+                        <button type="button" value="solo" aria-pressed="false">Singleplayer</button>
+                        <button type="button" value="multi" aria-pressed="false">Multiplayer</button>
+                    </div>
+                    <span id="game-count" role="status"></span>
                 </div>
+                <nav id="game-categories" aria-label="Game categories"></nav>
+                <div id="game-results" aria-label="Catalog results"></div>
             </div>
             <div class="player-controls" id="player-controls" hidden>
                 <button id="youtube-back" type="button" hidden>‹ Videos</button>
@@ -379,6 +409,7 @@
         </dialog>
     </main>
     <script src="/games/chogan-saves.js"></script>
+    <script src="/games/game-menu.js"></script>
     <script src="/games/chogan/catalog.js"></script>
     <script src="/games/fit-player.js"></script>
     <script src="/games/youtube.js"></script>
@@ -416,39 +447,8 @@
             delcard: "allow-scripts allow-same-origin",
             "clone-dash": "allow-scripts allow-same-origin allow-downloads",
         };
-        const quickPicks = document.querySelector("#quick-picks");
         const browse = document.querySelector("#game-browse");
-        const search = document.querySelector("#game-search");
-        const results = document.querySelector("#game-results");
-        const categories = { board: "Board games", cards: "Cards", puzzle: "Puzzles", skill: "Arcade & skill" };
-        for (const [category, label] of Object.entries(categories)) {
-            const group = document.createElement("optgroup");
-            group.label = "Chogan · " + label;
-            for (const [type, id, name] of window.choganGames || []) {
-                if (type === category) group.append(new Option(name, "chogan/" + id));
-            }
-            if (group.children.length) gameSelect.append(group);
-        }
-        search.addEventListener("input", () => {
-            const query = search.value.trim().toLowerCase();
-            quickPicks.hidden = Boolean(query);
-            results.hidden = !query;
-            results.replaceChildren();
-            if (!query) return;
-            for (const option of gameSelect.options) {
-                const category = option.parentElement.label || "";
-                if (!option.value || !(option.text + " " + category).toLowerCase().includes(query)) continue;
-                const button = document.createElement("button");
-                button.type = "button";
-                button.dataset.game = option.value;
-                button.textContent = option.text;
-                const detail = document.createElement("small");
-                detail.textContent = category;
-                button.append(detail);
-                results.append(button);
-            }
-            if (!results.childElementCount) results.textContent = "No matching games.";
-        });
+        createGameMenu(gameSelect, window.choganGames || []);
         const creditsDialog = document.querySelector("#credits-dialog");
         const htmlGames = new Set(["DailyPipes", "TropicalBlocks", "BridgeMahjong", "Klondike", "ClassicJewels"]);
         const sweetsu = "https://html5.gamemonetize.games/8ze15rudl04u3ugrn13965oquot6qdns/";
@@ -590,7 +590,7 @@
 
         gameSelect.addEventListener("change", openGame);
         browse.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-game]");
+            const button = event.target.closest("#game-results [data-game]");
             if (!button) return;
             gameSelect.value = button.dataset.game;
             openGame();
