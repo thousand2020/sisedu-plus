@@ -27,6 +27,10 @@ If the main site on Cloudflare is unavailable, try the [Render fallback](https:/
 
 Open the catalog directly or choose **Games** in the editor settings. Select **Browse games** to close a game and return to the catalog. You can also open instructions and credits there.
 
+Search by title or category, or type **Chogan** to browse 144 locally hosted games. The collection includes board games, cards, puzzles, and arcade games. Chogan games save supported progress, scores, achievements, and preferences in this browser on this site. Reopen the game to resume. Restart reloads the game with its saved data. Use the game’s own new game control to start over. Use **Credits** for the source revision, MIT license, font licenses, and sound credits.
+
+The catalog keeps the existing versions of 15 overlapping games. To refresh the local collection, run `node scripts/import-chogan.cjs /path/to/chogan` with a clean [Chogan checkout](https://github.com/choganhq/chogan). The imported files are served directly without a build step.
+
 ### Student chat
 
 Choose **Student chat**, then select **Chatroom A** through **Chatroom F**. To meet friends, pick the same room on the same site. Each room holds up to 24 people. Select **Leave room** to switch rooms. Other participants stay connected.
@@ -64,6 +68,10 @@ The proxy forwards your credentials and session cookies to the school portal. Th
 ### Feedback
 
 In **Sisedu plus Settings**, select **Report an issue or suggest an improvement**. Choose **Issue** or **Suggestion**, describe it, and select **Send feedback**. The site stores your message, category, time, and a random submission ID in a private maintainer inbox until deleted. Maintainers can sync these entries to a private Google Sheet. Sheet copies remain until separately deleted. Leave out credentials and student information.
+
+### Chogan saves
+
+The catalog stores saves in local storage under `sisedu-plus:chogan:`. Each isolated game receives only its own entries and shared Chogan settings and statistics. Saves stay on this device and are shared by anyone using the same browser profile on the same site. Clearing site data removes them. Private browsing or storage limits can prevent saves from lasting.
 
 ### Game rooms
 

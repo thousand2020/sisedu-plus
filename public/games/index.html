@@ -47,6 +47,12 @@
         :focus-visible { outline: 3px solid #79381E; outline-offset: 3px; }
         .catalog { margin-top: 1rem; }
         .quick-picks { display: grid; gap: .5rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+        #game-search {
+            width: 100%; margin-top: .75rem; padding: .65rem .8rem; font: inherit;
+            border-radius: .55rem; border: 1px solid var(--border); background: var(--surface); color: var(--heading);
+        }
+        #game-results { max-height: 50dvh; overflow: auto; }
+        .embedded #game-browse { overflow: auto; }
         .quick-picks button { text-align: left; background: var(--surface); }
         .quick-picks button:hover, .quick-picks button:first-child { background: var(--peach); }
         .quick-picks small { display: block; font-weight: 400; color: var(--subtitle); }
@@ -321,12 +327,18 @@
                     </optgroup>
                 </select>
             </div>
-            <div class="quick-picks" id="quick-picks">
-                <button type="button" data-game="chat">Student chat<small>Choose a chatroom</small></button>
-                <button type="button" data-game="lichess">Daily chess puzzle<small>Lichess · Find the best move</small></button>
-                <button type="button" data-game="lichess-tv">Lichess TV<small>Watch live chess</small></button>
-                <button type="button" data-game="puzzles/solo">Sudoku<small>Simon Tatham’s puzzles</small></button>
-                <button type="button" data-game="DailyPipes">Daily Pipes<small>HTMLGames · includes ads</small></button>
+            <div id="game-browse">
+                <input type="search" id="game-search" placeholder="Search games by name or category" aria-label="Search games" aria-controls="game-results">
+                <div class="quick-picks" id="game-results" hidden></div>
+                <div class="quick-picks" id="quick-picks">
+                    <button type="button" data-game="chat">Student chat<small>Choose a chatroom</small></button>
+                    <button type="button" data-game="lichess">Daily chess puzzle<small>Lichess · Find the best move</small></button>
+                    <button type="button" data-game="lichess-tv">Lichess TV<small>Watch live chess</small></button>
+                    <button type="button" data-game="puzzles/solo">Sudoku<small>Simon Tatham’s puzzles</small></button>
+                    <button type="button" data-game="DailyPipes">Daily Pipes<small>HTMLGames · includes ads</small></button>
+                    <button type="button" data-game="chogan/tower-defence">Tower Defence<small>Chogan · Strategy</small></button>
+                    <button type="button" data-game="chogan/eightball">8-Ball Pool<small>Chogan · Sports</small></button>
+                </div>
             </div>
             <div class="player-controls" id="player-controls" hidden>
                 <button id="youtube-back" type="button" hidden>‹ Videos</button>
@@ -366,6 +378,8 @@
             <form method="dialog"><button>Close</button></form>
         </dialog>
     </main>
+    <script src="/games/chogan-saves.js"></script>
+    <script src="/games/chogan/catalog.js"></script>
     <script src="/games/fit-player.js"></script>
     <script src="/games/youtube.js"></script>
     <script>
@@ -387,6 +401,10 @@
         const fallback = document.querySelector("#fallback");
         const gameNote = document.querySelector("#game-note");
         const playerMessage = document.querySelector("#player-message");
+        const saves = createChoganSaves(gamePlayer, () => {
+            gameNote.hidden = false;
+            playerMessage.textContent = "Game progress could not be saved. Check browser storage and free space.";
+        });
         const youtube = createYoutubeBrowser(gamePlayer, playerControls, gameNote);
         const frameSandboxes = {
             chat: "allow-scripts allow-same-origin allow-forms",
@@ -399,6 +417,38 @@
             "clone-dash": "allow-scripts allow-same-origin allow-downloads",
         };
         const quickPicks = document.querySelector("#quick-picks");
+        const browse = document.querySelector("#game-browse");
+        const search = document.querySelector("#game-search");
+        const results = document.querySelector("#game-results");
+        const categories = { board: "Board games", cards: "Cards", puzzle: "Puzzles", skill: "Arcade & skill" };
+        for (const [category, label] of Object.entries(categories)) {
+            const group = document.createElement("optgroup");
+            group.label = "Chogan · " + label;
+            for (const [type, id, name] of window.choganGames || []) {
+                if (type === category) group.append(new Option(name, "chogan/" + id));
+            }
+            if (group.children.length) gameSelect.append(group);
+        }
+        search.addEventListener("input", () => {
+            const query = search.value.trim().toLowerCase();
+            quickPicks.hidden = Boolean(query);
+            results.hidden = !query;
+            results.replaceChildren();
+            if (!query) return;
+            for (const option of gameSelect.options) {
+                const category = option.parentElement.label || "";
+                if (!option.value || !(option.text + " " + category).toLowerCase().includes(query)) continue;
+                const button = document.createElement("button");
+                button.type = "button";
+                button.dataset.game = option.value;
+                button.textContent = option.text;
+                const detail = document.createElement("small");
+                detail.textContent = category;
+                button.append(detail);
+                results.append(button);
+            }
+            if (!results.childElementCount) results.textContent = "No matching games.";
+        });
         const creditsDialog = document.querySelector("#credits-dialog");
         const htmlGames = new Set(["DailyPipes", "TropicalBlocks", "BridgeMahjong", "Klondike", "ClassicJewels"]);
         const sweetsu = "https://html5.gamemonetize.games/8ze15rudl04u3ugrn13965oquot6qdns/";
@@ -433,16 +483,22 @@
 
         function setEditorPaused(paused) {
             editorPaused = paused;
+            if (paused) saves.checkpoint();
             if (!canPauseEditorGame()) return;
             gamePlayer.contentWindow.postMessage({ type: "sisedu-editor-pause", paused }, "*");
             sendAudioState();
         }
 
-        function openGame() {
+        let selection = 0;
+        async function openGame() {
+            const request = ++selection;
+            const closing = saves.close();
+            if (closing) await closing;
+            if (request !== selection) return;
             const { value: game, textContent: title } = gameSelect.selectedOptions[0];
             gameResizeObserver?.disconnect();
             gamePlayer.style.removeProperty("--inline-game-height");
-            quickPicks.hidden = Boolean(game);
+            browse.hidden = Boolean(game);
             fullscreenButton.textContent = "Fullscreen";
             delete gamePlayer.dataset.youtube;
             youtube.close();
@@ -468,6 +524,7 @@
                 youtube.open();
                 return;
             }
+            const chogan = game.startsWith("chogan/");
             const puzzle = game.startsWith("puzzles/");
             const lichess = game.startsWith("lichess");
             const party = game === "sketch" || game === "rare";
@@ -475,12 +532,13 @@
             const tiles = game === "cascade" || game === "mosaic";
             const boardGame = game.startsWith("bot-") || game === "chess" || game === "checkers" || lichess;
             const external = Object.hasOwn(embeds, game);
-            const folder = puzzle ? "puzzles" : boardGame ? "board" : party ? "party" : tiles ? "tiles" : reflex ? "reflex" : game;
+            const folder = chogan ? "chogan" : puzzle ? "puzzles" : boardGame ? "board" : party ? "party" : tiles ? "tiles" : reflex ? "reflex" : game;
             muted = true;
             audioButton.hidden = game === "chat" || puzzle || lichess || external || party || tiles || reflex || game.startsWith("bot-");
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
             playerMessage.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
+            if (chogan && !embedded) playerMessage.textContent = "Chogan · Saves are stored in this browser.";
             if (game === "jinxed") playerMessage.textContent = "Jinxed.party · Guest play. Share the room code. Sign-in and purchases are unavailable.";
             if (external) {
                 const provider = {
@@ -512,6 +570,12 @@
             if (external) {
                 gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin" + (game === "krunker" ? " allow-pointer-lock" : ""));
                 gamePlayer.src = embeds[game];
+            } else if (chogan) {
+                gamePlayer.setAttribute("sandbox", "allow-scripts");
+                const id = game.slice(7);
+                // A fragment alone would reuse the old document on Restart.
+                const query = "?catalog=1&launch=" + request + (embedded ? "&editor=1" : "");
+                gamePlayer.src = "/games/chogan/games/" + id + "/" + query + "#" + saves.start(id);
             } else if (puzzle) {
                 gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin allow-downloads");
                 gamePlayer.src = `/games/${game}.html`;
@@ -525,7 +589,7 @@
         }
 
         gameSelect.addEventListener("change", openGame);
-        quickPicks.addEventListener("click", (event) => {
+        browse.addEventListener("click", (event) => {
             const button = event.target.closest("[data-game]");
             if (!button) return;
             gameSelect.value = button.dataset.game;
@@ -534,7 +598,8 @@
         });
 
         window.addEventListener("message", (event) => {
-            if (event.source !== gamePlayer.contentWindow || event.origin !== location.origin ||
+            const expected = gameSelect.value.startsWith("chogan/") ? "null" : location.origin;
+            if (event.source !== gamePlayer.contentWindow || event.origin !== expected ||
                 event.data?.type !== "sisedu-close-game") return;
             gameSelect.value = "";
             openGame();
@@ -623,6 +688,12 @@
                 exitExpandedButton.focus();
             }
         });
+
+        const sharedGame = location.hash.slice(1);
+        if (sharedGame.startsWith("chogan/") && [...gameSelect.options].some(option => option.value === sharedGame)) {
+            gameSelect.value = sharedGame;
+            openGame();
+        }
 
         exitExpandedButton.addEventListener("click", closeExpandedGame);
         document.addEventListener("keydown", (event) => {

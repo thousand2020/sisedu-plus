@@ -52,3 +52,7 @@
 
 /games/chat/*
   Content-Security-Policy: sandbox allow-scripts allow-same-origin allow-forms; default-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'
+
+/games/chogan/*
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src blob:; media-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'
