@@ -31,6 +31,10 @@ Browse the full list below the search box, or combine a category with **Singlepl
 
 The catalog keeps the existing versions of 15 overlapping games. To refresh the local collection, run `node scripts/import-chogan.cjs /path/to/chogan` with a clean [Chogan checkout](https://github.com/choganhq/chogan). The imported files are served directly without a build step.
 
+### Quenq games on localhost
+
+Open `http://localhost:3000/games` and search for **Quenq** to see the 11 game entries. Each runs in a third-party frame when selected. Quenq restricts which sites can display its players, so the catalog hides them on the public Worker, Render, and numeric loopback addresses. San Andreas and Project I.G.I. may need cross-origin isolation. No Quenq utilities, simulators, or prank pages are included.
+
 ### Student chat
 
 Choose **Student chat**, then select **Chatroom A** through **Chatroom F**. To meet friends, pick the same room on the same site. Each room holds up to 24 people. Select **Leave room** to switch rooms. Other participants stay connected.

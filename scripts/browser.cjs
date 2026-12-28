@@ -60,6 +60,40 @@ async function exercisePortal() {
     await visit("/settings#sisedu-plus");
     check(document.querySelector("[data-preference=dark]").checked, "Preference lost on navigation");
 
+    const catalog = document.createElement("iframe");
+    catalog.className = "plus-editor-games-frame";
+    catalog.src = "/games/";
+    const loaded = new Promise(resolve => catalog.addEventListener("load", resolve, { once: true }));
+    document.body.append(catalog);
+    await loaded;
+    const results = catalog.contentDocument.querySelector("#game-results");
+    check(results.childElementCount > 200, "Game catalog did not load");
+    for (const [width, height] of [[412, 660], [320, 520], [640, 320], [800, 600]]) {
+        catalog.style.width = width + "px";
+        catalog.style.height = height + "px";
+        await settle();
+        for (const card of results.children) {
+            const bounds = card.getBoundingClientRect();
+            for (const child of card.children) {
+                const box = child.getBoundingClientRect();
+                check(box.top >= bounds.top && box.bottom <= bounds.bottom && box.left >= bounds.left &&
+                    box.right <= bounds.right, "Card overflow at " + width + "px in " + card.dataset.game);
+            }
+        }
+    }
+    const menu = catalog.contentDocument;
+    const search = menu.querySelector("#game-search");
+    search.value = "Quenq";
+    search.dispatchEvent(new Event("input"));
+    check(results.querySelectorAll("[data-game]").length === 11, "Missing Quenq games");
+    menu.querySelector('#game-modes [value="multi"]').click();
+    check(results.querySelectorAll("[data-game]").length === 2, "Unexpected Quenq multiplayer entries");
+    results.querySelector('[data-game="quenq-driving"]').click();
+    const player = menu.querySelector("#game-player");
+    check(player.src === "https://static.quenq.com/apps/dr-driving/app.html", "Incorrect player URL");
+    check(!player.sandbox.contains("allow-popups"), "Game can open a new tab");
+    catalog.remove();
+
     for (const piece of ["q", "r", "b", "n"]) {
         const frame = document.createElement("iframe");
         frame.setAttribute("sandbox", "allow-scripts");
@@ -83,7 +117,8 @@ async function run() {
     const html = readFileSync("test/fixtures/login.html", "utf8");
     const assets = new Map(["early.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
         ["/plus/" + name, readFileSync("public/" + name)]));
-    for (const file of ["editor-clock.js", "board/board.mjs", "board/chess.mjs", "board/lichess.mjs"]) {
+    for (const file of ["game-menu.js", "chogan/catalog.js", "chogan-saves.js", "fit-player.js", "youtube.js",
+        "editor-clock.js", "board/board.mjs", "board/chess.mjs", "board/lichess.mjs"]) {
         assets.set("/games/" + file, readFileSync("public/games/" + file));
     }
     const board = readFileSync("public/games/board/index.html", "utf8");
@@ -95,6 +130,12 @@ async function run() {
             const script = `<script>onload = () => (${exercisePromotion})("${piece}", "${name}").then(
                 () => parent.postMessage("ok", "*"), error => parent.postMessage(error.message, "*"))</script>`;
             return res.end(board.replace("</body>", script + "</body>"));
+        }
+        if (req.url === "/games/") {
+            // The test exercises player selection without contacting external providers.
+            res.setHeader("Content-Security-Policy", "frame-src 'none'");
+            res.setHeader("Content-Type", "text/html");
+            return res.end(readFileSync("public/games/index.html"));
         }
         if (req.url === "/login") {
             res.setHeader("Content-Type", "text/html");
@@ -112,7 +153,7 @@ async function run() {
     });
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
-    const origin = "http://127.0.0.1:" + server.address().port;
+    const origin = "http://localhost:" + server.address().port;
     const profile = mkdtempSync(join(tmpdir(), "plus-firefox-"));
     const browser = spawn("firefox", ["--headless", "--no-remote", "--profile", profile, origin + "/login"]);
     browser.stderr.pipe(process.stderr);
@@ -123,7 +164,7 @@ async function run() {
             once(browser, "exit").then(() => { throw new Error("Firefox exited before checks completed"); }),
         ]);
         if (result !== "/ok") throw new Error(decodeURIComponent(result.slice(6)));
-        console.log("Firefox login, navigation, preferences and chess promotions passed");
+        console.log("Firefox login, navigation, preferences, game catalog layout and chess promotions passed");
     } finally {
         server.close();
         browser.kill();

@@ -42,6 +42,7 @@ test("each catalog card has its own local SVG file or symbol", () => {
     const select = read("index.html").split('id="game-select"')[1].split("</select>")[0];
     const ids = Array.from(select.matchAll(/<option value="([^"]+)"/g), match => match[1]);
     for (const [, slug] of context.window.choganGames) ids.push("chogan/" + slug);
+    ids.push(...Object.keys(context.quenqGames("localhost")));
     const paths = new Set();
     for (const id of ids) {
         const path = context.gameIconPath(id);
@@ -52,4 +53,23 @@ test("each catalog card has its own local SVG file or symbol", () => {
         if (symbol) assert.ok(sprite.includes('<symbol id="' + symbol + '"'), id);
         else assert.match(read(file), /<svg\b/, id);
     }
+});
+
+test("Quenq only lists games on the explicitly supported local host", () => {
+    for (const host of ["127.0.0.1", "sisedu-plus.thousandguy.fyi", "localhost.example", "example.onrender.com"]) {
+        assert.equal(Object.keys(context.quenqGames(host)).length, 0);
+    }
+    const games = context.quenqGames("localhost");
+    const players = new Set();
+    for (const [id, game] of Object.entries(games)) {
+        const url = new URL(game.url);
+        assert.equal(url.protocol, "https:");
+        assert.ok(["vc.quenq.com", "san.quenq.com", "iii.quenq.com", "static.quenq.com"].includes(url.hostname));
+        players.add(url.hostname === "static.quenq.com" ? url.pathname.split("/")[2] : url.hostname);
+        const details = context.gameDetails(id, null, game);
+        assert.ok(["puzzles", "sports", "arcade"].includes(details.category));
+        assert.equal(details.mode, ["quenq-driving", "quenq-minecraft"].includes(id) ? "both" : "solo");
+    }
+    assert.deepEqual(players, new Set(["minecraft", "vc.quenq.com", "san.quenq.com", "iii.quenq.com", "zuma-deluxe",
+        "project-igi", "dr-driving", "hill-climb-racing", "diamond-rush", "angry-birds-chrome", "3d-pinball-space-cadet"]));
 });

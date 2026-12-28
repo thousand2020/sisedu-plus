@@ -70,7 +70,7 @@ test("golf ignores secondary fingers and cancels an interrupted drag at its star
 
 test("embedded players fit the visible stage without distorting pointer coordinates", () => {
     const layout = runInNewContext(script("fit-player.js") + "\nplayerLayout");
-    for (const game of ["skribbl", "jinxed", "moomoo", "webdashers", "drift-n-nitro", "neal", "DailyPipes"]) {
+    for (const game of ["quenq-minecraft", "skribbl", "jinxed", "moomoo", "webdashers", "drift-n-nitro", "neal", "DailyPipes"]) {
         for (const [width, height] of [[376, 238], [626, 229], [320, 680], [1024, 768], [1920, 1080]]) {
             const view = layout(game, width, height);
             assert.ok(view.scale > 0 && view.scale <= 1);

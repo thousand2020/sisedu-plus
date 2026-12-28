@@ -3,7 +3,27 @@ const gameCategories = {
     sports: "Sports & racing", party: "Party", stories: "Stories", extras: "Extras",
 };
 
-function gameDetails(id, chogan) {
+// Quenq's player CSP permits localhost but excludes our deployed domains.
+function quenqGames(hostname) {
+    if (hostname !== "localhost") return {};
+    const player = slug => "https://static.quenq.com/apps/" + slug + "/app.html";
+    return {
+        "quenq-minecraft": { name: "Minecraft", url: player("minecraft"), category: "arcade", mode: "both", pointer: true },
+        "quenq-vice": { name: "GTA Vice City", url: "https://vc.quenq.com/", category: "arcade", pointer: true },
+        "quenq-san": { name: "GTA San Andreas", url: "https://san.quenq.com/", category: "arcade", pointer: true, isolated: true },
+        "quenq-iii": { name: "GTA III", url: "https://iii.quenq.com/", category: "arcade", pointer: true },
+        "quenq-zuma": { name: "Zuma Deluxe", url: player("zuma-deluxe"), category: "puzzles" },
+        "quenq-igi": { name: "Project I.G.I.", url: player("project-igi"), category: "arcade", pointer: true, isolated: true },
+        "quenq-driving": { name: "Dr. Driving", url: player("dr-driving"), category: "sports", mode: "both" },
+        "quenq-hill": { name: "Hill Climb Racing", url: player("hill-climb-racing"), category: "sports" },
+        "quenq-diamond": { name: "Diamond Rush", url: player("diamond-rush"), category: "puzzles" },
+        "quenq-birds": { name: "Angry Birds Chrome", url: player("angry-birds-chrome"), category: "puzzles" },
+        "quenq-pinball": { name: "3D Pinball · Space Cadet", url: player("3d-pinball-space-cadet"), category: "arcade" },
+    };
+}
+
+function gameDetails(id, chogan, quenq) {
+    if (quenq) return { category: quenq.category, mode: quenq.mode || "solo" };
     if (chogan) {
         const [type, slug, , people] = chogan;
         const sports = ["eightball", "airhockey", "archery", "bowling", "football", "cricket", "darts",
@@ -58,7 +78,13 @@ function gameIcon(id) {
     return image;
 }
 
-function createGameMenu(select, choganGames) {
+function createGameMenu(select, choganGames, quenq) {
+    if (Object.keys(quenq).length) {
+        const group = document.createElement("optgroup");
+        group.label = "Quenq · Games";
+        for (const [id, game] of Object.entries(quenq)) group.append(new Option(game.name, id));
+        select.append(group);
+    }
     const groups = { board: "Board games", cards: "Cards", puzzle: "Puzzles", skill: "Arcade & skill" };
     const imported = new Map();
     for (const [category, label] of Object.entries(groups)) {
@@ -82,7 +108,7 @@ function createGameMenu(select, choganGames) {
     const labels = { solo: "Singleplayer", multi: "Multiplayer", both: "Solo & multiplayer", none: "" };
     const games = [...select.options].filter(option => option.value).map(option => {
         const id = option.value;
-        const { category, mode } = gameDetails(id, imported.get(id));
+        const { category, mode } = gameDetails(id, imported.get(id), quenq[id]);
         const source = option.parentElement.label || "";
         const button = document.createElement("button");
         button.type = "button";

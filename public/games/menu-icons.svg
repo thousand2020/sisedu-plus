@@ -682,4 +682,48 @@
             </g>
         </g>
     </symbol>
+    <symbol id="game-quenq-minecraft" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#d9edbf"/>
+        <path d="M8 15L24 7 40 15V33L24 41 8 33ZM8 15L24 23 40 15M24 23V41M8 22L16 26V30L24 34 40 26" fill="none" stroke="#345831" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-vice" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#ffdae0"/>
+        <path d="M7 39H41M25 38Q19 28 24 15M24 15Q17 5 7 18Q15 14 24 15Q33 5 40 18Q32 14 24 15M24 15Q31 17 32 26M24 15Q14 16 12 26" fill="none" stroke="#882c47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-san" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#ffdfbc"/>
+        <path d="M7 35L14 23H34L41 35ZM11 27L16 16H32L37 27M13 30H17M31 30H35M10 36V39M38 36V39M20 10H28" fill="none" stroke="#883b21" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-iii" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#dfe5ff"/>
+        <path d="M9 10H39M9 38H39M14 10V38M24 10V38M34 10V38" fill="none" stroke="#303f82" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-zuma" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#c9eee7"/>
+        <path d="M24 23A5 5 0 1 1 19 28A10 10 0 1 1 29 38A16 16 0 1 1 40 22M37 30A3 3 0 1 0 37 36A3 3 0 1 0 37 30" fill="none" stroke="#145a56" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-igi" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#d9edbf"/>
+        <path d="M16 8H8V16M32 8H40V16M8 32V40H16M32 40H40V32M24 14V34M14 24H34M24 17A7 7 0 1 0 24 31A7 7 0 1 0 24 17" fill="none" stroke="#345831" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-driving" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#cdeafb"/>
+        <path d="M24 8A16 16 0 1 0 24 40A16 16 0 1 0 24 8M9 21H39M10 24L20 29 23 39M38 24L28 29 25 39" fill="none" stroke="#174d78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-hill" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#f9edb5"/>
+        <path d="M6 39Q19 23 41 22M12 17L15 11 23 8 29 11 35 11 37 16 14 24ZM16 24A3 3 0 1 0 22 22M30 19A3 3 0 1 0 36 17" fill="none" stroke="#704718" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-diamond" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#cdeafb"/>
+        <path d="M8 18L17 9H31L40 18 24 39ZM8 18H40M24 39L17 18 24 9 31 18Z" fill="none" stroke="#174d78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-birds" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#ffdae0"/>
+        <path d="M9 9V17L19 26 29 17V9M19 26V40M9 13L19 17 29 13M36 19A4 4 0 1 0 36 27A4 4 0 1 0 36 19" fill="none" stroke="#882c47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="game-quenq-pinball" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#e8dafa"/>
+        <path d="M8 12V32L19 38M40 12V32L29 38M23 9A6 6 0 1 0 23 21A6 6 0 1 0 23 9M15 28L19 24M22 30L25 27" fill="none" stroke="#593580" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
 </svg>

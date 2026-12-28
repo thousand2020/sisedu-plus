@@ -61,6 +61,8 @@
         #game-results {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr));
             gap: .5rem; margin-top: .8rem; max-height: 60dvh; overflow-y: auto;
+            /* Size rows to wrapped titles and mode labels even inside the scrolling editor. */
+            grid-auto-rows: max-content;
             align-content: start; padding: 4px; margin-inline: -4px;
         }
         #game-results button { display: grid; gap: .35rem; text-align: left; align-content: space-between; overflow-wrap: anywhere; }
@@ -78,7 +80,7 @@
             .embedded #game-results { overflow: visible; }
         }
         @media (max-width: 490px), (max-height: 460px) {
-            #game-results { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); }
+            #game-results { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
             #game-results button { padding: .5rem; }
             #game-results [data-game] { grid-template-columns: 2rem minmax(0, 1fr); column-gap: .45rem; }
             #game-modes button, #game-categories button { padding-inline: .52rem; font-size: .8rem; }
@@ -452,7 +454,8 @@
             delcard: "allow-scripts allow-same-origin",
         };
         const browse = document.querySelector("#game-browse");
-        createGameMenu(gameSelect, window.choganGames || []);
+        const quenq = quenqGames(location.hostname);
+        createGameMenu(gameSelect, window.choganGames || [], quenq);
         const creditsDialog = document.querySelector("#credits-dialog");
         const htmlGames = new Set(["DailyPipes", "TropicalBlocks", "BridgeMahjong", "Klondike", "ClassicJewels"]);
         const sweetsu = "https://html5.gamemonetize.games/8ze15rudl04u3ugrn13965oquot6qdns/";
@@ -474,6 +477,7 @@
         for (const [game, path] of Object.entries(twoPlayerGames)) {
             embeds[game] = `https://files.twoplayergames.org/files/games/${path}/index.html`;
         }
+        for (const [id, game] of Object.entries(quenq)) embeds[id] = game.url;
         for (const game of htmlGames) embeds[game] = `https://cdn.htmlgames.com/${game}/`;
         const localPermissions = gamePlayer.allow;
         let muted = true;
@@ -545,7 +549,12 @@
             playerMessage.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
             if (chogan && !embedded) playerMessage.textContent = "Chogan · Saves are stored in this browser.";
             if (game === "jinxed") playerMessage.textContent = "Jinxed.party · Guest play. Share the room code. Sign-in and purchases are unavailable.";
-            if (game === "webdashers") {
+            if (quenq[game]) {
+                playerMessage.textContent = "Quenq · " + title;
+                if (quenq[game].isolated && !window.crossOriginIsolated) {
+                    playerMessage.textContent += " · This game may require cross-origin isolation.";
+                }
+            } else if (game === "webdashers") {
                 playerMessage.textContent = "Web Dashers · Tap or press Space to jump. Try landscape fullscreen on phones.";
             } else if (external) {
                 const provider = {
@@ -575,7 +584,9 @@
             // Cross-origin audio after a user gesture is controlled by the provider.
             gamePlayer.allow = external ? "fullscreen; autoplay 'none'" : localPermissions;
             if (external) {
-                gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin" + (game === "krunker" ? " allow-pointer-lock" : ""));
+                const pointer = game === "krunker" || quenq[game]?.pointer;
+                gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin" + (pointer ? " allow-pointer-lock" : ""));
+                if (quenq[game]?.isolated) gamePlayer.allow += "; cross-origin-isolated";
                 gamePlayer.src = embeds[game];
             } else if (chogan) {
                 gamePlayer.setAttribute("sandbox", "allow-scripts");

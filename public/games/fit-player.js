@@ -30,6 +30,7 @@ function playerLayout(game, width, height) {
             minimum = [720, 405];
             break;
     }
+    if (game.startsWith("quenq-")) minimum = [800, 450];
     const [minWidth, minHeight] = minimum;
     const scale = Math.min(1, width / minWidth, height / minHeight);
     // Avoid very tall or very wide render buffers on rotated phones.
