@@ -46,7 +46,7 @@ function gameDetails(id, chogan, quenq) {
         const { genre, mode } = easyFunGames[id];
         return { category: "experimental", genre, mode };
     }
-    if (quenq) return { category: quenq.category, mode: quenq.mode || "solo" };
+    if (quenq) return { category: "experimental", genre: gameCategories[quenq.category], mode: quenq.mode || "solo" };
     if (chogan) {
         const [type, slug, , people] = chogan;
         const sports = ["eightball", "airhockey", "archery", "bowling", "football", "cricket", "darts",
@@ -102,7 +102,7 @@ function gameIcon(id) {
 }
 
 function createGameMenu(select, choganGames, quenq) {
-    for (const [label, entries] of [["Experimental · EasyFun", easyFunGames], ["Quenq · Games", quenq]]) {
+    for (const [label, entries] of [["Experimental · EasyFun", easyFunGames], ["Experimental · Quenq", quenq]]) {
         if (!Object.keys(entries).length) continue;
         const group = document.createElement("optgroup");
         group.label = label;

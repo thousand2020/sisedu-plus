@@ -33,7 +33,7 @@ The catalog keeps the existing versions of 15 overlapping games. To refresh the 
 
 ### Quenq games on localhost
 
-Open `http://localhost:3000/games` and search for **Quenq** to see the 11 game entries. Each runs in a third-party frame when selected. Quenq restricts which sites can display its players, so the catalog hides them on the public Worker, Render, and numeric loopback addresses. San Andreas and Project I.G.I. may need cross-origin isolation. No Quenq utilities, simulators, or prank pages are included.
+Open `http://localhost:3000/games`, choose **Experimental**, and search for **Quenq** to see the 11 game entries. Each runs in a third-party frame when selected. Quenq restricts which sites can display its players, so the catalog hides them on the public Worker, Render, and numeric loopback addresses. San Andreas and Project I.G.I. may need cross-origin isolation. No Quenq utilities, simulators, or prank pages are included.
 
 For Minecraft, use **Try Eaglercraft 1.8** if Quenq stalls. The browser cannot reliably detect failures inside a third-party frame. On public hosts, search for **Minecraft** to launch Eaglercraft directly. The two providers do not share saves.
 

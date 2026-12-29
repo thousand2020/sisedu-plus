@@ -74,7 +74,8 @@ test("Quenq only lists games on the explicitly supported local host", () => {
         assert.ok(["vc.quenq.com", "san.quenq.com", "iii.quenq.com", "static.quenq.com"].includes(url.hostname));
         players.add(url.hostname === "static.quenq.com" ? url.pathname.split("/")[2] : url.hostname);
         const details = context.gameDetails(id, null, game);
-        assert.ok(["puzzles", "sports", "arcade"].includes(details.category));
+        assert.equal(details.category, "experimental", id);
+        assert.ok(["Puzzles", "Sports & racing", "Arcade"].includes(details.genre));
         assert.equal(details.mode, ["quenq-driving", "quenq-minecraft"].includes(id) ? "both" : "solo");
     }
     assert.deepEqual(players, new Set(["minecraft", "vc.quenq.com", "san.quenq.com", "iii.quenq.com", "zuma-deluxe",

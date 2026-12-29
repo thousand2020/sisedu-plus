@@ -102,7 +102,7 @@ async function exercisePortal(themeFixture) {
     const menu = catalog.contentDocument;
     const search = menu.querySelector("#game-search");
     menu.querySelector('#game-categories [value="experimental"]').click();
-    check(results.childElementCount === 16, "Wrong Experimental results");
+    check(results.childElementCount === 27, "Wrong Experimental results");
     search.value = "EasyFun";
     search.dispatchEvent(new Event("input"));
     const cloudIds = [...results.querySelectorAll("[data-game]")].map(card => card.dataset.game);
@@ -113,8 +113,10 @@ async function exercisePortal(themeFixture) {
     menu.querySelector('#game-modes [value="multi"]').click();
     check(results.childElementCount === 3 && !results.querySelector('[data-game="easyfun-honkai"]'),
         "Wrong multiplayer RPG results");
-    menu.querySelector('#game-categories [value="all"]').click();
     menu.querySelector('#game-modes [value="all"]').click();
+    search.value = "Puzzles";
+    search.dispatchEvent(new Event("input"));
+    check(results.querySelectorAll('[data-game^="quenq-"]').length === 3, "Missing Quenq puzzle results");
     search.value = "Quenq";
     search.dispatchEvent(new Event("input"));
     check(results.querySelectorAll("[data-game]").length === 11, "Missing Quenq games");
