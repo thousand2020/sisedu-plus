@@ -23,13 +23,14 @@ test("every catalog option has a category and a player mode", () => {
         assert.ok([1, 2, 4].includes(row[3]), row[1]);
         check("chogan/" + row[1], row);
     }
-    assert.equal(ids.size, 227);
+    assert.equal(ids.size, 229);
 });
 
 test("the menu distinguishes shared-device games, online rooms, solo games and extras", () => {
     for (const [id, expected] of Object.entries({
         "connect-four": "both", webracing: "both", webdashers: "solo", sketch: "multi", "bot-hard": "solo",
         checkers: "multi", "puzzles/solo": "solo", chat: "none", youtube: "none",
+        eaglercraft: "both", fortnite: "multi",
         eightball: "both", dots: "both", "tower-defence": "solo",
     })) {
         const row = context.window.choganGames.find(game => game[1] === id);

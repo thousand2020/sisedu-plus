@@ -278,9 +278,11 @@
                     </optgroup>
                     <optgroup label="Online multiplayer · May include ads">
                         <option value="skribbl">skribbl.io · Draw and guess</option>
+                        <option value="fortnite">Fortnite · CloudMoon (sign-in required)</option>
                         <option value="moomoo">MooMoo.io · Survival</option>
                     </optgroup>
                     <optgroup label="In-game embeds · May be blocked">
+                        <option value="eaglercraft">Eaglercraft 1.8 · Minecraft</option>
                         <option value="krunker">Krunker.io · Online</option>
                         <option value="neal">Neal.fun · I’m Not a Robot</option>
                     </optgroup>
@@ -471,6 +473,8 @@
             webdashers: "https://web-dashers.github.io/",
             skribbl: "https://skribbl.io/",
             moomoo: "https://moomoo.io/",
+            fortnite: "https://web.cloudmoonapp.com/game/com.epicgames.fortnite/",
+            eaglercraft: "https://client.eaglercraft.win/eagler-files/1.8/Main/index.html",
             krunker: "https://krunker.io/",
             neal: "https://embed.neal.fun/not-a-robot/5",
         };
@@ -554,6 +558,8 @@
                 if (quenq[game].isolated && !window.crossOriginIsolated) {
                     playerMessage.textContent += " · This game may require cross-origin isolation.";
                 }
+            } else if (game === "fortnite") {
+                playerMessage.textContent = "CloudMoon · Requires an existing account with a password. Choose Play and sign in with email. New account signup needs a popup and is unavailable here. Streaming limits may apply.";
             } else if (game === "webdashers") {
                 playerMessage.textContent = "Web Dashers · Tap or press Space to jump. Try landscape fullscreen on phones.";
             } else if (external) {
@@ -561,20 +567,27 @@
                     sweetsu: "GameMonetize",
                     skribbl: "skribbl.io",
                     moomoo: "MooMoo.io",
+                    eaglercraft: "EaglercraftX 1.8 · Keyboard and mouse",
                     krunker: "Krunker.io · Mouse and keyboard",
                 }[game] || (htmlGames.has(game) ? "HTMLGames" : "TwoPlayerGames");
                 playerMessage.textContent = game === "neal" ? "Neal.fun · CAPTCHA challenge 5" : provider + " · This game may show ads.";
             }
             if (external) playerMessage.textContent += " · Use the game’s sound controls after starting.";
-            fallback.hidden = game !== "neal" && game !== "krunker";
-            if (!fallback.hidden) {
-                const alternative = game === "neal" ? "human" : "flash";
-                fallback.textContent = game === "neal" ? "Play Human Check" : "Play Flash Tag";
+            const alternative = {
+                neal: "human",
+                krunker: "flash",
+                "quenq-minecraft": "eaglercraft",
+            }[game];
+            fallback.hidden = !alternative;
+            if (alternative) {
+                const label = gameSelect.querySelector(`option[value="${alternative}"]`).text.split(" · ")[0];
+                fallback.textContent = "Try " + label;
                 fallback.onclick = () => {
                     gameSelect.value = alternative;
                     openGame();
+                    gamePlayer.focus();
                 };
-                playerMessage.textContent += " · If loading fails, try the local game above.";
+                playerMessage.textContent += " · If loading fails, try " + label + " above.";
             }
             gameNote.hidden = !playerMessage.textContent;
             gameCredits.dataset.source = external || game === "jinxed" ? "" :
@@ -584,8 +597,12 @@
             // Cross-origin audio after a user gesture is controlled by the provider.
             gamePlayer.allow = external ? "fullscreen; autoplay 'none'" : localPermissions;
             if (external) {
-                const pointer = game === "krunker" || quenq[game]?.pointer;
+                const pointer = ["krunker", "eaglercraft", "fortnite"].includes(game) || quenq[game]?.pointer;
                 gamePlayer.setAttribute("sandbox", "allow-scripts allow-same-origin" + (pointer ? " allow-pointer-lock" : ""));
+                if (game === "fortnite") {
+                    gamePlayer.sandbox.add("allow-forms");
+                    gamePlayer.allow += "; gamepad";
+                }
                 if (quenq[game]?.isolated) gamePlayer.allow += "; cross-origin-isolated";
                 gamePlayer.src = embeds[game];
             } else if (chogan) {

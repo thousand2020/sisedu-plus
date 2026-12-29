@@ -110,6 +110,21 @@ async function exercisePortal(themeFixture) {
     const player = menu.querySelector("#game-player");
     check(player.src === "https://static.quenq.com/apps/dr-driving/app.html", "Incorrect player URL");
     check(!player.sandbox.contains("allow-popups"), "Game can open a new tab");
+    const select = menu.querySelector("#game-select");
+    select.value = "quenq-minecraft";
+    select.dispatchEvent(new Event("change"));
+    const fallback = menu.querySelector("#fallback");
+    check(!fallback.hidden && fallback.textContent.includes("Eaglercraft"), "Missing Minecraft backup");
+    fallback.click();
+    check(select.value === "eaglercraft" && fallback.hidden &&
+        player.src === "https://client.eaglercraft.win/eagler-files/1.8/Main/index.html", "Wrong backup player");
+    check(player.sandbox.contains("allow-pointer-lock") && !player.sandbox.contains("allow-forms"),
+        "Unexpected Eaglercraft permissions");
+    select.value = "fortnite";
+    select.dispatchEvent(new Event("change"));
+    check(player.src === "https://web.cloudmoonapp.com/game/com.epicgames.fortnite/" &&
+        player.sandbox.contains("allow-forms") && !player.sandbox.contains("allow-popups") &&
+        !player.sandbox.contains("allow-top-navigation"), "Unexpected Fortnite player or permissions");
     catalog.remove();
 
     for (const piece of ["q", "r", "b", "n"]) {

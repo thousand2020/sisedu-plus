@@ -1,4 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg">
+    <symbol id="game-eaglercraft" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#d6f2f7"/>
+        <path fill="#985934" d="M6 15 24 6l18 9v18l-18 9-18-9Z"/>
+        <path fill="#693e2c" d="M24 24l18-9v18l-18 9Z"/>
+        <path fill="#78c65c" d="M6 15 24 6l18 9-18 9Z"/>
+        <path fill="#45984d" d="M6 15l18 9v7l-6-3v3l-6-3v-3l-6-3Z"/>
+        <path fill="#29684a" d="M24 24l18-9v8l-8 4v3l-5 2v-3l-5 2Z"/>
+    </symbol>
+    <symbol id="game-fortnite" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#413482"/>
+        <path d="M9 19a15 14 0 0 1 30 0Z" fill="#6ee7ff"/>
+        <path d="M18 19Q18 5 24 5t6 14Z" fill="#fff"/>
+        <path d="m9 19 15 15 15-15M18 19l6 15 6-15" stroke="#fff" stroke-width="1.5" fill="none"/>
+        <rect x="18" y="32" width="12" height="10" rx="2" fill="#ffca59"/>
+    </symbol>
     <symbol id="game-chat" viewBox="0 0 48 48">
         <rect width="48" height="48" rx="11" fill="#c9eee7"/>
         <g stroke="#145a56" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">

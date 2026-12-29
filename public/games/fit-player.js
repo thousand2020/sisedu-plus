@@ -16,6 +16,8 @@ function playerLayout(game, width, height) {
             minimum = portrait ? [420, 800] : [1024, 700];
             break;
         case "moomoo":
+        case "eaglercraft":
+        case "fortnite":
         case "krunker":
             minimum = [960, 600];
             break;

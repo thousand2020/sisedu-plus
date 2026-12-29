@@ -33,7 +33,7 @@ function gameDetails(id, chogan, quenq) {
     }
     if (id.startsWith("puzzles/")) return { category: "puzzles", mode: "solo" };
     const categories = {
-        arcade: ["snake", "hextris", "webdashers", "flash", "flip-duel", "moomoo", "krunker"],
+        arcade: ["snake", "hextris", "eaglercraft", "webdashers", "flash", "flip-duel", "moomoo", "fortnite", "krunker"],
         board: ["chess", "checkers", "bot-easy", "bot-hard", "connect-four", "tic-tac-toe", "lichess"],
         cards: ["delcard", "Klondike"],
         puzzles: ["2048", "human", "neal", "cascade", "mosaic", "DailyPipes", "TropicalBlocks", "BridgeMahjong", "ClassicJewels", "sweetsu"],
@@ -45,8 +45,8 @@ function gameDetails(id, chogan, quenq) {
     const category = Object.keys(categories).find(key => categories[key].includes(id));
     let mode = "solo";
     if (category === "extras") mode = "none";
-    if (category === "party" || ["moomoo", "krunker", "chess", "checkers", "delcard"].includes(id)) mode = "multi";
-    if (["basket-random", "soccer-random", "tic-tac-toe", "flip-duel", "drift-n-nitro", "connect-four", "webracing"].includes(id)) mode = "both";
+    if (category === "party" || ["moomoo", "fortnite", "krunker", "chess", "checkers", "delcard"].includes(id)) mode = "multi";
+    if (["eaglercraft", "basket-random", "soccer-random", "tic-tac-toe", "flip-duel", "drift-n-nitro", "connect-four", "webracing"].includes(id)) mode = "both";
     return { category, mode };
 }
 
