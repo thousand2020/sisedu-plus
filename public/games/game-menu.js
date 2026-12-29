@@ -1,6 +1,25 @@
 const gameCategories = {
     all: "All games", arcade: "Arcade", board: "Board", cards: "Cards", puzzles: "Puzzles",
-    sports: "Sports & racing", party: "Party", stories: "Stories", extras: "Extras",
+    sports: "Sports & racing", party: "Party", stories: "Stories", extras: "Extras", experimental: "Experimental",
+};
+
+const easyFunGames = {
+    "easyfun-roblox": { name: "Roblox", genre: "Arcade", mode: "multi", slug: "roblox" },
+    "easyfun-among-us": { name: "Among Us", genre: "Party", mode: "multi", slug: "among-us" },
+    "easyfun-clash-royale": { name: "Clash Royale", genre: "Cards", mode: "multi", slug: "clash-royale-cloud-online" },
+    "easyfun-free-fire": { name: "Free Fire", genre: "Arcade", mode: "multi", slug: "free-fire" },
+    "fortnite": { name: "Fortnite", genre: "Arcade", mode: "multi", slug: "fortnite-battle-royale-cloud-online" },
+    "easyfun-brawl-stars": { name: "Brawl Stars", genre: "Arcade", mode: "multi", slug: "brawl-stars" },
+    "easyfun-clash-of-clans": { name: "Clash of Clans", genre: "Arcade", mode: "both", slug: "clash-of-clans" },
+    "easyfun-genshin": { name: "Genshin Impact", genre: "RPG", mode: "both", slug: "genshin-impact" },
+    "easyfun-honkai": { name: "Honkai: Star Rail", genre: "RPG", mode: "solo", slug: "honkai-star-rail" },
+    "easyfun-zenless": { name: "Zenless Zone Zero", genre: "RPG", mode: "both", slug: "zenless-zone-zero-cloud-online" },
+    "easyfun-wuthering": { name: "Wuthering Waves", genre: "RPG", mode: "both", slug: "wuthering-waves" },
+    "easyfun-car-parking": { name: "Car Parking Multiplayer", genre: "Sports & racing", mode: "both", slug: "car-parking-multiplayer" },
+    "easyfun-fc-mobile": { name: "EA Sports FC Mobile", genre: "Sports & racing", mode: "both", slug: "ea-sports-fc-uefa-euro-2024" },
+    "easyfun-efootball": { name: "eFootball", genre: "Sports & racing", mode: "both", slug: "efootball%E2%84%A2-2024" },
+    "easyfun-geometry-dash-lite": { name: "Geometry Dash Lite", genre: "Arcade", mode: "solo", slug: "geometry-dash-lite-cloud-online" },
+    "easyfun-cookierun": { name: "CookieRun: Kingdom", genre: "Arcade", mode: "both", slug: "cookierun-kingdom-cloud-online" },
 };
 
 // Quenq's player CSP permits localhost but excludes our deployed domains.
@@ -23,6 +42,10 @@ function quenqGames(hostname) {
 }
 
 function gameDetails(id, chogan, quenq) {
+    if (Object.hasOwn(easyFunGames, id)) {
+        const { genre, mode } = easyFunGames[id];
+        return { category: "experimental", genre, mode };
+    }
     if (quenq) return { category: quenq.category, mode: quenq.mode || "solo" };
     if (chogan) {
         const [type, slug, , people] = chogan;
@@ -33,7 +56,7 @@ function gameDetails(id, chogan, quenq) {
     }
     if (id.startsWith("puzzles/")) return { category: "puzzles", mode: "solo" };
     const categories = {
-        arcade: ["snake", "hextris", "eaglercraft", "webdashers", "flash", "flip-duel", "moomoo", "fortnite", "krunker"],
+        arcade: ["snake", "hextris", "eaglercraft", "webdashers", "flash", "flip-duel", "moomoo", "krunker"],
         board: ["chess", "checkers", "bot-easy", "bot-hard", "connect-four", "tic-tac-toe", "lichess"],
         cards: ["delcard", "Klondike"],
         puzzles: ["2048", "human", "neal", "cascade", "mosaic", "DailyPipes", "TropicalBlocks", "BridgeMahjong", "ClassicJewels", "sweetsu"],
@@ -45,7 +68,7 @@ function gameDetails(id, chogan, quenq) {
     const category = Object.keys(categories).find(key => categories[key].includes(id));
     let mode = "solo";
     if (category === "extras") mode = "none";
-    if (category === "party" || ["moomoo", "fortnite", "krunker", "chess", "checkers", "delcard"].includes(id)) mode = "multi";
+    if (category === "party" || ["moomoo", "krunker", "chess", "checkers", "delcard"].includes(id)) mode = "multi";
     if (["eaglercraft", "basket-random", "soccer-random", "tic-tac-toe", "flip-duel", "drift-n-nitro", "connect-four", "webracing"].includes(id)) mode = "both";
     return { category, mode };
 }
@@ -79,10 +102,11 @@ function gameIcon(id) {
 }
 
 function createGameMenu(select, choganGames, quenq) {
-    if (Object.keys(quenq).length) {
+    for (const [label, entries] of [["Experimental · EasyFun", easyFunGames], ["Quenq · Games", quenq]]) {
+        if (!Object.keys(entries).length) continue;
         const group = document.createElement("optgroup");
-        group.label = "Quenq · Games";
-        for (const [id, game] of Object.entries(quenq)) group.append(new Option(game.name, id));
+        group.label = label;
+        for (const [id, game] of Object.entries(entries)) group.append(new Option(game.name, id));
         select.append(group);
     }
     const groups = { board: "Board games", cards: "Cards", puzzle: "Puzzles", skill: "Arcade & skill" };
@@ -108,8 +132,8 @@ function createGameMenu(select, choganGames, quenq) {
     const labels = { solo: "Singleplayer", multi: "Multiplayer", both: "Solo & multiplayer", none: "" };
     const games = [...select.options].filter(option => option.value).map(option => {
         const id = option.value;
-        const { category, mode } = gameDetails(id, imported.get(id), quenq[id]);
-        const source = option.parentElement.label || "";
+        const { category, genre, mode } = gameDetails(id, imported.get(id), quenq[id]);
+        const source = id === "fortnite" ? "EasyFun CloudMoon" : option.parentElement.label || "";
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.game = id;
@@ -119,7 +143,7 @@ function createGameMenu(select, choganGames, quenq) {
         const detail = document.createElement("small");
         detail.textContent = [gameCategories[category], labels[mode]].filter(Boolean).join(" · ");
         button.append(detail);
-        const keywords = [option.text, gameCategories[category], source].join(" ").toLowerCase();
+        const keywords = [option.text, gameCategories[category], genre, source].join(" ").toLowerCase();
         return { button, category, mode, keywords, title: option.text };
     });
     games.sort((a, b) => a.title.localeCompare(b.title, "en", { numeric: true }));

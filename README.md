@@ -37,7 +37,11 @@ Open `http://localhost:3000/games` and search for **Quenq** to see the 11 game e
 
 For Minecraft, use **Try Eaglercraft 1.8** if Quenq stalls. The browser cannot reliably detect failures inside a third-party frame. On public hosts, search for **Minecraft** to launch Eaglercraft directly. The two providers do not share saves.
 
-**Fortnite** opens the CloudMoon player inside the catalog. Use an existing CloudMoon account with email and password enabled. First-time signup requires Google or Apple, whose popups are blocked in the frame. Streaming limits may apply.
+### EasyFun cloud games
+
+Choose **Experimental** in `/games` to see all 16 EasyFun cloud games. Search by title or genre within that category. Select a game to load its third-party player. Guest trials can have queues and time limits. Some games require a separate account, and guest progress may be lost.
+
+**Fortnite** starts on EasyFun. **Try CloudMoon** switches providers in the same player and ends the current session. Use an existing CloudMoon account with email and password enabled. First-time signup requires Google or Apple, whose popups are blocked in the frame. Streaming limits may apply.
 
 ### Student chat
 

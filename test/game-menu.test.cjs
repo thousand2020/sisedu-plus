@@ -7,6 +7,7 @@ const read = name => readFileSync(require.resolve("../public/games/" + name), "u
 const context = { window: {} };
 runInNewContext(read("chogan/catalog.js"), context);
 runInNewContext(read("game-menu.js"), context);
+const easyFun = runInNewContext("easyFunGames", context);
 
 test("every catalog option has a category and a player mode", () => {
     const select = read("index.html").split('id="game-select"')[1].split("</select>")[0];
@@ -23,7 +24,11 @@ test("every catalog option has a category and a player mode", () => {
         assert.ok([1, 2, 4].includes(row[3]), row[1]);
         check("chogan/" + row[1], row);
     }
-    assert.equal(ids.size, 229);
+    for (const id of Object.keys(easyFun)) {
+        check(id);
+        assert.equal(context.gameDetails(id).category, "experimental", id);
+    }
+    assert.equal(ids.size, 244);
 });
 
 test("the menu distinguishes shared-device games, online rooms, solo games and extras", () => {
@@ -43,6 +48,7 @@ test("each catalog card has its own local SVG file or symbol", () => {
     const select = read("index.html").split('id="game-select"')[1].split("</select>")[0];
     const ids = Array.from(select.matchAll(/<option value="([^"]+)"/g), match => match[1]);
     for (const [, slug] of context.window.choganGames) ids.push("chogan/" + slug);
+    ids.push(...Object.keys(easyFun));
     ids.push(...Object.keys(context.quenqGames("localhost")));
     const paths = new Set();
     for (const id of ids) {

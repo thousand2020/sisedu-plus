@@ -101,6 +101,20 @@ async function exercisePortal(themeFixture) {
     }
     const menu = catalog.contentDocument;
     const search = menu.querySelector("#game-search");
+    menu.querySelector('#game-categories [value="experimental"]').click();
+    check(results.childElementCount === 16, "Wrong Experimental results");
+    search.value = "EasyFun";
+    search.dispatchEvent(new Event("input"));
+    const cloudIds = [...results.querySelectorAll("[data-game]")].map(card => card.dataset.game);
+    check(cloudIds.length === 16, "Missing EasyFun games");
+    search.value = "RPG";
+    search.dispatchEvent(new Event("input"));
+    check(results.childElementCount === 4, "Wrong RPG results");
+    menu.querySelector('#game-modes [value="multi"]').click();
+    check(results.childElementCount === 3 && !results.querySelector('[data-game="easyfun-honkai"]'),
+        "Wrong multiplayer RPG results");
+    menu.querySelector('#game-categories [value="all"]').click();
+    menu.querySelector('#game-modes [value="all"]').click();
     search.value = "Quenq";
     search.dispatchEvent(new Event("input"));
     check(results.querySelectorAll("[data-game]").length === 11, "Missing Quenq games");
@@ -120,11 +134,23 @@ async function exercisePortal(themeFixture) {
         player.src === "https://client.eaglercraft.win/eagler-files/1.8/Main/index.html", "Wrong backup player");
     check(player.sandbox.contains("allow-pointer-lock") && !player.sandbox.contains("allow-forms"),
         "Unexpected Eaglercraft permissions");
+    for (const id of cloudIds) {
+        select.value = id;
+        select.dispatchEvent(new Event("change"));
+        check(player.src.startsWith("https://www.easyfun.gg/cloud-games/") &&
+            !player.sandbox.contains("allow-popups") && !player.sandbox.contains("allow-top-navigation") &&
+            !player.sandbox.contains("allow-forms"), "Unexpected EasyFun player or permissions " + id);
+    }
     select.value = "fortnite";
     select.dispatchEvent(new Event("change"));
+    const fortnite = "https://www.easyfun.gg/cloud-games/fortnite-battle-royale-cloud-online.html";
+    check(player.src === fortnite && !fallback.hidden, "Missing Fortnite guest player");
+    fallback.click();
     check(player.src === "https://web.cloudmoonapp.com/game/com.epicgames.fortnite/" &&
         player.sandbox.contains("allow-forms") && !player.sandbox.contains("allow-popups") &&
         !player.sandbox.contains("allow-top-navigation"), "Unexpected Fortnite player or permissions");
+    fallback.click();
+    check(player.src === fortnite && !player.sandbox.contains("allow-forms"), "Failed to restore EasyFun");
     catalog.remove();
 
     for (const piece of ["q", "r", "b", "n"]) {

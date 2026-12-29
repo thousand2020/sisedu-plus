@@ -7,6 +7,66 @@
         <path fill="#45984d" d="M6 15l18 9v7l-6-3v3l-6-3v-3l-6-3Z"/>
         <path fill="#29684a" d="M24 24l18-9v8l-8 4v3l-5 2v-3l-5 2Z"/>
     </symbol>
+    <symbol id="game-easyfun-roblox" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#dce6f6"/>
+        <g color="#324772" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M8 8h32v32H8ZM19 19v10h10V19Z" transform="rotate(14 24 24)"/></g>
+    </symbol>
+    <symbol id="game-easyfun-among-us" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#26214e"/>
+        <g color="#e2ddff" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="24" r="13" fill="#e26263"/><ellipse cx="24" cy="24" rx="21" ry="6" transform="rotate(-28 24 24)"/><path d="M10 6v6M7 9h6M36 36v5m-3-3h6"/></g>
+    </symbol>
+    <symbol id="game-easyfun-clash-royale" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#cceaff"/>
+        <g color="#604218" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path fill="#ffc448" d="M8 15l8 6 8-11 8 11 8-6-5 21H13Z"/><path d="M13 30h22"/><circle cx="24" cy="24" r="2" fill="#4299dd"/></g>
+    </symbol>
+    <symbol id="game-easyfun-free-fire" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#ffe4c4"/>
+        <g color="#943535" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M26 5C30 18 9 19 12 33a13 13 0 0 0 25-5l-4-11-4 6Q32 12 26 5Z" fill="#f06534"/><path fill="#ffdf47" stroke="none" d="M25 23q-14 15 0 17 10-3 0-17"/></g>
+    </symbol>
+    <symbol id="game-easyfun-brawl-stars" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#ffdf83"/>
+        <g color="#6a341c" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m24 6 6 11 12 2-9 9 2 13-11-6-11 6 2-13-9-9 12-2Z" fill="#ff9c34"/><circle cx="24" cy="25" r="5" fill="white"/></g>
+    </symbol>
+    <symbol id="game-easyfun-clash-of-clans" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#f8daca"/>
+        <g color="#6f3837" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 12h28v13q0 10-14 17Q10 35 10 25Z" fill="#ec7362"/><path d="M24 13v26M11 22h26" stroke="#ffd27b" stroke-width="5"/><path d="M11 7h26"/></g>
+    </symbol>
+    <symbol id="game-easyfun-genshin" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#c6eeef"/>
+        <g color="#23667d" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="24" r="15"/><path fill="white" d="m24 4 5 15 15 5-15 5-5 15-5-15-15-5 15-5Z"/><circle cx="24" cy="24" r="3" fill="#edbb4b"/></g>
+    </symbol>
+    <symbol id="game-easyfun-honkai" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#22294c"/>
+        <g color="#ffdc8d" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="12" y="8" width="24" height="25" rx="6"/><path d="M16 14h16v8H16Z" fill="#bcd6ff"/><path d="M18 34l-6 7m18-7 6 7m-20-3h16M18 27h1m10 0h1"/></g>
+    </symbol>
+    <symbol id="game-easyfun-zenless" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#d6f48b"/>
+        <g color="#303a49" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="24" r="16" fill="currentColor"/><path d="M11 25h6l4-10 5 18 4-11 2 3h5" stroke="#d6f48b"/></g>
+    </symbol>
+    <symbol id="game-easyfun-wuthering" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#ceecff"/>
+        <g color="#245b95" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path fill="#6fbbe8" d="M6 33C19 33 13 8 31 11q8 1 10 9c-11-6-19 9-5 13"/><path d="M6 34q6 6 12 0 6 6 12 0 6 6 12 0"/></g>
+    </symbol>
+    <symbol id="game-easyfun-car-parking" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#d7e8ee"/>
+        <g color="#254865" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M9 24l5-11h20l5 11v11H9Z" fill="#66b3d4"/><path d="M11 23h26M14 29h3m14 0h3M13 36v3m22-3v3M6 8h36"/></g>
+    </symbol>
+    <symbol id="game-easyfun-fc-mobile" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#cff3d8"/>
+        <g color="#246040" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="24" r="17" fill="white"/><path fill="currentColor" d="m24 16 8 6-3 9H19l-3-9Z"/><path d="M24 7v9m-8 6-8-3m24 3 8-3M19 31l-5 6m15-6 5 6"/></g>
+    </symbol>
+    <symbol id="game-easyfun-efootball" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#292974"/>
+        <g color="#fff363" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="6" y="12" width="36" height="24" rx="2"/><circle cx="24" cy="24" r="6"/><path d="M24 12v24M6 19h6v10H6m36-10h-6v10h6"/></g>
+    </symbol>
+    <symbol id="game-easyfun-geometry-dash-lite" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#d6efff"/>
+        <g color="#214367" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 38h36M24 38l8-15 8 15Z" fill="#68addf"/><rect x="10" y="10" width="15" height="15" rx="2" transform="rotate(24 18 18)" fill="#fdda4b"/><path d="m6 28 5-2m-3 7 10-4"/></g>
+    </symbol>
+    <symbol id="game-easyfun-cookierun" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="11" fill="#ffefd6"/>
+        <g color="#844629" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M40 23A16 16 0 1 1 25 8q-3 8 6 8 0 8 9 7Z" fill="#e8a157"/><path d="M17 17h1m-3 10h1m6 6h1m6-7h1m4-17h1m3 6h1" stroke-width="4"/></g>
+    </symbol>
     <symbol id="game-fortnite" viewBox="0 0 48 48">
         <rect width="48" height="48" rx="11" fill="#413482"/>
         <path d="M9 19a15 14 0 0 1 30 0Z" fill="#6ee7ff"/>
