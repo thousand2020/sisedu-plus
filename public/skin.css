@@ -455,6 +455,166 @@ html.plus-dark .navbar-context :is([aria-current], a:hover) {
     color: var(--plus-accent);
 }
 
+/* Notification banners use white as the middle gradient stop. */
+.plus-dark .via-white {
+    --tw-gradient-via: var(--plus-surface);
+}
+
+/* The timeline uses a separate stone palette and a fixed cream backdrop. */
+.plus-dark [class~="bg-[#faf8f5]"] {
+    --color-stone-50: var(--plus-surface);
+    --color-stone-100: var(--plus-raised);
+    --color-stone-200: var(--plus-line);
+    --color-stone-300: var(--plus-line);
+    --color-stone-400: var(--plus-muted);
+    --color-stone-500: var(--plus-muted);
+    --color-stone-600: var(--plus-muted);
+    --color-stone-700: var(--plus-ink);
+    --color-stone-800: var(--plus-ink);
+    background-color: var(--plus-page);
+    color: var(--plus-ink);
+}
+
+.plus-dark [class~="bg-[#faf8f5]"] :is(.bg-white\/70, .hover\:bg-white:hover, .hover\:bg-white\/70:hover) {
+    background-color: var(--plus-surface) !important;
+    color: var(--plus-ink);
+}
+
+.plus-dark [class~="bg-[#faf8f5]"] .text-stone-300 {
+    color: var(--plus-muted);
+}
+
+.plus-dark [class~="bg-[#faf8f5]"] .border-white\/70 {
+    border-color: var(--plus-line);
+}
+
+.plus-dark [class~="bg-[#faf8f5]"] .ring-white {
+    --tw-ring-color: var(--plus-page);
+}
+
+html.plus-dark .ca-shell {
+    --ca-ink: var(--plus-ink);
+    --ca-muted: var(--plus-muted);
+    --ca-blue: var(--plus-blue);
+    --ca-line: var(--plus-line);
+}
+
+html.plus-dark .ca-shell :is(.ca-panel, .class-context, .announcement-card, .full-message,
+    .ca-button:not(.ca-button-primary, .ca-button-warm)) {
+    background: var(--plus-surface);
+    border-color: var(--plus-line);
+    color: var(--plus-ink);
+}
+
+html.plus-dark .ca-shell :is(.ca-label, .announcement-copy h3, .ca-input, .ca-select) {
+    color: var(--plus-ink);
+}
+
+html.plus-dark .ca-shell :is(.ca-input, .ca-select) {
+    border-color: var(--plus-line);
+}
+
+html.plus-dark .ca-shell :is(.ca-input, .ca-select):focus {
+    border-color: var(--plus-blue);
+    box-shadow: 0 0 0 3px var(--color-blue-100);
+}
+
+html.plus-dark .ca-shell :is(.ca-help, .ca-back, .ca-empty p, .class-context p,
+    .filter-heading, .feed-heading > span, .feed-order, .feed-loading, .feed-pagination > span,
+    .card-category, .card-preview, .card-meta strong, .card-meta time, .read-mark) {
+    color: var(--plus-muted);
+}
+
+html.plus-dark .ca-shell :is(.ca-eyebrow, .ca-section-title svg, .ca-link, .unread-label,
+    .announcement-copy h3 a:hover) {
+    color: var(--plus-blue);
+}
+
+html.plus-dark .ca-shell :is(.ca-chip, .author-avatar, .ca-skeleton,
+    .ca-button:not(.ca-button-primary, .ca-button-warm):hover) {
+    background: var(--plus-raised);
+    color: var(--plus-ink);
+}
+
+html.plus-dark .ca-shell .ca-divider {
+    background: var(--plus-line);
+}
+
+html.plus-dark .ca-shell :is(.ca-chip-blue, .ca-alert, .ca-empty-icon, .context-icon, .announcement-icon) {
+    background: var(--color-blue-50);
+    border-color: var(--plus-line);
+    color: var(--plus-blue);
+}
+
+html.plus-dark .ca-shell .ca-chip-important {
+    background: var(--color-amber-50);
+    color: var(--plus-amber);
+}
+
+html.plus-dark .ca-shell :is(.ca-chip-urgent, .ca-alert-error) {
+    background: var(--color-red-50);
+    color: var(--plus-red);
+}
+
+html.plus-dark .ca-shell .ca-chip-read {
+    background: var(--color-emerald-50);
+    color: var(--plus-emerald);
+}
+
+/* The timetable preview doubles as the printed sheet. Keep paper styles for print. */
+@media screen {
+    html.plus-dark :is(body.student-timetable-preview-open, .student-timetable-page,
+        .student-timetable-page .preview-scroll) {
+        background: var(--plus-page);
+        color: var(--plus-ink);
+        scrollbar-color: var(--plus-muted) var(--plus-page);
+    }
+
+    html.plus-dark .student-timetable-page :is(.preview-toolbar, .back-action, .zoom-controls,
+        .timetable-paper, tbody td, .lesson) {
+        background: var(--plus-surface);
+        border-color: var(--plus-line);
+        color: var(--plus-ink);
+    }
+
+    html.plus-dark .student-timetable-page :is(.preview-identity strong, .school-heading h1, table) {
+        color: var(--plus-ink);
+    }
+
+    html.plus-dark .student-timetable-page :is(.paper-header, table, th, .lesson + .lesson) {
+        border-color: var(--plus-line);
+    }
+
+    html.plus-dark .student-timetable-page :is(th, .preview-identity small, .back-action:hover,
+        .zoom-controls button:hover:not(:disabled), .lesson.has-coursework:hover) {
+        background: var(--plus-raised);
+    }
+
+    html.plus-dark .student-timetable-page :is(.preview-identity span, .preview-identity small,
+        .school-heading p, thead th small) {
+        color: var(--plus-muted);
+    }
+
+    html.plus-dark .student-timetable-page .zoom-divider {
+        background: var(--plus-line);
+    }
+
+    html.plus-dark .student-timetable-page .grab-action.active {
+        background: var(--color-blue-100);
+        color: var(--plus-blue);
+    }
+
+    html.plus-dark .student-timetable-page :is(.offline-notice, .offline-notice button, .empty-state) {
+        background: var(--color-amber-50);
+        border-color: var(--plus-amber);
+        color: var(--plus-amber);
+    }
+
+    html.plus-dark .student-timetable-page td.empty-cell {
+        background-image: repeating-linear-gradient(45deg, transparent 0 8px, var(--plus-raised) 8px 10px);
+    }
+}
+
 /* Tint the utility palette itself so opacity variants and hover states agree. */
 html.plus-dark {
     --color-orange-50: #492d22;

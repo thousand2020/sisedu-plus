@@ -31,7 +31,7 @@ async function exercisePromotion(piece, name) {
     }
 }
 
-async function exercisePortal() {
+async function exercisePortal(themeFixture) {
     const check = (condition, message) => {
         if (!condition) throw new Error(message);
     };
@@ -48,8 +48,26 @@ async function exercisePortal() {
         "Unrelated content hidden");
     await visit("/settings?sisedu-plus=1");
     check(document.querySelectorAll(".plus-settings-panel").length === 1, "Missing or duplicate settings");
+    const sample = document.createElement("div");
+    sample.innerHTML = themeFixture;
+    document.body.append(sample);
+    const style = selector => getComputedStyle(sample.querySelector(selector));
+    check(style(".lesson").backgroundColor === "rgb(255, 255, 255)", "Light timetable changed");
+    check(style(".class-context").backgroundImage.includes("255, 255, 255"), "Light banner changed");
     document.querySelector("[data-preference=dark]").click();
     check(document.documentElement.classList.contains("plus-dark"), "Dark mode toggle failed");
+    for (const selector of [".ca-panel", ".class-context", ".pinned", ".preview-toolbar",
+        ".timetable-paper", ".lesson", ".timeline-card"]) {
+        const card = style(selector);
+        check(card.backgroundColor === "rgb(27, 37, 53)" && card.backgroundImage === "none",
+            "Light surface in dark mode " + selector);
+        check(card.color === "rgb(237, 242, 249)", "Unreadable text in dark mode " + selector);
+    }
+    check(style(".timeline").backgroundColor === "rgb(16, 23, 34)", "Light timeline");
+    for (const selector of [".empty-cell", ".via-white"]) {
+        check(!style(selector).backgroundImage.includes("255, 255, 255"), "White gradient " + selector);
+    }
+    sample.remove();
     await visit("/student");
     check(!document.querySelector(".plus-settings-panel, .plus-settings-group"), "Settings leaked across routes");
     const control = document.createElement("button");
@@ -114,6 +132,7 @@ async function exercisePortal() {
 }
 
 async function run() {
+    const themeFixture = readFileSync("test/fixtures/dark-mode.html", "utf8");
     const html = readFileSync("test/fixtures/login.html", "utf8");
     const assets = new Map(["early.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
         ["/plus/" + name, readFileSync("public/" + name)]));
@@ -139,7 +158,7 @@ async function run() {
         }
         if (req.url === "/login") {
             res.setHeader("Content-Type", "text/html");
-            const script = `<script>onload = () => (${exercisePortal})().then(() => fetch("/ok"),
+            const script = `<script>onload = () => (${exercisePortal})(${JSON.stringify(themeFixture)}).then(() => fetch("/ok"),
                 error => fetch("/fail?" + encodeURIComponent(error.message)))</script>`;
             return res.end(patchBody(html.replace("</body>", script + "</body>"), "text/html", origin));
         }
@@ -164,7 +183,7 @@ async function run() {
             once(browser, "exit").then(() => { throw new Error("Firefox exited before checks completed"); }),
         ]);
         if (result !== "/ok") throw new Error(decodeURIComponent(result.slice(6)));
-        console.log("Firefox login, navigation, preferences, game catalog layout and chess promotions passed");
+        console.log("Firefox login, navigation, preferences, dark mode, game catalog layout and chess promotions passed");
     } finally {
         server.close();
         browser.kill();
