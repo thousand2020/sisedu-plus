@@ -23,6 +23,10 @@
 
 If the main site on Cloudflare is unavailable, try the [Render fallback](https://sisedu-plus.onrender.com). Sign-in sessions and game rooms are separate on each host.
 
+## Browser verification
+
+When [Techaro Anubis](integrations/anubis/README.md) is enabled, new visitors complete an automatic JavaScript check before opening the portal or games catalog. A signed browser cookie lasts four hours from the last recorded activity. Activity updates are limited to once every five minutes. An idle tab does not keep the visit alive. After expiry, the next page navigation can ask for verification again. This does not log you out of school.
+
 ## Games
 
 Open the catalog directly or choose **Games** in the editor settings. Select **Browse games** to close a game and return to the catalog. You can also open instructions and credits there.
@@ -76,6 +80,8 @@ Choose **YouTube · Browse and play** to see recent uploads from ten channels.
 ### School account
 
 The proxy forwards your credentials and session cookies to the school portal. The proxy code doesn’t log or store them. Render and Cloudflare may retain basic request logs.
+
+The default verifier runs on the site. An optional separate Anubis service receives challenge data, the browser user agent and a network address. It does not receive school credentials, portal cookies or the destination URL. The browser sends an empty activity request without key values or pointer coordinates.
 
 ### Feedback
 

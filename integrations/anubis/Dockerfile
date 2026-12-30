@@ -1,0 +1,6 @@
+FROM ghcr.io/techarohq/anubis:v1.29.1
+COPY policy.yaml /etc/anubis/plus.yaml
+ENV BIND=:8923 METRICS_BIND=127.0.0.1:9090 TARGET=" " POLICY_FNAME=/etc/anubis/plus.yaml \
+    COOKIE_PREFIX=plus-check DYNAMIC_COOKIE_SUFFIX=false COOKIE_HTTP_ONLY=true \
+    COOKIE_SAME_SITE=Lax COOKIE_PARTITIONED=false COOKIE_EXPIRATION_TIME=5m SLOG_LEVEL=ERROR
+EXPOSE 8923

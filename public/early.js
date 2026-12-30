@@ -1,4 +1,24 @@
 (() => {
+    // Refresh after real interaction only. A background tab must not keep a visit alive.
+    let verifiedVisit = false;
+    try {
+        verifiedVisit = window === window.top && document.cookie.includes("__Host-plus-active=1");
+    } catch {
+        // Cookie access can be disabled independently of the portal UI.
+    }
+    if (verifiedVisit) {
+        let nextRefresh = 0;
+        function refreshVisit(event) {
+            if (!event.isTrusted || document.hidden || Date.now() < nextRefresh) return;
+            nextRefresh = Date.now() + 5 * 60 * 1000;
+            fetch("/.within.website/activity", { method: "POST", referrerPolicy: "no-referrer" })
+                .catch(() => { nextRefresh = Date.now() + 30000; });
+        }
+        for (const type of ["pageshow", "pointerdown", "pointermove", "keydown", "wheel", "touchmove"]) {
+            window.addEventListener(type, refreshVisit, { passive: true, capture: true });
+        }
+    }
+
     const editorRoute = /^\/student\/classroom\/[^/]+\/[^/]+\/[^/]+\/editor\/?$/;
     let resizeFrame;
     const defaults = {

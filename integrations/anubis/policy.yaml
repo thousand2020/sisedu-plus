@@ -1,0 +1,13 @@
+# The application only sends new or idle visitors to this service.
+bots:
+  - name: browser-check
+    path_regex: "^/"
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 3
+status_codes:
+  CHALLENGE: 200
+  DENY: 403
+honeypot:
+  enabled: false

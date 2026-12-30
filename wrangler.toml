@@ -7,6 +7,8 @@ compatibility_date = "2026-10-28"
 [assets]
 directory = "./public"
 binding = "ASSETS"
+# Check catalog navigations before Cloudflare can serve its static HTML directly.
+run_worker_first = ["/games", "/games/", "/games/index.html"]
 
 [[durable_objects.bindings]]
 name = "GAME_ROOMS"

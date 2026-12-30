@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: light-dark(#fff6ed, #101722);
+    color: light-dark(#37251d, #edf2f9);
+}
+main { max-width: 26rem; text-align: center; padding: 1.5rem; }
+h1 { font-size: clamp(1.35rem, 5vw, 1.8rem); margin: .5rem 0; }
+#progress { width: 90%; background: #8883; border-radius: 1rem; overflow: hidden; }
+#progress div { height: .5rem; width: 0; background: light-dark(#b65015, #ffb47d); }
+footer, #status { font-size: .85rem; opacity: .8; }

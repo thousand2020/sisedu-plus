@@ -1,3 +1,4 @@
+import anubis from "./anubis.cjs";
 import routes from "./routes.cjs";
 import { routeCommunity } from "./community.mjs";
 export { Community } from "./community.mjs";
@@ -14,6 +15,14 @@ const { TARGET, patchResponse } = portal;
 export default {
     async fetch(req, env) {
         const url = new URL(req.url);
+        if (!env.ANUBIS_URL && url.pathname.startsWith(anubis.assets)) {
+            url.pathname = "/anubis/" + url.pathname.slice(anubis.assets.length);
+            return env.ASSETS.fetch(new Request(url, req));
+        }
+        const check = await anubis.handle(req.method, url, req.headers, env,
+            req.headers.get("CF-Connecting-IP") || "127.0.0.1", req.cf?.botManagement?.verifiedBot);
+        if (check) return check;
+
         if (url.pathname === "/plus/feedback" || url.pathname === "/games/chat/socket") return routeCommunity(req, env);
 
         if ((req.method === "GET" || req.method === "HEAD") && url.pathname === "/googlee31b11090d263f9c.html") {
@@ -61,7 +70,7 @@ export default {
         }
 
         if ((req.method === "GET" || req.method === "HEAD") &&
-            (url.pathname === "/games" || url.pathname === "/games/")) {
+            (url.pathname === "/games" || url.pathname === "/games/" || url.pathname === "/games/index.html")) {
             url.pathname = "/games/";
             return env.ASSETS.fetch(new Request(url, req));
         }
@@ -86,6 +95,9 @@ export default {
         const upstreamUrl = TARGET + url.pathname + url.search;
         const upstreamReq = new Request(upstreamUrl, req);
 
+        const cookies = anubis.portalCookies(req.headers.get("cookie") || "");
+        if (cookies) upstreamReq.headers.set("cookie", cookies);
+        else upstreamReq.headers.delete("cookie");
         upstreamReq.headers.set("origin", TARGET);
         if (req.headers.get("referer")) {
             upstreamReq.headers.set("referer", TARGET + url.pathname);

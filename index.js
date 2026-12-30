@@ -1,3 +1,4 @@
+const anubis = require("./src/anubis.cjs");
 const { publicOrigin, streamResponse } = require("./src/stream-node.cjs");
 const routes = require("./src/routes.cjs");
 const { TARGET, patchableType, patchBody, rewriteLocation } = require("./src/portal.cjs");
@@ -16,6 +17,24 @@ const localEnv = fs.existsSync(localVars) ? parseEnv(fs.readFileSync(localVars, 
 const youtubeKey = process.env.YOUTUBE_API_KEY || localEnv.YOUTUBE_API_KEY;
 const community = require("./src/community-node.cjs");
 const app = express();
+
+if (!process.env.ANUBIS_URL) app.use(anubis.assets, express.static(__dirname + "/public/anubis"));
+
+app.use(async (req, res, next) => {
+    if (process.env.ANUBIS_SECRET || process.env.ANUBIS_URL || req.path.startsWith("/.within.website/")) {
+        const url = new URL(publicOrigin(req) + req.originalUrl);
+        const check = await anubis.handle(req.method, url, new Headers(req.headers), process.env, req.ip);
+        if (check) {
+            for (const [key, value] of check.headers) {
+                if (key !== "set-cookie") res.setHeader(key, value);
+            }
+            res.setHeader("Set-Cookie", check.headers.getSetCookie());
+            return res.status(check.status).end(Buffer.from(await check.arrayBuffer()));
+        }
+    }
+    if (req.headers.cookie) req.headers.cookie = anubis.portalCookies(req.headers.cookie);
+    next();
+});
 
 app.all("/plus/feedback", express.json({ limit: 10000 }), community.inbox(process.env.FEEDBACK_TOKEN || localEnv.FEEDBACK_TOKEN));
 
