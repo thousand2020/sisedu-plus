@@ -1,5 +1,4 @@
-// A room consists only of live sockets. Keep all state in small attachments so
-// Workers can hibernate between messages without storing a transcript.
+const { validInvite, attachment, maxPayload } = require("../public/games/chat/protocol.js");
 const path = "/games/chat/socket";
 
 function channel(protocol) {
@@ -8,8 +7,8 @@ function channel(protocol) {
 
 function send(socket, data) {
     if (socket.readyState !== 1) return;
-    if (socket.bufferedAmount > 65536) return socket.close(1008, "Slow connection");
-    socket.send(JSON.stringify(data));
+    if (socket.bufferedAmount > maxPayload) return socket.close(1008, "Slow connection");
+    socket.send(typeof data === "string" ? data : JSON.stringify(data));
 }
 
 function announce(peers) {
@@ -17,39 +16,71 @@ function announce(peers) {
     for (const peer of peers) send(peer, { type: "members", users });
 }
 
-function join(socket, others, room) {
+function join(socket, others, room, history) {
     if (others.length >= 24) return socket.close(1008, "Room full. Try another chatroom.");
     const taken = new Set(others.map((peer) => peer.deserializeAttachment().id));
+    const previous = history.list();
+    for (const entry of previous) taken.add(entry.id);
     let id;
     do {
         id = "Guest " + (1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 9000);
     } while (taken.has(id));
     socket.serializeAttachment({ id, last: 0 });
     send(socket, { type: "joined", room, id });
+    if (previous.length) send(socket, { type: "history", entries: previous });
     announce([...others, socket]);
 }
 
-function message(socket, peers, raw) {
+function message(socket, peers, raw, history) {
     const state = socket.deserializeAttachment();
-    if (!state || typeof raw !== "string" || raw.length > 2048) return socket.close(1008, "Invalid message.");
+    if (!state || typeof raw !== "string" || raw.length > maxPayload || new TextEncoder().encode(raw).length > maxPayload) return socket.close(1008, "Invalid message.");
     let data;
     try {
         data = JSON.parse(raw);
     } catch {
         return socket.close(1008, "Invalid message.");
     }
-    const text = typeof data?.text === "string" ? data.text.trim() : "";
-    if (!text || text.length > 300 || /[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(text)) {
-        return send(socket, { type: "error", text: "Use 1–300 characters on one line." });
-    }
     const now = Date.now();
-    if (now - state.last < 1000) return send(socket, { type: "error", text: "Wait a second between messages." });
+    const error = (text) => send(socket, { type: "error", text });
+    if (data?.type === "load-file") {
+        if (!Number.isSafeInteger(data.seq) || data.seq < 1) return error("Invalid attachment.");
+        if (now - (state.lastRead || 0) < 1000) return error("Wait a second between downloads.");
+        socket.serializeAttachment({ ...state, lastRead: now });
+        const file = history.file(data.seq);
+        if (!file) return error("This file is no longer in the room history.");
+        return send(socket, { ...file, type: "stored-file", seq: data.seq });
+    }
+    if (now - state.last < 1000) return error("Wait a second between messages.");
+    let event;
+    if (data?.type === "invite") {
+        if (!validInvite(data.game, data.code)) return error("Check the game and room code.");
+        event = { type: "invite", game: data.game, code: data.code };
+    } else if (data?.type === "file") {
+        if (now - (state.lastFile || 0) < 10000) return error("Wait 10 seconds between attachments.");
+        if (peers.some(peer => now - (peer.deserializeAttachment().lastFile || 0) < 2000)) {
+            return error("Room busy. Try sharing again in two seconds.");
+        }
+        const file = attachment(data);
+        if (!file) return error("Invalid attachment.");
+        state.lastFile = now;
+        event = { type: "file", ...file };
+    } else {
+        const text = typeof data?.text === "string" ? data.text.trim() : "";
+        if (data?.type !== undefined || !text || text.length > 300 || /[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(text)) {
+            return error("Use 1–300 characters on one line.");
+        }
+        event = { type: "message", text };
+    }
     socket.serializeAttachment({ ...state, last: now });
-    for (const peer of peers) send(peer, { type: "message", id: state.id, text });
+    event.id = state.id;
+    if (data.disappearing === true) event.disappearing = true;
+    else history.append(event);
+    const payload = JSON.stringify(event);
+    for (const peer of peers) send(peer, payload);
 }
 
 function leave(socket, others) {
     if (socket.deserializeAttachment()) announce(others);
 }
 
-module.exports = { path, channel, join, message, leave };
+module.exports = { maxPayload, path, channel, join, message, leave };

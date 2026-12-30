@@ -37,10 +37,28 @@ function inbox(token) {
     };
 }
 
-const sockets = new WebSocketServer({ noServer: true, maxPayload: 2048 });
+const history = require("./chat-history.cjs");
+const histories = new Map();
+
+function roomHistory(room) {
+    if (!histories.has(room)) {
+        const { DatabaseSync } = require("node:sqlite");
+        const db = new DatabaseSync(__dirname + "/../.chat-" + room + ".sqlite");
+        histories.set(room, history((query, ...args) => db.prepare(query).all(...args)));
+    }
+    return histories.get(room);
+}
+
+const sockets = new WebSocketServer({ noServer: true, maxPayload: chat.maxPayload });
 function upgrade(req, socket, head) {
     const room = chat.channel(req.headers["sec-websocket-protocol"]);
     if (!req.headers.origin || !room) return socket.destroy();
+    let messages;
+    try {
+        messages = roomHistory(room);
+    } catch {
+        return socket.destroy();
+    }
     sockets.handleUpgrade(req, socket, head, (client) => {
         client.room = room;
         client.serializeAttachment = (value) => { client.state = value; };
@@ -49,8 +67,18 @@ function upgrade(req, socket, head) {
             peer.room === room && peer.readyState === 1 && peer.state);
         client.on("error", () => client.terminate());
         client.on("close", () => chat.leave(client, peers()));
-        client.on("message", (data, binary) => chat.message(client, peers(), binary ? null : data.toString()));
-        chat.join(client, peers(), room);
+        client.on("message", (data, binary) => {
+            try {
+                chat.message(client, peers(), binary ? null : data.toString(), messages);
+            } catch {
+                client.close(1011, "Chat storage unavailable.");
+            }
+        });
+        try {
+            chat.join(client, peers(), room, messages);
+        } catch {
+            client.close(1011, "Chat storage unavailable.");
+        }
     });
 }
 

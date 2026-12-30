@@ -197,6 +197,7 @@
 
         return {
             menu,
+            join: code => connect("guest", code),
             leave,
             role: () => role,
             connected: () => Boolean(connection?.open),

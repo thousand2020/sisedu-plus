@@ -376,7 +376,13 @@
 
   // Init
   applyMode();
-  window.addEventListener("load", () => Manpage.autoOpen("connect-four"));
+  const invitedRoom = new URLSearchParams(location.hash.slice(1)).get("invite");
+  if (/^[A-HJ-NP-Z2-9]{6}$/.test(invitedRoom)) {
+    setMode("online");
+    link.join(invitedRoom);
+  } else {
+    window.addEventListener("load", () => Manpage.autoOpen("connect-four"));
+  }
 
   Gamekit.gridKeys(document.getElementById("cols"), { selector: ".c4-col-btn" });
 })();

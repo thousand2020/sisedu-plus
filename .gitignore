@@ -6,3 +6,5 @@ node_modules/
 
 .feedback.json
 .feedback.json.tmp
+
+.chat-*.sqlite*

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { timingSafeEqual } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 import chat from "../src/chat.cjs";
 import feedback from "../src/feedback.cjs";
 import { Community, routeCommunity } from "../src/community.mjs";
@@ -31,7 +32,14 @@ test("chat uses a separate room per public channel and drops portal headers", as
 
 function room() {
     const sockets = [];
-    const runtime = () => new Community({ getWebSockets: () => sockets });
+    const db = new DatabaseSync(":memory:");
+    const sql = {
+        exec(query, ...args) {
+            const rows = db.prepare(query).all(...args);
+            return { toArray: () => rows };
+        },
+    };
+    const runtime = () => new Community({ storage: { sql }, getWebSockets: () => sockets });
     return () => {
         const socket = {
             readyState: 1,
@@ -43,13 +51,13 @@ function room() {
             receive(data) { runtime().webSocketMessage(this, JSON.stringify(data)); },
             leave() { this.readyState = 2; runtime().webSocketClose(this); },
         };
-        chat.join(socket, runtime().peers(), "A");
+        chat.join(socket, runtime().peers(), "A", runtime().chatHistory);
         sockets.push(socket);
         return socket;
     };
 }
 
-test("live messages survive object reconstruction without replay or sender spoofing", () => {
+test("history survives reconstruction and only reaches the joining socket", () => {
     const connect = room();
     const first = connect();
     const guest = connect();
@@ -59,7 +67,9 @@ test("live messages survive object reconstruction without replay or sender spoof
     assert.equal(guest.received.at(-1).type, "error");
     assert.equal(first.received.at(-1).text, "Hello");
     const later = connect();
-    assert.equal(later.received.some((event) => event.type === "message"), false);
+    assert.deepEqual(later.received.find(event => event.type === "history").entries,
+        [{ type: "message", id: guest.state.id, text: "Hello" }]);
+    assert.equal(first.received.some(event => event.type === "history"), false);
     later.receive({ text: "x".repeat(301) });
     assert.equal(later.received.at(-1).type, "error");
     first.leave();
@@ -103,4 +113,111 @@ test("inbox access fails closed and cross-origin submissions are rejected", asyn
         }), {});
         assert.equal(response.status, 403);
     }
+});
+
+test("invites only relay local game IDs and matching room codes", () => {
+    const connect = room();
+    const guest = connect();
+    for (const [game, code] of [["delcard", "ABC2"], ["webracing", "ZZ22"], ["connect-four", "ABC234"],
+        ["sketch", "ABCDEF"], ["rare", "789ABC"]]) {
+        const host = connect();
+        host.receive({ type: "invite", game, code, id: "Admin", url: "https://example.test" });
+        assert.deepEqual(guest.received.at(-1), { type: "invite", game, code, id: host.state.id });
+    }
+    const count = guest.received.length;
+    for (const [game, code] of [["delcard", "ABCD12"], ["connect-four", "ABCD"], ["__proto__", "AA22"],
+        ["https://example.test", "ABCD"], ["rare", "../ABC"], ["sketch", "OOOOOO"], ["webracing", ["ABC2"]]]) {
+        guest.receive({ type: "invite", game, code });
+        assert.equal(guest.received.at(-1).type, "error");
+    }
+    assert.equal(guest.received.slice(count).every(event => event.type === "error"), true);
+});
+
+test("attachments relay only text or bounded pixels, throttle and load saved data on demand", () => {
+    const connect = room();
+    const host = connect();
+    const guest = connect();
+    const data = "<b>plain text</b>\nsecond line";
+    host.receive({ type: "file", kind: "text", data, name: "../example.html", mime: "text/html", id: "Host" });
+    assert.deepEqual(guest.received.at(-1), { type: "file", kind: "text", data, id: host.state.id });
+    assert.deepEqual(Object.keys(host.state).sort(), ["id", "last", "lastFile"]);
+    const image = { type: "file", kind: "pixels", width: 192, height: 144, data: "A".repeat(147456) };
+    guest.receive(image);
+    assert.equal(guest.received.at(-1).type, "error");
+    host.state.last -= 3000;
+    host.state.lastFile -= 3000;
+    host.receive(image);
+    assert.equal(host.received.at(-1).type, "error");
+    guest.receive(image);
+    assert.deepEqual(host.received.at(-1), { ...image, id: guest.state.id });
+    const later = connect();
+    const entries = later.received.find(event => event.type === "history").entries;
+    assert.equal(entries.length, 2);
+    assert.ok(entries.every(entry => !Object.hasOwn(entry, "data")));
+    later.receive({ type: "load-file", seq: entries[1].seq });
+    assert.equal(later.received.at(-1).data, image.data);
+    assert.equal(later.received.at(-1).type, "stored-file");
+    assert.equal(host.received.at(-1).type, "members");
+});
+
+test("malformed, oversized and unsupported files never reach other sockets", () => {
+    const connect = room();
+    const host = connect();
+    const guest = connect();
+    const count = guest.received.length;
+    for (const file of [{ kind: "html" }, { kind: "svg" }, { kind: "text", data: "a\0b" },
+        { kind: "text", data: "界".repeat(5500) }, { kind: "text", data: "\u202e" },
+        { kind: "pixels", width: 1, height: 1, data: "!!!!!!!!" },
+        { kind: "pixels", width: 1, height: 1, data: "AAAAAAAA" },
+        { kind: "pixels", width: 1, height: 1, data: "====AAAA" },
+        { kind: "pixels", width: 0.5, height: 2, data: "AAAAAA==" },
+        { kind: "pixels", width: 193, height: 1, data: "AAAAAA==" }]) {
+        host.receive({ type: "file", data: "sample", ...file });
+        assert.equal(host.received.at(-1).type, "error");
+    }
+    host.receive({ type: "file", kind: "text", data: "a".repeat(chat.maxPayload) });
+    assert.equal(host.status, 1008);
+    assert.equal(guest.received.length, count);
+});
+
+test("empty rooms retain only the newest 100 saved posts in order and evict files", () => {
+    const connect = room();
+    const first = connect();
+    first.receive({ type: "file", kind: "text", data: "old" });
+    for (let i = 0; i <= 100; i++) {
+        first.state.last = 0;
+        first.receive({ text: String(i) });
+    }
+    first.state.last = 0;
+    first.receive({ type: "invite", game: "delcard", code: "ABCD" });
+    first.leave();
+    const later = connect();
+    const entries = later.received.find(event => event.type === "history").entries;
+    assert.equal(entries.length, 100);
+    assert.equal(entries[0].text, "2");
+    assert.equal(entries[98].text, "100");
+    assert.equal(entries[99].game, "delcard");
+    assert.notEqual(later.state.id, first.state.id);
+    later.receive({ type: "load-file", seq: 1 });
+    assert.equal(later.received.at(-1).type, "error");
+    assert.equal(room()().received.some(event => event.type === "history"), false);
+});
+
+test("disappearing posts reach current peers only and never enter storage", () => {
+    const connect = room();
+    const first = connect();
+    const guest = connect();
+    for (const event of [{ text: "temporary" }, { type: "invite", game: "rare", code: "ABCDEF" },
+        { type: "file", kind: "text", data: "temporary" }]) {
+        first.state.last = 0;
+        first.receive({ ...event, disappearing: true });
+        assert.equal(guest.received.at(-1).disappearing, true);
+    }
+    const later = connect();
+    assert.equal(later.received.some(event => event.type === "history"), false);
+    later.receive({ type: "load-file", seq: 1 });
+    assert.equal(later.received.at(-1).type, "error");
+    first.state.last = 0;
+    first.receive({ text: "saved", disappearing: false });
+    assert.equal(connect().received.find(event => event.type === "history").entries.length, 1);
 });

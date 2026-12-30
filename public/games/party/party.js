@@ -247,4 +247,6 @@ function next() {
     else round();
 }
 
-home();
+const invitedRoom = new URLSearchParams(location.hash.slice(1)).get("invite");
+if (/^[A-HJ-NP-Z2-9]{6}$/.test(invitedRoom)) connect(invitedRoom);
+else home();

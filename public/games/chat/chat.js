@@ -33,6 +33,154 @@ function members(users) {
     }
 }
 
+function panel(active) {
+    for (const [button, form] of [["invite", "invitation"], ["attach", "attachment"]]) {
+        element(form).hidden = active !== button;
+        element(button).setAttribute("aria-expanded", String(active === button));
+    }
+}
+
+for (const [game, [name]] of Object.entries(chatProtocol.games)) {
+    element("game").add(new Option(name, game));
+}
+const params = new URLSearchParams(location.hash.slice(1));
+const suggested = params.get("game");
+if (Object.hasOwn(chatProtocol.games, suggested)) {
+    element("game").value = suggested;
+    if (chatProtocol.validInvite(suggested, params.get("code"))) element("code").value = params.get("code");
+    panel("invite");
+}
+element("invite").onclick = () => panel(element("invitation").hidden ? "invite" : null);
+element("attach").onclick = () => panel(element("attachment").hidden ? "attach" : null);
+element("game").onchange = () => { element("code").value = ""; };
+
+const disappearing = element("disappearing");
+function updateRetention() {
+    element("retention").textContent = disappearing.checked
+        ? "Your posts skip history. People here can still save copies."
+        : "The last 100 posts, files and invites stay public.";
+}
+disappearing.onchange = updateRetention;
+updateRetention();
+
+function send(data) {
+    if (socket?.readyState !== WebSocket.OPEN) return;
+    statusLine.textContent = "";
+    socket.send(JSON.stringify({ ...data, disappearing: disappearing.checked }));
+}
+
+element("invitation").onsubmit = (event) => {
+    event.preventDefault();
+    const game = element("game").value;
+    const code = element("code").value.trim().toUpperCase();
+    if (!chatProtocol.validInvite(game, code)) {
+        statusLine.textContent = "Enter a valid " + chatProtocol.games[game][1] + "-character room code.";
+        return;
+    }
+    send({ type: "invite", game, code });
+};
+
+function showInvite(bubble, { game, code }, mine) {
+    if (!chatProtocol.validInvite(game, code)) return;
+    const name = chatProtocol.games[game][0];
+    bubble.append(name + " · Room " + code);
+    if (mine) return;
+    const join = document.createElement("button");
+    join.textContent = "Join " + name;
+    join.onclick = () => {
+        if (parent === window) location.assign("/games/#game=" + game + "&code=" + code);
+        else parent.postMessage({ type: "sisedu-join-game", game, code }, location.origin);
+    };
+    bubble.append(join);
+}
+
+async function prepareFile(file) {
+    if (!file?.size) return;
+    if (/\.txt$/i.test(file.name) && file.size <= chatProtocol.textLimit) {
+        const data = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+        return chatProtocol.attachment({ kind: "text", data });
+    }
+    if (file.size > 5 * 1024 * 1024) return;
+    const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+    const png = /\.png$/i.test(file.name) && [137, 80, 78, 71, 13, 10, 26, 10].every((n, i) => header[i] === n);
+    const jpeg = /\.jpe?g$/i.test(file.name) && header[0] === 255 && header[1] === 216 && header[2] === 255;
+    if (!png && !jpeg) return;
+    const image = await createImageBitmap(file.slice(0, file.size, png ? "image/png" : "image/jpeg"));
+    try {
+        const scale = Math.min(1, chatProtocol.edge / Math.max(image.width, image.height),
+            Math.sqrt(chatProtocol.pixels / (image.width * image.height)));
+        const canvas = document.createElement("canvas");
+        const width = canvas.width = Math.max(1, Math.floor(image.width * scale));
+        const height = canvas.height = Math.max(1, Math.floor(image.height * scale));
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0, width, height);
+        let bytes = "";
+        for (const byte of context.getImageData(0, 0, width, height).data) bytes += String.fromCharCode(byte);
+        return { kind: "pixels", width, height, data: btoa(bytes) };
+    } finally {
+        image.close();
+    }
+}
+
+element("attachment").onsubmit = async (event) => {
+    event.preventDefault();
+    const current = socket;
+    const input = element("file");
+    const file = input.files[0];
+    const button = event.submitter || element("attachment").querySelector("button");
+    button.disabled = true;
+    const payload = await prepareFile(file).catch(() => null);
+    button.disabled = false;
+    if (socket !== current || file !== input.files[0]) return;
+    if (payload) send({ type: "file", ...payload });
+    else statusLine.textContent = "Choose a nonempty UTF-8 text file or a PNG/JPEG within the size limit.";
+};
+
+function download(blob, name) {
+    if (!blob) return;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+function showFile(bubble, event) {
+    const file = chatProtocol.attachment(event);
+    if (!file) return;
+    const save = document.createElement("button");
+    if (file.kind === "text") {
+        const preview = document.createElement("pre");
+        preview.textContent = file.data;
+        bubble.append(preview);
+        save.textContent = "Save TXT";
+        save.onclick = () => download(new Blob([file.data], { type: "text/plain;charset=utf-8" }), "chat.txt");
+    } else {
+        const canvas = document.createElement("canvas");
+        canvas.width = file.width;
+        canvas.height = file.height;
+        const bytes = Uint8ClampedArray.from(atob(file.data), c => c.charCodeAt(0));
+        canvas.getContext("2d").putImageData(new ImageData(bytes, file.width, file.height), 0, 0);
+        bubble.append(canvas);
+        save.textContent = "Save PNG";
+        save.onclick = () => canvas.toBlob(blob => download(blob, "chat.png"), "image/png");
+    }
+    bubble.append(save);
+}
+
+function showStoredFile(bubble, event) {
+    const load = document.createElement("button");
+    load.textContent = event.kind === "text" ? "View TXT" : "View image";
+    load.onclick = () => send({ type: "load-file", seq: event.seq });
+    bubble.dataset.file = event.seq;
+    bubble.append(load);
+}
+
+function removeBubble(bubble) {
+    clearTimeout(bubble.expiryTimer);
+    bubble.remove();
+}
+
 function receive({ data }) {
     const event = JSON.parse(data);
     if (event.type === "error") {
@@ -47,19 +195,45 @@ function receive({ data }) {
         element("message").focus();
     } else if (event.type === "members") {
         members(event.users);
-    } else if (event.type === "message" && !muted.has(event.id)) {
-        const mine = event.id === selfId;
-        const follow = mine || log.scrollHeight - log.scrollTop - log.clientHeight < 48;
-        const bubble = document.createElement("article");
-        const author = document.createElement("strong");
-        author.textContent = mine ? "You" : event.id;
-        if (mine) bubble.className = "mine";
-        bubble.append(author, event.text);
-        log.append(bubble);
-        if (log.childElementCount > 100) log.firstElementChild.remove();
-        if (follow) log.scrollTop = log.scrollHeight;
-        if (mine && element("message").value.trim() === event.text) element("message").value = "";
+    } else if (event.type === "history") {
+        for (const entry of event.entries) showPost(entry, true);
+        log.scrollTop = log.scrollHeight;
+    } else if (event.type === "stored-file" && Number.isSafeInteger(event.seq)) {
+        const bubble = log.querySelector('[data-file="' + event.seq + '"]');
+        if (!bubble || muted.has(event.id)) return;
+        delete bubble.dataset.file;
+        bubble.querySelector("button").remove();
+        showFile(bubble, event);
+    } else if (["message", "invite", "file"].includes(event.type) && !muted.has(event.id)) {
+        showPost(event, false);
     }
+}
+
+function showPost(event, saved) {
+    const mine = !saved && event.id === selfId;
+    const follow = !saved && (mine || log.scrollHeight - log.scrollTop - log.clientHeight < 48);
+    const bubble = document.createElement("article");
+    const author = document.createElement("strong");
+    author.textContent = mine ? "You" : event.id;
+    if (mine) bubble.className = "mine";
+    if (saved) author.append(" · Earlier");
+    if (event.disappearing) {
+        author.append(" · Disappears in 5 min");
+        bubble.expiryTimer = setTimeout(() => removeBubble(bubble), 300000);
+    }
+    bubble.append(author);
+    if (event.type === "invite") showInvite(bubble, event, mine);
+    else if (saved && event.type === "file") showStoredFile(bubble, event);
+    else if (event.type === "file") showFile(bubble, event);
+    else bubble.append(event.text);
+    if (mine && event.type !== "message") {
+        panel(null);
+        if (event.type === "file") element("attachment").reset();
+    }
+    log.append(bubble);
+    if (log.childElementCount > 100) removeBubble(log.firstElementChild);
+    if (follow) log.scrollTop = log.scrollHeight;
+    if (mine && element("message").value.trim() === event.text) element("message").value = "";
 }
 
 function connect(button) {
@@ -74,7 +248,9 @@ function connect(button) {
         element("lobby").hidden = false;
         element("room").hidden = true;
         element("message").value = "";
-        log.replaceChildren();
+        panel(null);
+        element("attachment").reset();
+        while (log.firstElementChild) removeBubble(log.firstElementChild);
         element("members").replaceChildren();
         muted.clear();
         statusLine.textContent = event.reason || "Disconnected. Check your connection and try again.";
@@ -87,9 +263,7 @@ for (const button of document.querySelectorAll("[data-room]")) {
 }
 element("compose").onsubmit = (event) => {
     event.preventDefault();
-    if (socket?.readyState !== WebSocket.OPEN) return;
-    statusLine.textContent = "";
-    socket.send(JSON.stringify({ text: element("message").value }));
+    send({ text: element("message").value });
     element("message").focus();
 };
 element("leave").onclick = () => socket?.close(1000, "You left the room.");

@@ -51,7 +51,15 @@ Choose **Experimental** in `/games` to see all 16 EasyFun cloud games. Search by
 
 Choose **Student chat**, then select **Chatroom A** through **Chatroom F**. To meet friends, pick the same room on the same site. Each room holds up to 24 people. Select **Leave room** to switch rooms. Other participants stay connected.
 
-**Anyone can join.** School accounts aren’t verified. Keep personal information private. Open the participant list to mute someone. Messages are delivered live without a saved transcript.
+**Anyone can join.** School accounts aren’t verified. Keep personal information private. Open the participant list to mute someone. Each public room keeps its latest 100 saved posts, including invites and attachments, even when empty. Older posts and their files drop out as new posts arrive. Earlier invites may lead to rooms that have closed.
+
+Turn on **Disappearing messages** before sending to skip history for your own messages, invites and attachments. Only people already in the room receive them. Chat removes them after five minutes. Recipients can still save copies. The toggle starts off in a new chat frame.
+
+**Game invites.** Create an online room in DelCard, Connect Four, WebRacing, Sketch Relay or Odd One In. Select **Invite players**, pick the public chatroom your friends are already in, check the room code and select **Send invite**. **Back to game** leaves chat and keeps the game running. You can also enter a code manually with **Invite to game** in Student chat. Anyone present can join from the message while the room is open. DelCard prompts for a nickname.
+
+**Attachments.** Choose **Attach file**, select a file and press **Share file**. UTF-8 TXT files are limited to 16 KiB. PNG and JPEG files up to 5 MiB are resized locally to at most 192 pixels per side and 27,648 pixels total. Recipients can save a new TXT or PNG copy. Anyone in the chatroom can keep a copy.
+
+Both servers relay only validated text or bounded RGBA pixels over the live socket. Original image containers, metadata and filenames are discarded. Chat displays text literally and draws pixels on a canvas. Saved attachments load on demand for late joiners. Cloudflare stores each room in its existing SQLite Durable Object. Express uses separate local SQLite files outside the public directory. Render’s ephemeral disk can lose history on restart or redeploy. Attachments are limited to one per sender every 10 seconds and one every two seconds across connected senders in a room.
 
 ### Play with friends
 
@@ -93,7 +101,7 @@ The catalog stores saves in local storage under `sisedu-plus:chogan:`. Each isol
 
 ### Game rooms
 
-The site relays moves, drawings, answers, DelCard nicknames, and chat through temporary rooms without saving them to a database. Jinxed runs its own servers and receives nicknames and answers. Closing or restarting the Jinxed player clears its temporary guest storage.
+Game rooms relay moves, drawings, answers and DelCard nicknames without saving them to a database. Student chat has separate public history as described above. Jinxed runs its own servers and receives nicknames and answers. Closing or restarting the Jinxed player clears its temporary guest storage.
 
 ### External services
 
@@ -117,7 +125,7 @@ No. The proxy only supports signing in with your school account and password.
 
 ## Local development and tests
 
-Use Node.js 22 or later. Run `npm test` from the repository root. The [local setup guide](CONTRIBUTING.md#run-locally) covers both servers and how to check them.
+Use Node.js 22.13 or later with built-in SQLite enabled. Run `npm test` from the repository root. The [local setup guide](CONTRIBUTING.md#run-locally) covers both servers and how to check them.
 
 ## Deploy the Cloudflare Worker
 

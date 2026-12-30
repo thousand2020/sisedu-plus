@@ -997,3 +997,10 @@ renderScores(trackKey, boardTier());
 syncScores();
 sizeCanvas();
 requestAnimationFrame(frame);
+
+const invitedRoom = new URLSearchParams(location.hash.slice(1)).get("invite");
+if (/^[A-HJ-NP-Z2-9]{4}$/.test(invitedRoom)) {
+    document.querySelector('[data-mode="online"]').click();
+    document.getElementById("joinCode").value = invitedRoom;
+    document.getElementById("join").click();
+}

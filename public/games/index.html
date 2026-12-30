@@ -89,8 +89,9 @@
             #game-browse :focus-visible { outline-offset: -3px; }
             .mode-row, #game-results, #game-categories, #game-search { margin-top: .4rem; }
         }
-        #credits-dialog { width: min(92%, 40rem); padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; color: var(--heading); background: var(--surface); }
-        #credits-dialog::backdrop { background: #11182799; }
+        #invite-dialog iframe { height: min(70dvh, 36rem); margin-top: .5rem; }
+        #invite-dialog, #credits-dialog { width: min(92%, 40rem); padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; color: var(--heading); background: var(--surface); }
+        #invite-dialog::backdrop, #credits-dialog::backdrop { background: #11182799; }
         #credits-dialog pre { max-height: 55dvh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: .9rem/1.5 system-ui, sans-serif; }
         button, select {
             min-height: 44px;
@@ -380,6 +381,7 @@
             </div>
             <div class="player-controls" id="player-controls" hidden>
                 <button id="youtube-back" type="button" hidden>‹ Videos</button>
+                <button id="invite-players" type="button" hidden>Invite players</button>
                 <button id="toggle-audio" type="button" disabled>Unmute</button>
                 <button id="toggle-fullscreen" type="button">Fullscreen</button>
                 <button id="retry-level" type="button" hidden>Retry level</button>
@@ -411,6 +413,10 @@
             </div>
             <button id="exit-expanded-game" type="button" hidden>Exit fullscreen</button>
         </section>
+        <dialog id="invite-dialog" aria-label="Invite players in student chat">
+            <form method="dialog"><button>Back to game</button></form>
+            <iframe id="invite-chat" title="Student chat" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"></iframe>
+        </dialog>
         <dialog id="credits-dialog" aria-labelledby="credits-title">
             <h2 id="credits-title">Game credits and source</h2>
             <pre></pre>
@@ -418,6 +424,7 @@
         </dialog>
     </main>
     <script src="/games/chogan-saves.js"></script>
+    <script src="/games/chat/protocol.js"></script>
     <script src="/games/game-menu.js"></script>
     <script src="/games/chogan/catalog.js"></script>
     <script src="/games/fit-player.js"></script>
@@ -447,7 +454,7 @@
         });
         const youtube = createYoutubeBrowser(gamePlayer, playerControls, gameNote);
         const frameSandboxes = {
-            chat: "allow-scripts allow-same-origin allow-forms",
+            chat: "allow-scripts allow-same-origin allow-forms allow-downloads",
             jinxed: "allow-scripts allow-forms",
             "open-golf": "allow-scripts allow-same-origin",
             snake: "allow-scripts allow-same-origin",
@@ -509,14 +516,58 @@
             sendAudioState();
         }
 
+        const inviteButton = document.querySelector("#invite-players");
+        const inviteDialog = document.querySelector("#invite-dialog");
+        const inviteChat = document.querySelector("#invite-chat");
+
+        function currentRoom(game) {
+            const doc = gamePlayer.contentDocument;
+            if (!doc) return "";
+            if (game === "delcard") return doc.location.pathname.split("/game/")[1]?.split("/")[0];
+            if (game === "connect-four") return doc.querySelector('input[aria-label="Room code"]')?.value;
+            if (game === "webracing") return doc.querySelector("#roomCode:not(.hidden)")?.textContent;
+            return doc.querySelector("#room")?.textContent.match(/^Room ([A-Z2-9]{6}) /)?.[1];
+        }
+
+        inviteButton.onclick = () => {
+            const game = gameSelect.value;
+            if (!Object.hasOwn(chatProtocol.games, game)) return;
+            const code = currentRoom(game);
+            const params = new URLSearchParams({ game });
+            if (chatProtocol.validInvite(game, code)) params.set("code", code);
+            inviteChat.src = "/games/chat/#" + params;
+            inviteDialog.showModal();
+        };
+        inviteDialog.onclose = () => inviteChat.removeAttribute("src");
+
+        function joinInvite(game, code) {
+            if (!chatProtocol.validInvite(game, code)) return;
+            gameSelect.value = game;
+            openGame(code);
+            gamePlayer.focus();
+        }
+
+        window.addEventListener("message", (event) => {
+            if (event.origin !== location.origin || event.data?.type !== "sisedu-join-game") return;
+            const { game, code } = event.data;
+            if (!chatProtocol.validInvite(game, code)) return;
+            if (inviteDialog.open && event.source === inviteChat.contentWindow) {
+                if (!confirm("Leave your current game and join " + chatProtocol.games[game][0] + "?")) return;
+                inviteDialog.close();
+            } else if (gameSelect.value !== "chat" || event.source !== gamePlayer.contentWindow) return;
+            joinInvite(game, code);
+        });
+
         let selection = 0;
         let useCloudMoon = false;
-        async function openGame() {
+        async function openGame(inviteCode) {
             const request = ++selection;
             const closing = saves.close();
             if (closing) await closing;
             if (request !== selection) return;
             const { value: game, textContent: title } = gameSelect.selectedOptions[0];
+            inviteButton.hidden = !Object.hasOwn(chatProtocol.games, game);
+            if (inviteDialog.open) inviteDialog.close();
             retryLevel.hidden = game !== "neal";
             nealReady = false;
             if (game !== "fortnite") useCloudMoon = false;
@@ -637,7 +688,10 @@
             } else {
                 gamePlayer.setAttribute("sandbox", party ? "allow-scripts allow-same-origin" : frameSandboxes[game] || "allow-scripts");
                 const source = boardGame || party || tiles || reflex ? `/games/${folder}/?game=${game}` : `/games/${game}/?catalog=1`;
-                gamePlayer.src = source + (embedded ? "&editor=1" : "");
+                const invited = chatProtocol.validInvite(game, inviteCode);
+                const target = invited && game === "delcard" ? "/games/delcard/join?code=" + inviteCode : source;
+                gamePlayer.src = target + (embedded ? "&editor=1" : "") +
+                    (invited && game !== "delcard" ? "#invite=" + inviteCode : "");
             }
             gamePlayer.hidden = false;
             playerControls.hidden = false;
@@ -664,7 +718,7 @@
             loadNealLevel(nealLevel + 1);
         });
 
-        gameSelect.addEventListener("change", openGame);
+        gameSelect.addEventListener("change", () => openGame());
         browse.addEventListener("click", (event) => {
             const button = event.target.closest("#game-results [data-game]");
             if (!button) return;
@@ -767,7 +821,10 @@
         });
 
         const sharedGame = location.hash.slice(1);
-        if (sharedGame.startsWith("chogan/") && [...gameSelect.options].some(option => option.value === sharedGame)) {
+        const sharedInvite = new URLSearchParams(sharedGame);
+        if (chatProtocol.validInvite(sharedInvite.get("game"), sharedInvite.get("code"))) {
+            joinInvite(sharedInvite.get("game"), sharedInvite.get("code"));
+        } else if (sharedGame.startsWith("chogan/") && [...gameSelect.options].some(option => option.value === sharedGame)) {
             gameSelect.value = sharedGame;
             openGame();
         }

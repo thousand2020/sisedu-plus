@@ -213,7 +213,7 @@ async function run() {
     const html = readFileSync("test/fixtures/login.html", "utf8");
     const assets = new Map(["early.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
         ["/plus/" + name, readFileSync("public/" + name)]));
-    for (const file of ["game-menu.js", "chogan/catalog.js", "chogan-saves.js", "fit-player.js", "youtube.js",
+    for (const file of ["chat/protocol.js", "game-menu.js", "chogan/catalog.js", "chogan-saves.js", "fit-player.js", "youtube.js",
         "editor-clock.js", "board/board.mjs", "board/chess.mjs", "board/lichess.mjs"]) {
         assets.set("/games/" + file, readFileSync("public/games/" + file));
     }

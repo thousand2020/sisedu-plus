@@ -1,3 +1,4 @@
+import history from "./chat-history.cjs";
 import chat from "./chat.cjs";
 import feedback from "./feedback.cjs";
 
@@ -39,12 +40,16 @@ export class Community {
         this.cooldowns = new Map();
     }
 
+    get chatHistory() {
+        return this.history ??= history((query, ...args) => this.ctx.storage.sql.exec(query, ...args).toArray());
+    }
+
     async fetch(req) {
         if (req.headers.get("Upgrade") === "websocket") {
             const protocol = req.headers.get("Sec-WebSocket-Protocol");
             const [client, server] = Object.values(new WebSocketPair());
             this.ctx.acceptWebSocket(server);
-            chat.join(server, this.peers(server), chat.channel(protocol));
+            chat.join(server, this.peers(server), chat.channel(protocol), this.chatHistory);
             return new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": protocol } });
         }
         const sql = this.ctx.storage.sql;
@@ -71,7 +76,7 @@ export class Community {
     }
 
     webSocketMessage(socket, raw) {
-        chat.message(socket, this.peers(), raw);
+        chat.message(socket, this.peers(), raw, this.chatHistory);
     }
 
     webSocketClose(socket) {
