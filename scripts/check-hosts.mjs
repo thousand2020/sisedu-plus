@@ -1,4 +1,4 @@
-// Run with Node 24 and npm ci. Stub only the Worker's static asset binding and HTML import.
+// Run with Node 24 and npm ci. Stub only the Worker's static asset binding and text imports.
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { readFileSync } from "node:fs";
@@ -7,7 +7,7 @@ import { once } from "node:events";
 
 registerHooks({
     load(url, context, next) {
-        if (!url.endsWith(".html")) return next(url, context);
+        if (!url.endsWith(".html") && !url.endsWith("/robots.txt")) return next(url, context);
         const html = readFileSync(new URL(url), "utf8");
         return { format: "module", source: "export default " + JSON.stringify(html), shortCircuit: true };
     },
@@ -39,10 +39,26 @@ async function check(get) {
     }
 }
 
+async function checkCrawlers(get) {
+    const visit = agent => get("/settings/plus", { headers: { "User-Agent": agent } });
+    for (const agent of ["Googlebot/2.1", "ChatGPT-User/1.0"]) {
+        assert.equal((await visit(agent)).status, 302, agent);
+    }
+    for (const agent of ["Applebot-Extended", "GPTBot/1.0", "UnknownCrawler"]) {
+        assert.equal((await visit(agent)).status, 403, agent);
+    }
+    assert.match(await (await visit("Mozilla/5.0")).text(), /anubis_challenge/);
+}
+
+const testSecret = crypto.randomUUID();
+await checkCrawlers((path, init) => worker.fetch(new Request("https://fixture.example" + path, init),
+    { ...env, ANUBIS_SECRET: testSecret }));
 await check(path => worker.fetch(new Request("https://fixture.example" + path), env));
 console.log("Worker routes passed");
 if (!process.argv.includes("--worker-only")) {
     process.env.PORT = "0";
+    delete process.env.ANUBIS_URL;
+    delete process.env.ANUBIS_SECRET;
     const server = createRequire(import.meta.url)("../index.js");
     try {
         if (!server.listening) await once(server, "listening");
@@ -51,6 +67,8 @@ if (!process.argv.includes("--worker-only")) {
         const game = await fetch(origin + "/games/chat/index.html");
         assert.equal(game.status, 200);
         assert.match(game.headers.get("content-security-policy"), /form-action 'none'/);
+        process.env.ANUBIS_SECRET = testSecret;
+        await checkCrawlers((path, init) => fetch(origin + path, { ...init, redirect: "manual" }));
         console.log("Express routes passed");
     } finally {
         server.close();

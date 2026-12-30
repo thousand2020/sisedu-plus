@@ -1,3 +1,4 @@
+import robots from "../public/robots.txt";
 import anubis from "./anubis.cjs";
 import routes from "./routes.cjs";
 import { routeCommunity } from "./community.mjs";
@@ -11,6 +12,7 @@ import googleVerification from "./googlee31b11090d263f9c.html";
 export { GameRoom } from "./game-room.mjs";
 
 const { TARGET, patchResponse } = portal;
+const crawlers = anubis.crawlerPolicy(robots);
 
 export default {
     async fetch(req, env) {
@@ -20,7 +22,7 @@ export default {
             return env.ASSETS.fetch(new Request(url, req));
         }
         const check = await anubis.handle(req.method, url, req.headers, env,
-            req.headers.get("CF-Connecting-IP") || "127.0.0.1", req.cf?.botManagement?.verifiedBot);
+            req.headers.get("CF-Connecting-IP") || "127.0.0.1", req.cf?.botManagement?.verifiedBot, crawlers);
         if (check) return check;
 
         if (url.pathname === "/plus/feedback" || url.pathname === "/games/chat/socket") return routeCommunity(req, env);

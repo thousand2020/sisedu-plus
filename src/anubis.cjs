@@ -1,3 +1,4 @@
+const crawlerPolicy = require("./crawler-policy.cjs");
 const browser = require("./anubis-browser.cjs");
 const prefix = "/.within.website/";
 const base = prefix + "x/cmd/anubis/";
@@ -42,11 +43,18 @@ async function visitKey(secret) {
     return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
 
-async function handle(method, url, headers, env, ip, verifiedBot = false) {
+async function handle(method, url, headers, env, ip, verifiedBot, policy) {
     const path = url.pathname;
     const internal = path.startsWith(prefix);
     if (!env.ANUBIS_SECRET && !env.ANUBIS_URL) return internal ? reply(404) : null;
-    if (!internal && (verifiedBot || !protectedPage(method, url, headers))) return null;
+    if (!internal) {
+        if (!protectedPage(method, url, headers)) return null;
+        const rule = policy?.(headers.get("user-agent") || "", path, verifiedBot);
+        if (rule === "disallow") return reply(403, "Crawler excluded by robots.txt");
+        // Without platform verification, only anonymous requests can claim a listed name.
+        if (rule === "allow" && verifiedBot !== false && !headers.has("authorization") &&
+            !portalCookies(headers.get("cookie") || "")) return null;
+    }
     try {
         const verifier = env.ANUBIS_URL ? new URL(env.ANUBIS_URL) : null;
         if (!env.ANUBIS_SECRET || env.ANUBIS_SECRET.length < 32 ||
@@ -144,4 +152,4 @@ async function handle(method, url, headers, env, ip, verifiedBot = false) {
     }
 }
 
-module.exports = { handle, portalCookies, assets: browser.assets };
+module.exports = { handle, portalCookies, crawlerPolicy, assets: browser.assets };

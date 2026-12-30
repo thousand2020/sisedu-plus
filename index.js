@@ -12,6 +12,7 @@ const jinxed = require("./src/jinxed-node.cjs");
 const youtube = require("./src/youtube.cjs");
 const fs = require("node:fs");
 const { parseEnv } = require("node:util");
+const crawlers = anubis.crawlerPolicy(fs.readFileSync(__dirname + "/public/robots.txt", "utf8"));
 const localVars = __dirname + "/.dev.vars";
 const localEnv = fs.existsSync(localVars) ? parseEnv(fs.readFileSync(localVars, "utf8")) : {};
 const youtubeKey = process.env.YOUTUBE_API_KEY || localEnv.YOUTUBE_API_KEY;
@@ -23,7 +24,7 @@ if (!process.env.ANUBIS_URL) app.use(anubis.assets, express.static(__dirname + "
 app.use(async (req, res, next) => {
     if (process.env.ANUBIS_SECRET || process.env.ANUBIS_URL || req.path.startsWith("/.within.website/")) {
         const url = new URL(publicOrigin(req) + req.originalUrl);
-        const check = await anubis.handle(req.method, url, new Headers(req.headers), process.env, req.ip);
+        const check = await anubis.handle(req.method, url, new Headers(req.headers), process.env, req.ip, undefined, crawlers);
         if (check) {
             for (const [key, value] of check.headers) {
                 if (key !== "set-cookie") res.setHeader(key, value);

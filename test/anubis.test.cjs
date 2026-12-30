@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { handle, portalCookies } = require("../src/anubis.cjs");
+const { handle, portalCookies, crawlerPolicy } = require("../src/anubis.cjs");
 
 const env = { ANUBIS_URL: "https://check.example", ANUBIS_SECRET: "synthetic-test-fixture-only-123456" };
 const site = "https://site.example";
@@ -72,10 +72,9 @@ test("verification cannot redirect off-site, renew an invalid session or grant a
     assert.equal((await request("/games")).status, 503);
 });
 
-test("disabled installations, non-document requests and verified crawlers stay outside the check", async () => {
+test("disabled installations and non-document requests stay outside the check", async () => {
     const page = new URL("/student", site);
     assert.equal(await handle("GET", page, new Headers(), {}), null);
-    assert.equal(await handle("GET", page, new Headers(), env, "192.0.2.1", true), null);
     for (const path of ["/health", "/robots.txt", "/sitemap.xml", "/games/chat/socket", "/plus/skin.js",
         "/games/youtube/browse", "/api/messages", "/googlee31b11090d263f9c.html"]) {
         assert.equal(await request(path), null, path);
@@ -106,4 +105,39 @@ test("Workers Free serves a fresh local challenge without forwarding portal data
     invalid.search = new URLSearchParams({ id: config.challenge.id, redir: "/", nonce: "1", response: "invalid" });
     assert.equal((await handle("GET", invalid, browser, settings)).status, 403);
     assert.equal(noNetwork.mock.callCount(), 0);
+});
+
+test("the deployed robots file governs named crawlers on both hosts without exempting every verified bot", async () => {
+    const source = require("node:fs").readFileSync(require.resolve("../public/robots.txt"), "utf8");
+    const policy = crawlerPolicy(source);
+    const settings = { ANUBIS_SECRET: env.ANUBIS_SECRET };
+    const check = (agent, verified, extra = {}, path = "/games/") => handle("GET", new URL(path, site),
+        new Headers({ "User-Agent": agent, ...extra }), settings, "192.0.2.1", verified, policy);
+    for (const name of ["Googlebot", "Bingbot", "Kagibot", "DuckDuckBot", "Applebot", "Bravebot", "YandexBot",
+        "Baiduspider", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "ChatGPT-User", "Claude-User",
+        "Perplexity-User", "Google-Read-Aloud", "Google-InspectionTool"]) {
+        const agent = "Mozilla/5.0 (compatible; " + name.toLowerCase() + "/1.0)";
+        assert.equal(await check(agent), null, name);
+        assert.equal(await check(agent, true), null, name);
+    }
+    for (const name of ["Google-Extended", "Applebot-Extended", "GPTBot", "ClaudeBot", "ExampleCrawler",
+        "ExampleBot", "WebScraper", "NotGooglebot", "Googlebot GPTBot"]) {
+        assert.equal((await check(name)).status, 403, name);
+        assert.equal((await check(name, true)).status, 403, name);
+        assert.equal(await check(name, true, {}, "/robots.txt"), null);
+    }
+    assert.equal((await check("Other service", true)).status, 403);
+    for (const response of [await check("Mozilla/5.0"), await check("Googlebot", false),
+        await check("Googlebot", undefined, { Cookie: "school=synthetic" }),
+        await check("Googlebot", undefined, { Authorization: "synthetic" })]) {
+        assert.match(await response.text(), /anubis_challenge/);
+    }
+});
+
+test("robots groups update from the text, including comments and path-specific rules", () => {
+    const rules = crawlerPolicy("User-agent: NewBot\nUser-agent: SecondBot\nAllow: / # public\nDisallow: /private\nUser-agent: *\nDisallow: /");
+    assert.equal(rules("NewBot", "/"), "allow");
+    assert.equal(rules("SecondBot/1", "/private/info"), "disallow");
+    assert.equal(rules("Googlebot", "/"), "disallow");
+    assert.equal(rules("Mozilla/5.0", "/"), undefined);
 });
