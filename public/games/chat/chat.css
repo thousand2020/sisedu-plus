@@ -27,7 +27,7 @@ h1 { font-size: 1.35rem; margin: 0; }
 p { margin: .7rem 0; }
 small, label, summary { display: block; font-size: .9rem; }
 summary { display: list-item; padding: .6rem 0; cursor: pointer; }
-button, input, select {
+button, input, select, a[download] {
     min-width: 0;
     font: inherit;
     padding: .55rem .8rem;
@@ -37,8 +37,8 @@ button, input, select {
     color: inherit;
     background: var(--paper);
 }
-button { font-weight: 600; cursor: pointer; background: var(--tint); }
-button:hover { border-color: var(--accent); }
+button, a[download] { font-weight: 600; cursor: pointer; background: var(--tint); }
+button:hover, a[download]:hover { border-color: var(--accent); }
 button:disabled { opacity: .6; }
 .primary { color: var(--paper); background: var(--accent); border-color: var(--accent); }
 input { flex: 1; }
@@ -64,7 +64,7 @@ form small { width: 100%; }
 #file { max-width: 100%; flex-basis: 12rem; }
 #log canvas { display: block; max-width: 100%; height: auto; }
 #log pre { white-space: pre-wrap; max-height: 10rem; overflow: auto; }
-#log button { display: block; margin-top: .3rem; color: var(--ink); }
+#log :is(button, a[download]) { display: inline-block; margin: .3rem .35rem 0 0; color: var(--ink); vertical-align: middle; }
 main { overflow-y: auto; }
 #log { min-height: 6rem; }
 .expiry { display: flex; gap: .45rem; align-items: center; cursor: pointer; margin: .35rem 0 0; }

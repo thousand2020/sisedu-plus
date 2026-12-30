@@ -136,25 +136,39 @@ element("attachment").onsubmit = async (event) => {
     else statusLine.textContent = "Choose a nonempty UTF-8 text file or a PNG/JPEG within the size limit.";
 };
 
-function download(blob, name) {
+function addDownload(bubble, blob, name, label) {
     if (!blob) return;
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    link.textContent = label;
+    bubble.append(link);
+}
+
+async function copyText(preview) {
+    try {
+        await navigator.clipboard.writeText(preview.textContent);
+        statusLine.textContent = "Text copied.";
+    } catch {
+        const selection = window.getSelection();
+        selection.selectAllChildren(preview);
+        statusLine.textContent = "Text selected. Use your device’s Copy command.";
+    }
 }
 
 function showFile(bubble, event) {
     const file = chatProtocol.attachment(event);
     if (!file) return;
-    const save = document.createElement("button");
     if (file.kind === "text") {
         const preview = document.createElement("pre");
         preview.textContent = file.data;
         bubble.append(preview);
-        save.textContent = "Save TXT";
-        save.onclick = () => download(new Blob([file.data], { type: "text/plain;charset=utf-8" }), "chat.txt");
+        const blob = new Blob([file.data], { type: "text/plain;charset=utf-8" });
+        addDownload(bubble, blob, "chat.txt", "Save TXT");
+        const copy = document.createElement("button");
+        copy.textContent = "Copy text";
+        copy.onclick = () => copyText(preview);
+        bubble.append(copy);
     } else {
         const canvas = document.createElement("canvas");
         canvas.width = file.width;
@@ -162,10 +176,10 @@ function showFile(bubble, event) {
         const bytes = Uint8ClampedArray.from(atob(file.data), c => c.charCodeAt(0));
         canvas.getContext("2d").putImageData(new ImageData(bytes, file.width, file.height), 0, 0);
         bubble.append(canvas);
-        save.textContent = "Save PNG";
-        save.onclick = () => canvas.toBlob(blob => download(blob, "chat.png"), "image/png");
+        canvas.toBlob(blob => {
+            if (bubble.isConnected) addDownload(bubble, blob, "chat.png", "Save PNG");
+        }, "image/png");
     }
-    bubble.append(save);
 }
 
 function showStoredFile(bubble, event) {
@@ -178,6 +192,8 @@ function showStoredFile(bubble, event) {
 
 function removeBubble(bubble) {
     clearTimeout(bubble.expiryTimer);
+    const link = bubble.querySelector("a[download]");
+    if (link) URL.revokeObjectURL(link.href);
     bubble.remove();
 }
 

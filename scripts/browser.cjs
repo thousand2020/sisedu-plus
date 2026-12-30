@@ -1,7 +1,7 @@
 // Run a synthetic portal in a temporary Firefox profile. No school account or upstream traffic.
 const { spawn } = require("node:child_process");
 const { createServer } = require("node:http");
-const { mkdtempSync, readFileSync, rmSync } = require("node:fs");
+const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { once } = require("node:events");
@@ -187,6 +187,18 @@ async function exercisePortal(themeFixture) {
     select.dispatchEvent(new Event("change"));
     complete();
     check(player.src === fortnite && retry.hidden, "Late completion or retry leaked into another game");
+    const chatLoaded = new Promise(resolve => player.addEventListener("load", resolve, { once: true }));
+    select.value = "chat";
+    select.dispatchEvent(new Event("change"));
+    await chatLoaded;
+    const chat = player.contentWindow;
+    chat.receive({ data: JSON.stringify({ type: "joined", id: "Guest 1001", room: "A" }) });
+    chat.receive({ data: JSON.stringify({ type: "file", kind: "text", id: "Guest 1002", data: "sample ✓" }) });
+    const save = chat.document.querySelector('a[download="chat.txt"]');
+    check(save?.protocol === "blob:", "Missing native TXT download");
+    await settle();
+    save.click();
+    await new Promise(resolve => setTimeout(resolve, 1200));
     catalog.remove();
 
     for (const piece of ["q", "r", "b", "n"]) {
@@ -213,7 +225,7 @@ async function run() {
     const html = readFileSync("test/fixtures/login.html", "utf8");
     const assets = new Map(["early.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
         ["/plus/" + name, readFileSync("public/" + name)]));
-    for (const file of ["chat/protocol.js", "game-menu.js", "chogan/catalog.js", "chogan-saves.js", "fit-player.js", "youtube.js",
+    for (const file of ["chat/chat.css", "chat/chat.js", "chat/protocol.js", "game-menu.js", "chogan/catalog.js", "chogan-saves.js", "fit-player.js", "youtube.js",
         "editor-clock.js", "board/board.mjs", "board/chess.mjs", "board/lichess.mjs"]) {
         assets.set("/games/" + file, readFileSync("public/games/" + file));
     }
@@ -227,14 +239,20 @@ async function run() {
                 () => parent.postMessage("ok", "*"), error => parent.postMessage(error.message, "*"))</script>`;
             return res.end(board.replace("</body>", script + "</body>"));
         }
+        if (req.url.startsWith("/games/chat/?")) {
+            const policy = readFileSync("public/_headers", "utf8").match(/\/games\/chat\/\*\s+Content-Security-Policy: (.+)/)[1];
+            res.setHeader("Content-Security-Policy", policy);
+            res.setHeader("Content-Type", "text/html");
+            return res.end(readFileSync("public/games/chat/index.html"));
+        }
         if (req.url === "/games/") {
             // The test exercises player selection without contacting external providers.
-            res.setHeader("Content-Security-Policy", "frame-src 'none'");
+            res.setHeader("Content-Security-Policy", "frame-src " + origin + "/games/chat/ blob:");
             res.setHeader("Content-Type", "text/html");
             return res.end(readFileSync("public/games/index.html"));
         }
         if (req.url === "/login") {
-            res.setHeader("Content-Type", "text/html");
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
             const script = `<script>onload = () => (${exercisePortal})(${JSON.stringify(themeFixture)}).then(() => fetch("/ok"),
                 error => fetch("/fail?" + encodeURIComponent(error.message)))</script>`;
             return res.end(patchBody(html.replace("</body>", script + "</body>"), "text/html", origin));
@@ -251,6 +269,12 @@ async function run() {
     await once(server, "listening");
     const origin = "http://localhost:" + server.address().port;
     const profile = mkdtempSync(join(tmpdir(), "plus-firefox-"));
+    writeFileSync(join(profile, "user.js"), [
+        'user_pref("browser.download.folderList", 2);',
+        'user_pref("browser.download.dir", ' + JSON.stringify(profile) + ');',
+        'user_pref("browser.download.useDownloadDir", true);',
+        'user_pref("browser.helperApps.neverAsk.saveToDisk", "text/plain");',
+    ].join("\n"));
     const browser = spawn("firefox", ["--headless", "--no-remote", "--profile", profile, origin + "/login"]);
     browser.stderr.pipe(process.stderr);
     const closed = new Promise(resolve => browser.once("close", resolve));
@@ -260,7 +284,8 @@ async function run() {
             once(browser, "exit").then(() => { throw new Error("Firefox exited before checks completed"); }),
         ]);
         if (result !== "/ok") throw new Error(decodeURIComponent(result.slice(6)));
-        console.log("Firefox login, navigation, preferences, dark mode, game catalog layout and chess promotions passed");
+        if (readFileSync(join(profile, "chat.txt"), "utf8") !== "sample ✓") throw new Error("Incorrect TXT download");
+        console.log("Firefox TXT download, login, navigation, preferences, dark mode, game catalog layout and chess promotions passed");
     } finally {
         server.close();
         browser.kill();
