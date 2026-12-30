@@ -382,6 +382,7 @@
                 <button id="youtube-back" type="button" hidden>‹ Videos</button>
                 <button id="toggle-audio" type="button" disabled>Unmute</button>
                 <button id="toggle-fullscreen" type="button">Fullscreen</button>
+                <button id="retry-level" type="button" hidden>Retry level</button>
                 <button id="restart-game" type="button">Restart game</button>
                 <button type="button" id="fallback" hidden></button>
                 <button type="button" id="game-credits">Credits</button>
@@ -467,6 +468,11 @@
             "drift-n-nitro": "g1/drift-n-nitro-v1b",
             "flip-duel": "g1/flip-duel-v1b",
         };
+        const retryLevel = document.querySelector("#retry-level");
+        const nealOrigin = "https://embed.neal.fun";
+        const nealLevels = 48;
+        let nealLevel = 1;
+        let nealReady = false;
         const embeds = {
             sweetsu,
             webdashers: "https://web-dashers.github.io/",
@@ -474,7 +480,7 @@
             moomoo: "https://moomoo.io/",
             eaglercraft: "https://client.eaglercraft.win/eagler-files/1.8/Main/index.html",
             krunker: "https://krunker.io/",
-            neal: "https://embed.neal.fun/not-a-robot/5",
+            neal: nealOrigin + "/not-a-robot/",
         };
         for (const [game, path] of Object.entries(twoPlayerGames)) {
             embeds[game] = `https://files.twoplayergames.org/files/games/${path}/index.html`;
@@ -511,6 +517,8 @@
             if (closing) await closing;
             if (request !== selection) return;
             const { value: game, textContent: title } = gameSelect.selectedOptions[0];
+            retryLevel.hidden = game !== "neal";
+            nealReady = false;
             if (game !== "fortnite") useCloudMoon = false;
             const easyFun = Object.hasOwn(easyFunGames, game) && !useCloudMoon;
             gameResizeObserver?.disconnect();
@@ -568,7 +576,7 @@
                 playerMessage.textContent = "CloudMoon · Requires an existing account with a password. Choose Play and sign in with email. New account signup needs a popup and is unavailable here. Streaming limits may apply.";
             } else if (game === "webdashers") {
                 playerMessage.textContent = "Web Dashers · Tap or press Space to jump. Try landscape fullscreen on phones.";
-            } else if (external) {
+            } else if (external && game !== "neal") {
                 const provider = {
                     sweetsu: "GameMonetize",
                     skribbl: "skribbl.io",
@@ -576,7 +584,7 @@
                     eaglercraft: "EaglercraftX 1.8 · Keyboard and mouse",
                     krunker: "Krunker.io · Mouse and keyboard",
                 }[game] || (htmlGames.has(game) ? "HTMLGames" : "TwoPlayerGames");
-                playerMessage.textContent = game === "neal" ? "Neal.fun · CAPTCHA challenge 5" : provider + " · This game may show ads.";
+                playerMessage.textContent = provider + " · This game may show ads.";
             }
             if (external) playerMessage.textContent += " · Use the game’s sound controls after starting.";
             const alternative = {
@@ -615,7 +623,8 @@
                 if (useCloudMoon) gamePlayer.sandbox.add("allow-forms");
                 if (easyFun || useCloudMoon) gamePlayer.allow += "; gamepad";
                 if (quenq[game]?.isolated) gamePlayer.allow += "; cross-origin-isolated";
-                gamePlayer.src = useCloudMoon ? "https://web.cloudmoonapp.com/game/com.epicgames.fortnite/" : embeds[game];
+                if (game === "neal") loadNealLevel(1);
+                else gamePlayer.src = useCloudMoon ? "https://web.cloudmoonapp.com/game/com.epicgames.fortnite/" : embeds[game];
             } else if (chogan) {
                 gamePlayer.setAttribute("sandbox", "allow-scripts");
                 const id = game.slice(7);
@@ -633,6 +642,27 @@
             gamePlayer.hidden = false;
             playerControls.hidden = false;
         }
+
+        // Neal.fun embeds one puzzle per URL. The parent advances on completion.
+        function loadNealLevel(number) {
+            nealLevel = number;
+            nealReady = false;
+            playerMessage.textContent = `Neal.fun · Level ${number} of ${nealLevels} · If the puzzle is blocked, choose Retry level.`;
+            gamePlayer.src = embeds.neal + number;
+        }
+
+        retryLevel.addEventListener("click", () => loadNealLevel(nealLevel));
+        window.addEventListener("message", event => {
+            if (!nealReady || gameSelect.value !== "neal" || event.source !== gamePlayer.contentWindow ||
+                event.origin !== nealOrigin || event.data?.type !== "captcha-completed") return;
+            if (nealLevel === nealLevels) {
+                nealReady = false;
+                retryLevel.hidden = true;
+                playerMessage.textContent = "Neal.fun · All " + nealLevels + " levels complete!";
+                return;
+            }
+            loadNealLevel(nealLevel + 1);
+        });
 
         gameSelect.addEventListener("change", openGame);
         browse.addEventListener("click", (event) => {
@@ -672,6 +702,7 @@
         });
 
         gamePlayer.addEventListener("load", () => {
+            if (gameSelect.value === "neal") nealReady = true;
             if (editorPaused) setEditorPaused(true);
             if (gameSelect.value && !audioButton.hidden) {
                 sendAudioState();

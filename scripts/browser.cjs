@@ -153,6 +153,40 @@ async function exercisePortal(themeFixture) {
         !player.sandbox.contains("allow-top-navigation"), "Unexpected Fortnite player or permissions");
     fallback.click();
     check(player.src === fortnite && !player.sandbox.contains("allow-forms"), "Failed to restore EasyFun");
+    // The fixture blocks all external frames. Simulate Neal.fun's documented completion event.
+    select.value = "neal";
+    select.dispatchEvent(new Event("change"));
+    const neal = "https://embed.neal.fun";
+    const complete = (origin = neal, source = player.contentWindow) => {
+        const event = new MessageEvent("message", { origin, data: { type: "captcha-completed" } });
+        Object.defineProperty(event, "source", { value: source });
+        catalog.contentWindow.dispatchEvent(event);
+    };
+    const level = number => check(player.src === neal + "/not-a-robot/" + number, "Expected Neal.fun level " + number);
+    level(1);
+    player.dispatchEvent(new Event("load"));
+    complete("https://other.example");
+    complete(neal, window);
+    level(1);
+    complete();
+    complete();
+    level(2);
+    const retry = menu.querySelector("#retry-level");
+    check(retry && !retry.hidden, "Missing retry for blocked Neal.fun levels");
+    retry.click();
+    level(2);
+    for (let number = 2; number <= 48; number++) {
+        player.dispatchEvent(new Event("load"));
+        complete();
+        level(Math.min(number + 1, 48));
+    }
+    check(menu.querySelector("#player-message").textContent.includes("complete"), "Missing final level result");
+    menu.querySelector("#restart-game").click();
+    level(1);
+    select.value = "fortnite";
+    select.dispatchEvent(new Event("change"));
+    complete();
+    check(player.src === fortnite && retry.hidden, "Late completion or retry leaked into another game");
     catalog.remove();
 
     for (const piece of ["q", "r", "b", "n"]) {
