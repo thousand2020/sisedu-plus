@@ -41,7 +41,7 @@ function mosaic() {
     const pieces = Array.from({ length:3 }, () => shapes[random(shapes.length)]);
     let selected = 0;
     const fits = (piece, i) => piece.every(offset => i % width + offset % width < width && cells[i + offset] === null);
-    function draw(hint = "Choose a piece, then tap where its first tile goes. Fill lines.") {
+    function draw(hint = "Choose a piece, then tap where its first tile goes. Fill a row or column to clear it.") {
         tray.replaceChildren();
         pieces.forEach((piece, index) => {
             const button = document.createElement("button");

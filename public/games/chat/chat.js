@@ -57,8 +57,8 @@ element("game").onchange = () => { element("code").value = ""; };
 const disappearing = element("disappearing");
 function updateRetention() {
     element("retention").textContent = disappearing.checked
-        ? "Your posts skip history. People here can still save copies."
-        : "The last 100 posts, files and invites stay public.";
+        ? "Only people here now see your posts. They can still save copies."
+        : "Anyone who joins can see the last 100 saved posts.";
 }
 disappearing.onchange = updateRetention;
 updateRetention();
@@ -197,17 +197,47 @@ function removeBubble(bubble) {
     bubble.remove();
 }
 
+const roomLink = element("room-link");
+
+function updateRoom(room) {
+    roomLink.hidden = true;
+    roomLink.value = room ? location.origin + "/games/#chat=" + room : "";
+    if (parent !== window) {
+        parent.postMessage({ type: "sisedu-chat-room", room }, location.origin);
+    } else {
+        const url = new URL(location.href);
+        url.searchParams.delete("chat");
+        url.searchParams.delete("room");
+        url.hash = room ? "chat=" + room : "";
+        history.replaceState(history.state, "", url);
+    }
+}
+
+element("copy-room").onclick = async () => {
+    const link = roomLink.value;
+    try {
+        await navigator.clipboard.writeText(link);
+        if (link === roomLink.value) statusLine.textContent = "Chatroom link copied.";
+    } catch {
+        if (link !== roomLink.value) return;
+        roomLink.hidden = false;
+        roomLink.select();
+        statusLine.textContent = "Copy the selected link to share this room.";
+    }
+};
+
 function receive({ data }) {
     const event = JSON.parse(data);
     if (event.type === "error") {
         statusLine.textContent = event.text;
     } else if (event.type === "joined") {
         selfId = event.id;
+        updateRoom(event.room);
         element("room-name").textContent = "Chatroom " + event.room;
         element("lobby").hidden = true;
         element("room").hidden = false;
         element("room").querySelector("details").open = false;
-        statusLine.textContent = "Public room. Keep personal details private.";
+        statusLine.textContent = "This room is public. Keep personal details private.";
         element("message").focus();
     } else if (event.type === "members") {
         members(event.users);
@@ -261,6 +291,7 @@ function connect(button) {
     socket.onmessage = receive;
     socket.onclose = (event) => {
         socket = null;
+        updateRoom(null);
         element("lobby").hidden = false;
         element("room").hidden = true;
         element("message").value = "";
@@ -269,7 +300,7 @@ function connect(button) {
         while (log.firstElementChild) removeBubble(log.firstElementChild);
         element("members").replaceChildren();
         muted.clear();
-        statusLine.textContent = event.reason || "Disconnected. Check your connection and try again.";
+        statusLine.textContent = event.reason || "You lost connection. Select a room to reconnect.";
         button.focus();
     };
 }
@@ -277,6 +308,12 @@ function connect(button) {
 for (const button of document.querySelectorAll("[data-room]")) {
     button.onclick = () => connect(button);
 }
+const initialRoom = chatProtocol.roomFromUrl(new URL(location.href));
+if (initialRoom) connect(document.querySelector('[data-room="' + initialRoom + '"]'));
+window.addEventListener("hashchange", () => {
+    if (chatProtocol.roomFromUrl(new URL(location.href))) location.reload();
+});
+
 element("compose").onsubmit = (event) => {
     event.preventDefault();
     send({ text: element("message").value });

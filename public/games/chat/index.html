@@ -13,7 +13,7 @@
     <main>
         <section id="lobby">
             <h1>Student chat</h1>
-            <p>Choose a public chatroom. To meet friends, open the same room on the same site.</p>
+            <p>Choose a room, then use Copy link to invite friends.</p>
             <div id="rooms">
                 <button data-room="A">Chatroom A</button>
                 <button data-room="B">Chatroom B</button>
@@ -22,18 +22,20 @@
                 <button data-room="E">Chatroom E</button>
                 <button data-room="F">Chatroom F</button>
             </div>
-            <p><strong>Anyone can join.</strong> School accounts aren’t verified. Keep names, passwords and personal details private.</p>
-            <small>Up to 24 people per room. The last 100 saved posts, including files and invites, stay visible to future visitors even after everyone leaves.</small>
+            <p><strong>Anyone can join.</strong> We don’t verify school accounts. Don’t share names, passwords or personal details.</p>
+            <small>Each room holds 24 people. New visitors can read the last 100 saved posts, including files and invites, even after everyone leaves.</small>
         </section>
         <section id="room" hidden>
             <div class="row">
                 <h1 id="room-name"></h1>
-                <button id="leave">Leave room</button>
+                <button id="copy-room">Copy link</button>
+                <button id="leave">Leave</button>
             </div>
+            <input id="room-link" aria-label="Chatroom link" readonly hidden>
             <details>
                 <summary id="count"></summary>
                 <div id="members"></div>
-                <small>Mute hides future messages for you.</small>
+                <small>Muting someone hides their new posts only for you.</small>
             </details>
             <div id="log" role="log" aria-label="Chat messages" tabindex="0"></div>
             <label class="expiry"><input type="checkbox" id="disappearing" autocomplete="off">
@@ -48,10 +50,10 @@
                 <select id="game" aria-label="Game"></select>
                 <input id="code" aria-label="Room code" placeholder="Room code" maxlength="6" autocomplete="off" autocapitalize="characters" required>
                 <button>Send invite</button>
-                <small>Anyone here can join. Create a game room first.</small>
+                <small>Enter your game’s room code. Anyone in this chat can join.</small>
             </form>
             <form id="attachment" hidden>
-                <small>Public · TXT up to 16 KiB or PNG/JPEG up to 5 MiB, resized to 192 px or less. Names are removed.</small>
+                <small>Share a TXT file up to 16 KiB or a PNG or JPEG up to 5 MiB. Chat removes filenames and shrinks images to 192 pixels per side or less.</small>
                 <input id="file" type="file" required accept=".txt,.jpg,.jpeg,.png" aria-label="Attachment">
                 <button>Share file</button>
             </form>

@@ -14,6 +14,14 @@ const chatProtocol = (() => {
     const pixels = 192 * 144;
     const maxPayload = 150000;
 
+    function roomFromUrl(url) {
+        const hash = new URLSearchParams(url.hash.slice(1));
+        const query = url.searchParams;
+        const room = hash.get("chat") ?? query.get("chat") ??
+            (url.pathname.startsWith("/games/chat/") || query.get("game") === "chat" ? query.get("room") : null);
+        return /^[A-F]$/i.test(room) ? room.toUpperCase() : null;
+    }
+
     function validInvite(game, code) {
         return typeof game === "string" && Object.hasOwn(games, game) &&
             typeof code === "string" && code.length === games[game][1] && /^[A-HJ-NP-Z2-9]+$/.test(code);
@@ -37,7 +45,7 @@ const chatProtocol = (() => {
         return null;
     }
 
-    return { games, validInvite, attachment, maxPayload, textLimit, edge, pixels };
+    return { games, roomFromUrl, validInvite, attachment, maxPayload, textLimit, edge, pixels };
 })();
 
 if (typeof module !== "undefined") module.exports = chatProtocol;

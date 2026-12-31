@@ -18,11 +18,11 @@
     <!-- Web App Manifest -->
     <link rel="manifest" href="manifest.json">
 
-    <title>Snake Game - Classic Arcade with Modern Features</title>
+    <title>Snake</title>
 
     <!-- Primary Meta Tags -->
-    <meta name="title" content="Snake Game - Classic Arcade with Modern Features">
-    <meta name="description" content="Play the nostalgic Snake game reimagined with day-night cycles, dynamic soundtrack, and modern gameplay mechanics. Free to play in your browser!">
+    <meta name="title" content="Snake">
+    <meta name="description" content="Steer the snake with the arrow keys or a swipe. Eat fruit to grow and avoid your tail.">
     <meta name="keywords" content="snake game, arcade game, browser game, canvas game, javascript game, retro game, day-night cycle, dynamic soundtrack">
     <meta name="author" content="Peter Adrianov">
     <meta name="robots" content="index, follow">
@@ -32,8 +32,8 @@
     <!-- Open Graph / Facebook Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://snake-game.app/">
-    <meta property="og:title" content="Snake Game - Classic Arcade with Modern Features">
-    <meta property="og:description" content="Classic Snake game with a mesmerizing soundtrack, day-night cycles, and modern gameplay. Experience nostalgic gaming with an amazing twist!">
+    <meta property="og:title" content="Snake">
+    <meta property="og:description" content="Steer the snake with the arrow keys or a swipe. Eat fruit to grow and avoid your tail.">
     <meta property="og:image" content="img/snake1-og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -51,8 +51,8 @@
     <!-- Twitter Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://snake-game.app/">
-    <meta name="twitter:title" content="Snake Game - Classic Arcade with Modern Features">
-    <meta name="twitter:description" content="Classic Snake game with mesmerizing soundtrack, day-night cycles, and modern gameplay. Play for free in your browser!">
+    <meta name="twitter:title" content="Snake">
+    <meta name="twitter:description" content="Steer the snake with the arrow keys or a swipe. Eat fruit to grow and avoid your tail.">
     <meta name="twitter:image" content="img/snake1-og.jpg">
     <meta name="twitter:image:alt" content="Snake Game with starry night background">
 
@@ -83,7 +83,7 @@
       "@context": "https://schema.org",
       "@type": "VideoGame",
       "name": "Snake Game",
-      "description": "A modern implementation of the classic Snake game with day-night cycles, dynamic soundtrack, and innovative gameplay mechanics.",
+      "description": "Steer the snake with the arrow keys or a swipe. Eat fruit to grow and avoid your tail.",
       "image": "img/snake1-og.jpg",
       "url": "https://snake-game.app/",
       "author": {
@@ -136,7 +136,7 @@
                     <div class="game-controls">
                         <!-- Unified Tip Area - Moved above the arrow controls -->
                         <div id="tipArea" class="tip-area">
-                            <span class="tip-text">← → ↑ ↓ / Swipe. Space / 2-finger tap Pause.</span>
+                            <span class="tip-text">Swipe or use the arrows. Press Space or tap with two fingers to pause.</span>
                         </div>
 
                         <!-- Mobile Arrow Controls - Only visible on touch devices -->
@@ -253,47 +253,34 @@
     <!-- About Panel (formerly Help Panel) -->
     <article id="aboutPanel" class="panel about-panel">
         <header class="about-header panel-header">
-            <h1>About Snake Game</h1>
+            <h1>About Snake</h1>
             <button id="closeAboutPanel" class="close-button panel-close-button" aria-label="Close about panel">×</button>
         </header>
         <div class="panel-content-area">
-            <h2>Classic Snake Game with Modern Features</h2>
-            <p>Experience the nostalgic Snake game reimagined with beautiful visuals and innovative gameplay mechanics. Control a hungry snake as it navigates through a grid, eating fruits and growing longer with each bite while avoiding collisions.</p>
-
-            <h3>Key Features</h3>
-            <ul>
-                <li><strong>Day-Night Cycle:</strong> The background gradually transitions from day to night as your snake grows longer.</li>
-                <li><strong>Dynamic Soundtrack:</strong> Enjoy a procedurally generated soundtrack that evolves as you play.</li>
-                <li><strong>Diverse Fruits:</strong> Collect different types of fruits (apples, bananas, oranges, strawberries) with varying point values.</li>
-                <li><strong>Adaptive Difficulty:</strong> The game becomes progressively challenging as your score increases.</li>
-                <li><strong>Unique Gameplay Mechanics:</strong> Slow down by pressing the opposite direction, with luck-based collision evasion and tail-cutting features.</li>
-            </ul>
-
-            <h3>How to Play</h3>
-            <p>Use the arrow keys (desktop) or swipe gestures (mobile) to control the snake's direction. Collect fruits to grow longer and increase your score. Press the opposite direction key to slow down. Avoid hitting walls and your own tail!</p>
+            <h2>How to play</h2>
+            <p>Steer the snake toward fruit. Each bite earns points and makes the snake longer. Avoid the walls and your own tail.</p>
+            <p>Apples are worth 10 points, bananas 15, oranges 20, strawberries 25 and cherries 30.</p>
+            <p>To slow down, press the arrow opposite the direction you’re moving.</p>
 
             <div class="controls-info">
                 <div class="desktop-controls">
-                    <h4>Desktop Controls:</h4>
+                    <h3>Keyboard</h3>
                     <ul>
-                        <li>Arrow Keys (←→↑↓): Change direction</li>
-                        <li>Space: Pause/Resume game</li>
-                        <li>M: Toggle music</li>
-                        <li>S: Toggle sound effects</li>
+                        <li>Steer with the arrow keys.</li>
+                        <li>Press Space to pause or resume.</li>
+                        <li>Press M for music, N for the next track or S for sound effects.</li>
+                        <li>Press L to turn luck on or off. With luck on, the snake can sometimes dodge a crash.</li>
                     </ul>
                 </div>
                 <div class="mobile-controls">
-                    <h4>Mobile Controls:</h4>
+                    <h3>Touchscreen</h3>
                     <ul>
-                        <li>Swipe: Change direction</li>
-                        <li>On-screen arrows: Control snake</li>
-                        <li>Tap music/sound icons: Toggle audio</li>
+                        <li>Swipe or tap an arrow to steer.</li>
+                        <li>Tap with two fingers to pause or resume.</li>
+                        <li>Tap the music or sound icon to mute or unmute it.</li>
                     </ul>
                 </div>
             </div>
-
-            <h3>The Evolution of Snake</h3>
-            <p>Snake has a rich history dating back to the 1970s arcade game Blockade. It gained mainstream popularity in the late 1990s when it was pre-installed on Nokia mobile phones. This version modernizes the classic gameplay with contemporary features while preserving the addictive simplicity that made the original so beloved.</p>
 
             <footer>
                 <div class="cta-buttons">
@@ -310,7 +297,7 @@
                 <meta itemprop="applicationCategory" content="Game" />
                 <meta itemprop="operatingSystem" content="Web Browser" />
                 <meta itemprop="name" content="Snake Game" />
-                <meta itemprop="description" content="A modern implementation of the classic Snake game with day-night cycles, dynamic soundtrack, and innovative gameplay mechanics." />
+                <meta itemprop="description" content="Steer the snake with the arrow keys or a swipe. Eat fruit to grow and avoid your tail." />
                 <div itemprop="offers" itemscope itemtype="http://schema.org/Offer">
                     <meta itemprop="price" content="0" />
                     <meta itemprop="priceCurrency" content="USD" />

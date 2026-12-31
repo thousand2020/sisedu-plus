@@ -57,7 +57,7 @@ function home(message = "") {
     play.replaceChildren();
     element("p", sketch ? "Write a phrase, swap drawings and guess what changed." :
         "Five categories. Score a point for each answer nobody else gives. Check each other’s answers!");
-    element("p", "2–8 players · Invite friends only. Everyone sees the results.");
+    element("p", "2–8 players. Anyone with the code can join and see the results.");
     button("Create room", () => connect());
     element("p", "or enter a friend’s code");
     field("Room code", value => {
@@ -92,7 +92,7 @@ function connect(joinCode) {
         guest.on("data", data => accept(guest, data));
         guest.on("close", () => {
             players = players.filter(player => player !== guest);
-            lobby("Player left. Start a fresh game.");
+            lobby("A player left. Start a new game.");
         });
     });
 }
@@ -192,7 +192,7 @@ function drawing(send) {
         if (!drawn) return;
         const data = canvas.toDataURL();
         if (validImage(data)) send(data);
-        else room.textContent = "Drawing too detailed. Clear and simplify.";
+        else room.textContent = "This drawing is too large to send. Clear it and use fewer strokes.";
     }, row);
 }
 

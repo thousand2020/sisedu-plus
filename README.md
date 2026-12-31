@@ -49,7 +49,7 @@ Choose **Experimental** in `/games` to see all 16 EasyFun cloud games. Search by
 
 ### Student chat
 
-Choose **Student chat**, then select **Chatroom A** through **Chatroom F**. To meet friends, pick the same room on the same site. Each room holds up to 24 people. Select **Leave room** to switch rooms. Other participants stay connected.
+Choose **Student chat**, then select **Chatroom A** through **Chatroom F**. Select **Copy link** to share a room. Opening a link such as `/games/#chat=A` joins that public room automatically. Each room holds up to 24 people. Select **Leave** to switch rooms. Other participants stay connected.
 
 **Anyone can join.** School accounts aren’t verified. Keep personal information private. Open the participant list to mute someone. Each public room keeps its latest 100 saved posts, including invites and attachments, even when empty. Older posts and their files drop out as new posts arrive. Earlier invites may lead to rooms that have closed.
 

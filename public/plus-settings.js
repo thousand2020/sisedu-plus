@@ -27,7 +27,7 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
 
                     const heading = document.createElement("h2");
                     heading.className = notificationsGroup.querySelector(":scope > h2").className;
-                    heading.textContent = "Sisedu plus";
+                    heading.textContent = "Sisedu Plus";
 
                     const link = document.createElement("a");
                     link.className = overview ? "plus-settings-link plus-settings-card" : "plus-settings-link";
@@ -36,7 +36,7 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
                         <span class="plus-settings-link-content">
                             ${plusSettingsIcon(overview)}
                             <span>
-                                <span class="plus-settings-link-label">Sisedu plus Settings</span>
+                                <span class="plus-settings-link-label">Sisedu Plus settings</span>
                                 ${overview ? '<small>Appearance, editor navigation and games</small>' : ""}
                             </span>
                         </span>`;
@@ -82,14 +82,14 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
                 return;
             }
             if (response.status === 503) {
-                status.textContent = "Feedback is temporarily unavailable. Please try again later.";
+                status.textContent = "Couldn’t send your feedback. Try again later.";
                 return;
             }
             if (response.status !== 201) throw new Error();
             if (form.elements.text.value === data.text) form.reset();
-            status.textContent = "Feedback sent. Thank you!";
+            status.textContent = "Feedback sent.";
         } catch {
-            status.textContent = "Couldn’t send feedback. Your message is still here. Try again later.";
+            status.textContent = "Couldn’t send your feedback. Your draft is still here.";
         } finally {
             button.disabled = false;
         }
@@ -121,7 +121,7 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
             <a class="plus-settings-back" href="/settings" data-sveltekit-reload>
                 <span aria-hidden="true">←</span> Back to Settings
             </a>
-            <h1 id="plus-settings-heading">${plusSettingsIcon(true)} Sisedu plus Settings</h1>
+            <h1 id="plus-settings-heading">${plusSettingsIcon(true)} Sisedu Plus settings</h1>
             <section class="plus-settings-section" aria-labelledby="plus-appearance-heading">
                 <h2 id="plus-appearance-heading">Appearance</h2>
                 <label class="plus-settings-toggle">
@@ -138,11 +138,11 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
             <section class="plus-settings-section" aria-labelledby="plus-editor-settings-heading">
                 <h2 id="plus-editor-settings-heading">Editor Settings</h2>
                 <label class="plus-settings-toggle">
-                    <span>Allow browser Back to leave the editor</span>
+                    <span>Let the browser’s Back button close the editor</span>
                     <input type="checkbox" role="switch" data-preference="back">
                 </label>
                 <label class="plus-settings-toggle">
-                    <span>Warn about unsaved editor changes</span>
+                    <span>Warn me before I leave with unsaved changes</span>
                     <input type="checkbox" role="switch" data-preference="warnings">
                 </label>
                 <label class="plus-settings-toggle">
@@ -151,15 +151,15 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
                 </label>
             </section>
             <details class="plus-feedback plus-settings-section">
-                <summary>Report an issue or suggest an improvement</summary>
+                <summary>Send feedback</summary>
                 <form>
                     <label>Feedback type
                         <select name="kind"><option>Issue</option><option>Suggestion</option></select>
                     </label>
-                    <label>What would you like us to know?
+                    <label>Describe the problem or your suggestion
                         <textarea name="text" rows="4" maxlength="1500" required aria-describedby="feedback-privacy"></textarea>
                     </label>
-                    <small id="feedback-privacy">Maintainers may save feedback in a private Google Sheet. Leave out names, passwords and student information.</small>
+                    <small id="feedback-privacy">We may save your feedback in a private Google Sheet. Leave out names, passwords and student details.</small>
                     <button type="submit">Send feedback</button>
                     <span role="status"></span>
                 </form>

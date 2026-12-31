@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#FFCBAA">
-    <meta name="description" content="Play WebRacing and other browser games on sisedu-plus. Browse the games catalog and play without signing in.">
+    <meta name="description" content="Find games by name, category or number of players. Join friends in Student Chat.">
     <link rel="canonical" href="https://sisedu-plus.thousandguy.fyi/games/">
     <script src="/plus/early.js"></script>
     <title>Games · sisedu-plus</title>
@@ -250,7 +250,6 @@
         <header>
             <a id="back-to-sisedu" href="/">Back to sisedu-plus</a>
             <h1>Games</h1>
-            <p>Play browser games right here.</p>
         </header>
         <section class="catalog" id="game-section" aria-labelledby="catalog-title">
             <h2 id="catalog-title">Choose a game</h2>
@@ -399,7 +398,7 @@
                     </form>
                     <details id="youtube-info">
                         <summary>About YouTube search and privacy</summary>
-                        <p>YouTube provides these videos. Site-wide searches and video checks send your query or video ID to Google through this server. Thumbnails and the privacy-enhanced player connect directly to YouTube. YouTube may collect device and playback data and show ads.</p>
+                        <p>When you search all of YouTube or check a video, this server sends Google your search terms or video ID. Your browser loads thumbnails and the video player directly from YouTube. YouTube may collect device and playback data and show ads.</p>
                         <p>By using YouTube here you agree to the <a href="https://www.youtube.com/t/terms" rel="noreferrer">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy" rel="noreferrer">Google Privacy Policy</a>.</p>
                     </details>
                     <div id="youtube-topics" role="group" aria-label="Video topics"></div>
@@ -450,7 +449,7 @@
         const playerMessage = document.querySelector("#player-message");
         const saves = createChoganSaves(gamePlayer, () => {
             gameNote.hidden = false;
-            playerMessage.textContent = "Game progress could not be saved. Check browser storage and free space.";
+            playerMessage.textContent = "Couldn’t save your progress. Check that your browser allows site data and has space left.";
         });
         const youtube = createYoutubeBrowser(gamePlayer, playerControls, gameNote);
         const frameSandboxes = {
@@ -560,12 +559,32 @@
 
         let selection = 0;
         let useCloudMoon = false;
-        async function openGame(inviteCode) {
+        function setChatRoom(room) {
+            const url = new URL(location.href);
+            if (!room && !chatProtocol.roomFromUrl(url)) return;
+            url.searchParams.delete("chat");
+            if (url.searchParams.get("game") === "chat") {
+                url.searchParams.delete("game");
+                url.searchParams.delete("room");
+            }
+            url.hash = room ? "chat=" + room : "";
+            history.replaceState(history.state, "", url);
+        }
+
+        window.addEventListener("message", event => {
+            if (event.origin !== location.origin || event.source !== gamePlayer.contentWindow ||
+                gameSelect.value !== "chat" || event.data?.type !== "sisedu-chat-room") return;
+            const room = event.data.room;
+            if (room === null || (typeof room === "string" && /^[A-F]$/.test(room))) setChatRoom(room);
+        });
+
+        async function openGame(inviteCode, chatRoom) {
             const request = ++selection;
             const closing = saves.close();
             if (closing) await closing;
             if (request !== selection) return;
             const { value: game, textContent: title } = gameSelect.selectedOptions[0];
+            if (!chatRoom) setChatRoom(null);
             inviteButton.hidden = !Object.hasOwn(chatProtocol.games, game);
             if (inviteDialog.open) inviteDialog.close();
             retryLevel.hidden = game !== "neal";
@@ -614,19 +633,19 @@
             audioButton.textContent = "Unmute";
             audioButton.disabled = true;
             playerMessage.textContent = game === "wbwwb" ? "Contains cartoon violence." : "";
-            if (chogan && !embedded) playerMessage.textContent = "Chogan · Saves are stored in this browser.";
-            if (game === "jinxed") playerMessage.textContent = "Jinxed.party · Guest play. Share the room code. Sign-in and purchases are unavailable.";
+            if (chogan && !embedded) playerMessage.textContent = "Chogan saves your progress in this browser.";
+            if (game === "jinxed") playerMessage.textContent = "You’re playing Jinxed.party as a guest. Share the room code to invite friends. You can’t sign in or make purchases here.";
             if (quenq[game]) {
                 playerMessage.textContent = "Quenq · " + title;
                 if (quenq[game].isolated && !window.crossOriginIsolated) {
-                    playerMessage.textContent += " · This game may require cross-origin isolation.";
+                    playerMessage.textContent += " · This game may need a browser feature called cross-origin isolation.";
                 }
             } else if (easyFun) {
-                playerMessage.textContent = "EasyFun · Choose Play for a guest trial. Queues and time limits apply. The game may require its own account.";
+                playerMessage.textContent = "Select Play to try EasyFun as a guest. You may have to wait. Sessions have a time limit, and some games require an account.";
             } else if (game === "fortnite") {
-                playerMessage.textContent = "CloudMoon · Requires an existing account with a password. Choose Play and sign in with email. New account signup needs a popup and is unavailable here. Streaming limits may apply.";
+                playerMessage.textContent = "Select Play and sign in with your CloudMoon email and password. You can’t create an account here. CloudMoon may limit your play time.";
             } else if (game === "webdashers") {
-                playerMessage.textContent = "Web Dashers · Tap or press Space to jump. Try landscape fullscreen on phones.";
+                playerMessage.textContent = "Tap or press Space to jump. On a phone, turn it sideways for a wider view.";
             } else if (external && game !== "neal") {
                 const provider = {
                     sweetsu: "GameMonetize",
@@ -637,7 +656,7 @@
                 }[game] || (htmlGames.has(game) ? "HTMLGames" : "TwoPlayerGames");
                 playerMessage.textContent = provider + " · This game may show ads.";
             }
-            if (external) playerMessage.textContent += " · Use the game’s sound controls after starting.";
+            if (external) playerMessage.textContent += " Use the game’s own controls to adjust the sound.";
             const alternative = {
                 neal: "human",
                 krunker: "flash",
@@ -659,7 +678,7 @@
                     openGame();
                     gamePlayer.focus();
                 };
-                playerMessage.textContent += " · If loading fails, try " + label + " above.";
+                playerMessage.textContent += " If the game won’t load, try " + label + ".";
             }
             gameNote.hidden = !playerMessage.textContent;
             gameCredits.dataset.source = external || game === "jinxed" ? "" :
@@ -689,8 +708,9 @@
                 gamePlayer.setAttribute("sandbox", party ? "allow-scripts allow-same-origin" : frameSandboxes[game] || "allow-scripts");
                 const source = boardGame || party || tiles || reflex ? `/games/${folder}/?game=${game}` : `/games/${game}/?catalog=1`;
                 const invited = chatProtocol.validInvite(game, inviteCode);
+                const roomQuery = game === "chat" && chatRoom ? "&room=" + chatRoom : "";
                 const target = invited && game === "delcard" ? "/games/delcard/join?code=" + inviteCode : source;
-                gamePlayer.src = target + (embedded ? "&editor=1" : "") +
+                gamePlayer.src = target + roomQuery + (embedded ? "&editor=1" : "") +
                     (invited && game !== "delcard" ? "#invite=" + inviteCode : "");
             }
             gamePlayer.hidden = false;
@@ -701,7 +721,7 @@
         function loadNealLevel(number) {
             nealLevel = number;
             nealReady = false;
-            playerMessage.textContent = `Neal.fun · Level ${number} of ${nealLevels} · If the puzzle is blocked, choose Retry level.`;
+            playerMessage.textContent = `Level ${number} of ${nealLevels}. If the puzzle won’t load, select Retry level.`;
             gamePlayer.src = embeds.neal + number;
         }
 
@@ -712,7 +732,7 @@
             if (nealLevel === nealLevels) {
                 nealReady = false;
                 retryLevel.hidden = true;
-                playerMessage.textContent = "Neal.fun · All " + nealLevels + " levels complete!";
+                playerMessage.textContent = "All " + nealLevels + " levels complete!";
                 return;
             }
             loadNealLevel(nealLevel + 1);
@@ -751,7 +771,7 @@
                 if (!response.ok) throw new Error("Credits unavailable");
                 text.textContent = await response.text();
             } catch {
-                text.textContent = "Couldn’t load credits. Close this window and try again.";
+                text.textContent = "Couldn’t load the credits. Reopen Credits to try again.";
             }
         });
 
@@ -820,6 +840,14 @@
             }
         });
 
+        function openSharedChat() {
+            const room = chatProtocol.roomFromUrl(new URL(location.href));
+            if (!room) return;
+            gameSelect.value = "chat";
+            openGame(null, room);
+        }
+
+        window.addEventListener("hashchange", openSharedChat);
         const sharedGame = location.hash.slice(1);
         const sharedInvite = new URLSearchParams(sharedGame);
         if (chatProtocol.validInvite(sharedInvite.get("game"), sharedInvite.get("code"))) {
@@ -827,6 +855,8 @@
         } else if (sharedGame.startsWith("chogan/") && [...gameSelect.options].some(option => option.value === sharedGame)) {
             gameSelect.value = sharedGame;
             openGame();
+        } else {
+            openSharedChat();
         }
 
         exitExpandedButton.addEventListener("click", closeExpandedGame);

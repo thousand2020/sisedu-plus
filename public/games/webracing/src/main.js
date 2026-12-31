@@ -364,8 +364,8 @@ function checkNetEnd() {
   document.getElementById('netendTitle').textContent = t.desync ? 'DESYNC'
     : everybodyLeft ? 'EVERYBODY LEFT' : 'RACE OVER';
   document.getElementById('netendText').textContent = t.desync
-    ? 'The players computed a different race. It has been stopped.'
-    : everybodyLeft ? 'There is nobody else left in the room.'
+    ? 'The race ended because the cars fell out of sync.'
+    : everybodyLeft ? 'The other players left the race.'
       : resultLine(game.state);
   netendBox.classList.remove('hidden');
   // A record set online is still your lap, and the board should have it.
@@ -588,11 +588,8 @@ function renderScores(track, tier, freshPlace = 0) {
     body.appendChild(tr);
   }
   document.getElementById('scoresNote').textContent = rows.length
-    ? 'One clean lap. Falling off, being scooped up or going round the wrong way '
-      + 'all void the lap you were on. The CPU setting does not touch your car - '
-      + 'it changes the traffic, so each set of opponents keeps its own list.'
-    : 'Nothing here yet. Turn a clean lap of this table against these opponents '
-      + 'and the list is yours.';
+    ? 'Each difficulty has its own records. A lap won’t count if you fall off, get moved back into the pack or drive the wrong way.'
+    : 'Finish a clean lap to set the first record on this track at this difficulty.';
 }
 
 // --- Changing the keys -------------------------------------------------------
@@ -674,7 +671,7 @@ function renderBindings() {
   }
 
   if (clashing.size) {
-    setBindHint('Those keys overlap. Fine on your own, but two players need separate keys.', true);
+    setBindHint('Both players use the same key. Choose separate keys for two-player races.', true);
   } else if (!listeningFor) {
     setBindHint('Click a key to change it.');
   }
@@ -865,7 +862,7 @@ document.getElementById('host').addEventListener('click', () => {
     room = { seat: m.seat, host: true, seats: m.seats };
     roomCode.textContent = m.code;
     roomCode.classList.remove('hidden');
-    setOnlineStatus('Share this code. You can start as soon as one more is in.');
+    setOnlineStatus('Share this code. You can start when another player joins.');
     renderLobby();
   });
   signal.on('peer', (m) => {

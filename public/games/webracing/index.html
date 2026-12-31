@@ -33,7 +33,7 @@
     <div id="menu" class="overlay">
       <div class="panel">
         <h1>WEB<span>RACING</span></h1>
-        <p class="tag">HTML / JavaScript &middot; up to four, on one table</p>
+        <p class="tag">Race solo or with up to three friends</p>
 
         <div class="row">
           <label>Players</label>
@@ -120,24 +120,11 @@
           </table>
           <p id="bindHint" class="status">Click a key to change it.</p>
           <ul class="hints">
-            <li><b>Brake into the corner, not through it.</b> The brake takes most
-              of the grip away with it, so a stab of it going into a hairpin steps
-              the back out and points you at the exit. That is the whole trick of
-              the game.</li>
-            <li><b>A slide is not free.</b> Scrubbing sideways takes speed out of
-              the car, so the fastest way round is not the most spectacular one.
-              Listen to the tyres.</li>
-            <li><b>Bump people.</b> A shove at the right moment puts somebody in
-              the milk, off the table, or into a pocket, and there is nothing in
-              the rules about it.</li>
-            <li><b>Fall a screen behind and you are scooped up</b> and put back
-              just behind the pack. It costs you the lap you were on and every
-              record it might have been, but it does not cost you the race.</li>
-            <li><b>Off the table is worse.</b> That is a second and a half
-              standing still while everybody else goes past.</li>
-            <li><b>Every key can be changed</b> here, or take a preset. Gamepads
-              work without being set up: the first two share with the keyboard,
-              the third and fourth get their own seat.</li>
+            <li>Brake just before a tight turn. A short tap swings the back of the car around. A long slide costs you speed.</li>
+            <li>You can bump other cars into spills, pockets or off the table.</li>
+            <li>If you fall a screen behind, you rejoin just behind the pack. That lap won’t count toward your records.</li>
+            <li>Falling off the table stops your car for 1.5 seconds.</li>
+            <li>Choose a preset or change individual keys. The first two gamepads share controls with the keyboard. The third and fourth each control a separate car.</li>
           </ul>
         </details>
 
@@ -149,9 +136,8 @@
 
         <div id="onlineSetup" class="hidden">
           <p class="explain">
-            One player opens a race and passes on the code; up to three others
-            enter it. Whoever opens it picks the table and starts the race when
-            everybody is in.
+            Open a race, pick a track and share the code with up to three friends.
+            Start the race when everyone has joined. To join a friend, enter their code below.
           </p>
           <div id="roomCode" class="code hidden"></div>
           <div id="lobby" class="lobby hidden"></div>
@@ -161,7 +147,7 @@
             <button id="join">JOIN</button>
           </div>
           <p class="fineprint">
-            Use the same Sisedu Plus server as your friends. Lap records stay on this device.
+            Open the same site as your friends. This device keeps your lap records.
           </p>
         </div>
 
@@ -184,8 +170,7 @@
         </div>
         <button id="hiscoreOk" class="primary">OK</button>
         <p class="fineprint">
-          Tap the arrows, or use the stick: up and down for the letter, left
-          and right to move along, gas to confirm. Typing works too.
+          Type your initials or use the arrows. On a gamepad, move up or down to change a letter and left or right to switch letters. Press gas to confirm.
         </p>
       </div>
     </div>
@@ -193,7 +178,7 @@
     <div id="pause" class="overlay hidden">
       <div class="panel small">
         <h2>PAUSED</h2>
-        <p class="status">Esc to carry on, or press resume.</p>
+        <p class="status">Press Esc or select Resume.</p>
         <button id="resume" class="primary">RESUME</button>
         <button id="quit">BACK TO THE MENU</button>
       </div>

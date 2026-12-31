@@ -90,7 +90,7 @@ async function relay(request, fetchUpstream = fetch) {
         "connect-src " + base + " " + base.replace(/^http/, "ws"),
     ].join("; "));
     if (player && (!response.ok || !/^text\/html/i.test(type))) {
-        return new Response("Jinxed is unavailable. Try Restart later.", { status: 502, headers: cors });
+        return new Response("Jinxed couldn’t load. Select Restart to try again.", { status: 502, headers: cors });
     }
     if (path.startsWith("/assets/") && response.ok) output.set("Cache-Control", "public, max-age=3600");
     const patch = player || /\.(?:js|css)$/.test(path);

@@ -126,7 +126,7 @@ class SnakeGame {
 
         // Set up the speed threshold callback to update the tip area
         this.gameLoop.onSpeedThresholdReached = () => {
-            this.uiManager.updateTipArea("Press opposite arrows to slow down or ride like the wind");
+            this.uiManager.updateTipArea("Press the opposite arrow to slow down.");
         };
 
         // Set up callback for when snake returns to normal speed
@@ -343,7 +343,7 @@ class SnakeGame {
         this.audioManager.handlePause();
         GameUtils.showHeaderFooter(this.gameLayout);
         // Update tip area when pausing
-        this.uiManager.updateTipArea("Game Paused. Press Space / Tap to resume.");
+        this.uiManager.updateTipArea("Paused. Tap or press Space to resume.");
     }
 
     unpauseGame() {
@@ -487,7 +487,7 @@ class SnakeGame {
             }
 
             // Update tip area with tail cut message
-            this.uiManager.updateTipArea(`Snake trimmed its tail. A fresh start with ${scoreReduction} fewer points.`);
+            this.uiManager.updateTipArea(`You lost part of your tail and ${scoreReduction} points.`);
             // Reset tip after a delay - use default
             setTimeout(() => {
                 this.uiManager.updateTipArea(); // Use default initial text
@@ -588,20 +588,8 @@ class SnakeGame {
 
     // New method to show luck-related tips
     showLuckTip() {
-        const luckTips = [
-            "Lucky escape. Your snake just borrowed some rabbit's luck.",
-            "Phew. Your snake's lucky charm quietly did its job.",
-            "Fortune smiles upon the slithery today.",
-            "Narrow miss. The snake gods must like your style.",
-            "Your snake just used one of its nine lives. Eight to go.",
-            "Smooth moves. Your snake deftly avoided that collision.",
-            "A dance with destiny. Your snake knows the steps.",
-            "The universe decided your snake journey isn't over yet."
-        ];
-        
-        const randomTip = luckTips[Math.floor(Math.random() * luckTips.length)];
-        this.uiManager.updateTipArea(randomTip);
-        
+        this.uiManager.updateTipArea("Luck saved you from a crash.");
+
         // Reset tip after 3 seconds
         setTimeout(() => {
             // Only reset if we're still playing (not game over or paused)
@@ -687,36 +675,9 @@ class SnakeGame {
         this.draw();
         GameUtils.showHeaderFooter(this.gameLayout);
         
-        // Update tip area for game over
-        let gameOverMessage;
-        
-        if (isNewHighScore) {
-            const celebrationMessages = [
-                "New high score! Tap to bask in your glory again!",
-                "You've topped yourself! Space or tap to defend your title!",
-                "Snake superstar! Tap to chase your own record!"
-            ];
-            gameOverMessage = celebrationMessages[Math.floor(Math.random() * celebrationMessages.length)];
-        } else if (currentScore > highScore * 0.8) {
-            gameOverMessage = `So close to glory! Just ${highScore - currentScore} points shy of your best!`;
-        } else if (currentScore > highScore * 0.5) {
-            gameOverMessage = `Solid effort! Space or tap to beat your ${highScore - currentScore} point gap!`;
-        } else if (currentScore < 50) {
-            const lowScoreMessages = [
-                "That was just a warm-up, right? Tap to really play!",
-                "Oops! Your snake forgot how to snake. Try again?",
-                "Even baby snakes start somewhere! Space or tap to grow longer!"
-            ];
-            gameOverMessage = lowScoreMessages[Math.floor(Math.random() * lowScoreMessages.length)];
-        } else {
-            const defaultMessages = [
-                `${currentScore} points? Your snake can do better! Tap to prove it!`,
-                "The fruits are laughing! Space or tap to show them who's boss!",
-                "Game over, but your snake saga continues! Tap to restart!"
-            ];
-            gameOverMessage = defaultMessages[Math.floor(Math.random() * defaultMessages.length)];
-        }
-        
+        const result = isNewHighScore ? "New high score!" : `Your best is ${highScore}.`;
+        const gameOverMessage = `${currentScore} points. ${result} Tap or press Space to play again.`;
+
         // Store the game over message for persistence
         this.lastGameOverMessage = gameOverMessage;
         this.uiManager.updateTipArea(gameOverMessage);
@@ -819,17 +780,8 @@ class SnakeGame {
 
     // New method to show calm messages when speed returns to normal
     showCalmSpeedMessage() {
-        const calmMessages = [
-            "Much better. A calm snake is a happy snake.",
-            "Ah, back to a gentle pace. Your snake appreciates that.",
-            "Cruising speed achieved. Enjoy the scenery.",
-            "Perfect pace for thoughtful fruit gathering.",
-            "Slow and steady wins the race, as they say."
-        ];
-        
-        const randomMessage = calmMessages[Math.floor(Math.random() * calmMessages.length)];
-        this.uiManager.updateTipArea(randomMessage);
-        
+        this.uiManager.updateTipArea("Back to normal speed.");
+
         // Reset tip after 3 seconds
         setTimeout(() => {
             // Only reset if we're still playing (not game over or paused)

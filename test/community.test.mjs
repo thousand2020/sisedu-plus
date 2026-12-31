@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { timingSafeEqual } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import chat from "../src/chat.cjs";
+import chatProtocol from "../public/games/chat/protocol.js";
 import feedback from "../src/feedback.cjs";
 import { Community, routeCommunity } from "../src/community.mjs";
 
@@ -220,4 +221,19 @@ test("disappearing posts reach current peers only and never enter storage", () =
     first.state.last = 0;
     first.receive({ text: "saved", disappearing: false });
     assert.equal(connect().received.find(event => event.type === "history").entries.length, 1);
+});
+
+test("chat links only open public rooms and never consume game invites", () => {
+    const roomFor = path => chatProtocol.roomFromUrl(new URL(path, origin));
+    for (const room of "ABCDEF") {
+        assert.equal(roomFor("/games/#chat=" + room), room);
+        assert.equal(roomFor("/games/?chat=" + room.toLowerCase()), room);
+        assert.equal(roomFor("/games/chat/?room=" + room), room);
+        assert.equal(roomFor("/games/?game=chat&room=" + room), room);
+    }
+    for (const path of ["/games/", "/games/#chat=G", "/games/#chat=AA", "/games/?room=A",
+        "/games/#game=delcard&code=ABCD", "/games/chat/#game=rare&code=ABC234",
+        "/games/#chat=A%0A", "/games/#chat=../A", "/games/#chogan/dots"]) {
+        assert.equal(roomFor(path), null);
+    }
 });

@@ -22,7 +22,7 @@ class UIManager {
         this.melodyElement = document.getElementById('currentMelody');
         this.musicInfoElement = document.querySelector('.music-info');
         this.tipAreaElement = document.getElementById('tipArea');
-        this.initialTipText = this.tipAreaElement ? this.tipAreaElement.textContent : "← → ↑ ↓ / Swipe. Space / 2-finger tap Pause."; // Store initial text
+        this.initialTipText = this.tipAreaElement ? this.tipAreaElement.textContent : "Swipe or use the arrows. Press Space or tap with two fingers to pause."; // Store initial text
 
         // Donation panel elements
         this.donateButton = document.getElementById('donateButton');
@@ -179,7 +179,7 @@ class UIManager {
                         navigator.clipboard.writeText(addressInput.value)
                             .then(() => {
                                 // Show success message in tip area
-                                this.updateTipArea('Address copied to clipboard!');
+                                this.updateTipArea('Address copied.');
 
                                 // Visual feedback on button
                                 const originalText = button.querySelector('.copy-icon').textContent;
@@ -192,13 +192,13 @@ class UIManager {
                             .catch(err => {
                                 console.error('Could not copy text: ', err);
                                 // Show failure message in tip area
-                                this.updateTipArea('Failed to copy. Try manually selecting text.');
+                                this.updateTipArea('Select the address and copy it.');
                             });
                     } catch (err) {
                         // Fallback for older browsers
                         document.execCommand('copy');
                          // Show success message in tip area
-                        this.updateTipArea('Address copied to clipboard!');
+                        this.updateTipArea('Address copied.');
 
                         // Visual feedback
                         const originalText = button.querySelector('.copy-icon').textContent;

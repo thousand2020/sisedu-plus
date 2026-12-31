@@ -110,7 +110,7 @@ async function handle(method, url, headers, env, ip, verifiedBot, policy) {
             const key = await visitKey(env.ANUBIS_SECRET);
             if (destination) {
                 if (!await browser.verified(key, url.origin, agent, now, testValue, url.searchParams)) {
-                    return reply(403, "Verification expired or cookies are blocked. Go back and reload the page.");
+                    return reply(403, "The check expired or your browser blocked cookies. Allow cookies, then go back and reload.");
                 }
                 return await finish();
             }
@@ -141,14 +141,14 @@ async function handle(method, url, headers, env, ip, verifiedBot, policy) {
         }
         if (result.status !== 200) {
             await result.body?.cancel();
-            return reply(result.status >= 500 ? 503 : 403, "Verification failed. Return to the page and retry.");
+            return reply(result.status >= 500 ? 503 : 403, "The browser check failed. Go back and reload the page.");
         }
         const response = reply(200, result.body, result.headers.get("content-type") || "application/octet-stream");
         const test = set.find(line => line.startsWith(testCookie + "="));
         if (test) response.headers.append("Set-Cookie", test);
         return response;
     } catch {
-        return reply(503, "Verification temporarily unavailable. Please retry.");
+        return reply(503, "The browser check is unavailable. Try again later.");
     }
 }
 

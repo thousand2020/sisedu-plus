@@ -30,7 +30,7 @@ async function challenge(key, origin, agent, now, test) {
 </head><body><main>
 <img id="image" src="${assets}img/pensive.webp" width="160" height="160" alt="">
 <h1 id="title">Checking your browser</h1>
-<p>This quick check helps protect sisedu-plus against automated traffic.</p>
+<p>Anubis checks your browser to slow down bots. The page opens automatically when the check finishes.</p>
 <noscript>Enable JavaScript and cookies, then reload this page.</noscript>
 <div id="progress" role="progressbar" aria-label="Verification"><div></div></div>
 <p id="status" role="status">Starting Anubis…</p>

@@ -183,37 +183,27 @@
 </main>
 
 <template id="man-connect-four">
-  <h2>Name</h2>
-  <p>connect-four: be first to connect four checkers in a line.</p>
-
-  <h2>Rules</h2>
-  <ul>
-    <li>Board is 7 columns × 6 rows. Checkers drop from the top and stack from the bottom.</li>
-    <li>Players alternate turns. Amber moves first, mint second; against the AI you are amber unless you pick <code>AI first</code>.</li>
-    <li>First to align <strong>four in a row</strong> (horizontally, vertically, or diagonally) wins.</li>
-    <li>If the board fills with no winner, it's a draw.</li>
-  </ul>
+  <h2>How to play</h2>
+  <p>Get four checkers in a row across, down or diagonally before your opponent does.</p>
+  <p>Amber goes first. Take turns dropping a checker into a column. It lands in the lowest empty space. If the board fills up and nobody wins, the game is a draw.</p>
 
   <h2>Controls</h2>
   <ul>
-    <li><strong>Tap / click</strong> the arrow above any column to drop your checker there.</li>
-    <li><code>↶ undo</code> takes back your last move and the AI's reply (one move with 2 players). Undo is off online.</li>
-    <li><code>↻ new game</code> resets the board.</li>
-    <li>Switch sides or play locally with the <code>Mode</code> selector.</li>
-    <li><strong>Online with a friend</strong> lets you create a room and share its six-character code, or enter a code to join a friend. The host moves first.</li>
-    <li><strong>Keyboard</strong>: Tab to the column buttons, ←/→ choose a column, Enter or Space drops.</li>
+    <li>Tap or click the arrow above a column to drop a checker.</li>
+    <li>On a keyboard, press Tab to reach the columns. Use ← and → to choose one, then press Enter or Space to drop.</li>
+    <li><strong>Undo</strong> takes back your last move and the computer’s reply. With two players on one device, it takes back one move. You can’t undo moves online.</li>
+    <li><strong>New game</strong> clears the board.</li>
   </ul>
+
+  <h2>Choose a mode</h2>
+  <p>Play against the computer, share a device or play online. Choose <strong>AI first</strong> to let the computer play amber.</p>
+  <p>To play online, create a room and share its six-character code, or enter a friend’s code. The host goes first.</p>
 
   <h2>Difficulty</h2>
-  <ul>
-    <li><strong>Easy</strong>: AI searches depth 2 (1 full ply + reply). Beatable by a novice.</li>
-    <li><strong>Medium</strong>: depth 4. Exploits obvious traps.</li>
-    <li><strong>Hard</strong>: depth 6. Tough.</li>
-    <li>Every level uses alpha-beta search, tries the center columns first, and scores every window of four plus a center bonus.</li>
-  </ul>
+  <p>The computer looks ahead two moves on Easy, four on Medium and six on Hard. It counts both players’ moves.</p>
 
   <h2>Strategy</h2>
-  <p class="muted">Control the center column first. A checker there belongs to four winning lines. Watch for "odd threats" on row 1, 3, 5 if you move first.</p>
+  <p>Try the center column first. It gives you more ways to connect four than either edge.</p>
 </template>
 
 <script src="/games/editor-clock.js"></script>

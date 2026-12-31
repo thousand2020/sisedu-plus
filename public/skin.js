@@ -205,7 +205,7 @@ function savePreference(name, value) {
     try {
         localStorage.setItem("sisedu-plus:" + name, value);
     } catch {
-        window.alert("Your browser blocked storage. The preference could not be saved.");
+        window.alert("Your browser blocked storage. Allow site data to save this setting.");
     }
     preferences.refresh();
     if (name === "editor-games") loadEditorGamesPreference();

@@ -1,7 +1,7 @@
 {
     "name": "Snake Game",
     "short_name": "Snake",
-    "description": "Classic Snake game with a mesmerizing soundtrack, day-night cycles, and modern gameplay",
+    "description": "Steer the snake with the arrow keys or a swipe. Eat fruit to grow and avoid your tail.",
     "start_url": "./",
     "display": "fullscreen",
     "orientation": "any",

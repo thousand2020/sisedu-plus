@@ -44,11 +44,11 @@ function createYoutubeBrowser(player, controls, panel) {
         selected = source;
         if (!feed || feed.wideSearch) {
             const previousStatus = status.textContent;
-            status.textContent = "Checking video availability…";
+            status.textContent = "Checking video…";
             try {
                 const video = await load({ id });
                 if (!video.playable) {
-                    status.textContent = "This video is private, unavailable or cannot be embedded.";
+                    status.textContent = "YouTube can’t play this video here. It may be private or unavailable.";
                     return;
                 }
                 status.textContent = previousStatus;
@@ -117,10 +117,10 @@ function createYoutubeBrowser(player, controls, panel) {
             const text = [video.title, video.channel, video.topic].join(" ").toLowerCase();
             return words.every(word => text.includes(word));
         });
-        const scope = feed.wideSearch ? "Search across YouTube above." : "Search is limited to these channels.";
-        const warning = feed.partial ? " Some channels could not refresh. Uploads may be out of date." : "";
+        const scope = feed.wideSearch ? "You can search all of YouTube." : "Search covers these channels only.";
+        const warning = feed.partial ? " Some channels didn’t load their latest videos." : "";
         if (!feed.videos.length && feed.partial) {
-            return display([], "Recent uploads unavailable. Select Latest to retry in 30 seconds.");
+            return display([], "Couldn’t load recent videos. Wait 30 seconds, then select Latest.");
         }
         display(videos, (videos.length ? "Recent uploads. " : "No matching uploads. ") + scope + warning);
     }
@@ -184,8 +184,8 @@ function createYoutubeBrowser(player, controls, panel) {
         } catch (error) {
             if (error.name === "AbortError") return;
             if (!page) filter("Latest", search);
-            const reason = error.status === 429 ? "YouTube search quota reached." : "YouTube search unavailable.";
-            status.textContent = reason + (page ? " Try again later." : " Showing matching channel uploads.");
+            const reason = error.status === 429 ? "We’ve reached YouTube’s search limit." : "Couldn’t search YouTube.";
+            status.textContent = reason + (page ? " Try again later." : " These results come from the channels listed here.");
         } finally {
             more.disabled = false;
         }

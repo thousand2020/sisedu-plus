@@ -1,6 +1,7 @@
 // Run a synthetic portal in a temporary Firefox profile. No school account or upstream traffic.
 const { spawn } = require("node:child_process");
 const { createServer } = require("node:http");
+const { WebSocketServer } = require("ws");
 const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
@@ -187,18 +188,31 @@ async function exercisePortal(themeFixture) {
     select.dispatchEvent(new Event("change"));
     complete();
     check(player.src === fortnite && retry.hidden, "Late completion or retry leaked into another game");
-    const chatLoaded = new Promise(resolve => player.addEventListener("load", resolve, { once: true }));
-    select.value = "chat";
-    select.dispatchEvent(new Event("change"));
-    await chatLoaded;
+    const joined = new Promise(resolve => {
+        function onRoom(event) {
+            if (event.source !== player.contentWindow || event.data?.type !== "sisedu-chat-room") return;
+            catalog.contentWindow.removeEventListener("message", onRoom);
+            resolve(event.data.room);
+        }
+        catalog.contentWindow.addEventListener("message", onRoom);
+    });
+    catalog.contentWindow.location.hash = "chat=B";
+    check(await joined === "B" && select.value === "chat", "Room link did not join chatroom B");
     const chat = player.contentWindow;
-    chat.receive({ data: JSON.stringify({ type: "joined", id: "Guest 1001", room: "A" }) });
+    const link = chat.document.querySelector("#room-link");
+    check(link.value === location.origin + "/games/#chat=B", "Wrong chatroom link");
+    Object.defineProperty(chat.navigator, "clipboard", { value: undefined });
+    chat.document.querySelector("#copy-room").click();
+    check(!link.hidden && link.selectionEnd === link.value.length, "Missing manual copy fallback");
     chat.receive({ data: JSON.stringify({ type: "file", kind: "text", id: "Guest 1002", data: "sample ✓" }) });
     const save = chat.document.querySelector('a[download="chat.txt"]');
     check(save?.protocol === "blob:", "Missing native TXT download");
     await settle();
     save.click();
     await new Promise(resolve => setTimeout(resolve, 1200));
+    chat.document.querySelector("#leave").click();
+    for (let i = 0; i < 50 && catalog.contentWindow.location.hash; i++) await settle();
+    check(!catalog.contentWindow.location.hash, "Leaving chat kept the old room link");
     catalog.remove();
 
     for (const piece of ["q", "r", "b", "n"]) {
@@ -265,6 +279,11 @@ async function run() {
         if (req.url === "/ok" || req.url.startsWith("/fail?")) server.emit("result", req.url);
         res.writeHead(404).end();
     });
+    const chat = new WebSocketServer({ server, path: "/games/chat/socket" });
+    chat.on("connection", socket => {
+        const room = socket.protocol.split(".")[1];
+        socket.send(JSON.stringify({ type: "joined", id: "Guest 1001", room }));
+    });
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     const origin = "http://localhost:" + server.address().port;
@@ -285,7 +304,7 @@ async function run() {
         ]);
         if (result !== "/ok") throw new Error(decodeURIComponent(result.slice(6)));
         if (readFileSync(join(profile, "chat.txt"), "utf8") !== "sample ✓") throw new Error("Incorrect TXT download");
-        console.log("Firefox TXT download, login, navigation, preferences, dark mode, game catalog layout and chess promotions passed");
+        console.log("Firefox chat links, TXT download, login, navigation, preferences, dark mode, game catalog layout and chess promotions passed");
     } finally {
         server.close();
         browser.kill();

@@ -114,7 +114,7 @@ async function loadBroadcast() {
         if (recorded) await replay(chess, update);
         else await watch(game, update);
     } catch {
-        status.textContent = "Game unavailable or disconnected. Select Restart to reconnect.";
+        status.textContent = "Couldn’t connect to Lichess. Select Restart to try again.";
     }
 }
 
@@ -131,7 +131,7 @@ async function loadPuzzle() {
         board.hidden = false;
         render();
     } catch {
-        status.textContent = "Couldn’t load the daily puzzle. Try Select Restart to reconnect.";
+        status.textContent = "Couldn’t load today’s puzzle. Select Restart to try again.";
     }
 }
 
@@ -155,7 +155,7 @@ function playChessMove(move) {
         const reply = solution.shift();
         chess.move({ from: reply.slice(0, 2), to: reply.slice(2, 4), promotion: reply[4] });
     }
-    feedback = solution.length ? "Correct! Keep going." : "Puzzle solved!";
+    feedback = solution.length ? "Correct. Find the next move." : "Puzzle solved!";
 }
 
 function botReply() {
