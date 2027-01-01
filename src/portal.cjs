@@ -1,7 +1,7 @@
 const configureEditorNavigation = require("./editor-navigation.cjs");
 
 const TARGET = "https://www.sisedu.org";
-const early = '<script src="/plus/early.js"></script>';
+const early = '<script src="/plus/early.js"></script><script src="/plus/themes.js" defer></script><script src="/plus/theme-catalog.js" defer></script>';
 const skin = '<link rel="stylesheet" href="/plus/skin.css"><script src="/plus/plus-settings.js" defer></script><script src="/plus/skin.js" defer></script>';
 
 function patchableType(type) {
@@ -36,7 +36,7 @@ function injectAssets(source) {
             start = token.lastIndex;
         } else if (tag === "/head") {
             const end = source.indexOf("<", match.index);
-            if (/\/plus\/(?:early\.js|plus-settings\.js|skin\.(?:js|css))\b/.test(source.slice(start, end))) return source;
+            if (/\/plus\/(?:early\.js|themes\.js|theme-catalog\.js|plus-settings\.js|skin\.(?:js|css))\b/.test(source.slice(start, end))) return source;
             return source.slice(0, start) + early + source.slice(start, end) + skin + source.slice(end);
         } else if (["script", "style", "title", "noscript"].includes(tag)) {
             // A script or title can contain a literal </head>.

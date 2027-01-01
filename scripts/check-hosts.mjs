@@ -24,7 +24,7 @@ const env = {
 
 async function check(get) {
     assert.deepEqual(await (await get("/health")).json(), { status: "ok" });
-    for (const path of ["/plus/skin.js", "/plus/plus-settings.js", "/plus/early.js", "/plus/skin.css"]) {
+    for (const path of ["/plus/themes.js", "/plus/theme-catalog.js", "/plus/skin.js", "/plus/plus-settings.js", "/plus/early.js", "/plus/skin.css"]) {
         const response = await get(path);
         assert.equal(response.status, 200, path);
         assert.equal(await response.text(), readFileSync("public" + path.slice(5), "utf8"));

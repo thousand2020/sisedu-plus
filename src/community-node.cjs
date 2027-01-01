@@ -1,9 +1,63 @@
 const { createInboxStore } = require("./inbox-store.cjs");
-const { timingSafeEqual } = require("node:crypto");
+const { timingSafeEqual, createHmac } = require("node:crypto");
 const { WebSocketServer } = require("ws");
 const history = require("./chat-history.cjs");
 const chat = require("./chat.cjs");
 const feedback = require("./feedback.cjs");
+
+const themes = require("./theme-catalog.cjs");
+const { publicOrigin } = require("./stream-node.cjs");
+
+const marketplace = "https://sisedu-plus.thousandguy.fyi";
+
+async function forwardThemes(method, id, input, source, key, send) {
+    const url = new URL(themes.path, marketplace);
+    if (id) url.searchParams.set("id", id);
+    const headers = { Accept: "application/json" };
+    if (method === "POST") {
+        if (!key || key.length < 32) throw new Error("Missing relay key");
+        headers.Origin = marketplace;
+        headers["Content-Type"] = "application/json";
+        headers.Authorization = "Bearer " + key;
+        headers["X-Theme-Visitor"] = createHmac("sha256", key).update(source).digest("hex");
+    }
+    const response = await send(url, {
+        method, headers, redirect: "error", signal: AbortSignal.timeout(10000),
+        body: method === "POST" ? JSON.stringify(input) : undefined,
+    });
+    if (response.headers.get("content-type")?.split(";")[0] !== "application/json") {
+        throw new Error("Unexpected catalog response");
+    }
+    return response;
+}
+
+function themeHandler(filename, key, send = fetch) {
+    let handle;
+    return async (req, res) => {
+        if (!themes.permitted(req.method, req.get("origin"), publicOrigin(req), req.get("content-type"))) {
+            return res.sendStatus(403);
+        }
+        const source = req.get("x-forwarded-for")?.split(",").at(-1).trim() || req.ip;
+        const id = new URL(req.originalUrl, publicOrigin(req)).searchParams.get("id");
+        res.set("Cache-Control", "no-store").set("X-Content-Type-Options", "nosniff");
+        try {
+            let result;
+            if (key || req.hostname === "sisedu-plus.onrender.com") {
+                result = await forwardThemes(req.method, id, req.body, source, key, send);
+            } else {
+                if (!handle) {
+                    const { DatabaseSync } = require("node:sqlite");
+                    const db = new DatabaseSync(filename);
+                    handle = themes.catalog((query, ...args) => db.prepare(query).all(...args));
+                }
+                result = await handle(req.method, id, req.body, source);
+            }
+            res.status(result.status).type("json").send(await result.text());
+        } catch {
+            res.status(503).json({ error: "The theme catalog is unavailable. Try again later." });
+        }
+    };
+}
 
 const cooldowns = new Map();
 const store = createInboxStore(__dirname + "/../.feedback.json");
@@ -79,4 +133,4 @@ function upgrade(req, socket, head) {
     });
 }
 
-module.exports = { inbox, upgrade };
+module.exports = { inbox, upgrade, themeHandler };

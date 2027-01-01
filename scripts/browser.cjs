@@ -33,7 +33,7 @@ async function exercisePromotion(piece, name) {
     }
 }
 
-async function exercisePortal(themeFixture) {
+async function exercisePortal(themeFixture, fixtureDigits) {
     const check = (condition, message) => {
         if (!condition) throw new Error(message);
     };
@@ -56,7 +56,35 @@ async function exercisePortal(themeFixture) {
     const style = selector => getComputedStyle(sample.querySelector(selector));
     check(style(".lesson").backgroundColor === "rgb(255, 255, 255)", "Light timetable changed");
     check(style(".class-context").backgroundImage.includes("255, 255, 255"), "Light banner changed");
+    const dialogRoot = () => document.querySelector("#plus-display-confirm")?.shadowRoot;
+    const respond = id => {
+        const root = dialogRoot();
+        check(root?.querySelector("dialog")?.open, "Missing display confirmation");
+        root.getElementById(id).click();
+        check(!dialogRoot(), "Display dialog stayed open");
+    };
+    const scale = document.querySelector("#plus-ui-scale");
+    const setScale = value => {
+        scale.value = value;
+        scale.dispatchEvent(new Event("change"));
+    };
+    setScale(400);
+    check(document.documentElement.style.fontSize === "400%" &&
+        getComputedStyle(dialogRoot().querySelector("dialog")).fontSize === "14px", "Dialog scaled with page");
+    respond("revert");
+    check(scale.value === "100" && !document.documentElement.style.fontSize, "Scale didn't revert");
+    setScale(125);
+    respond("keep");
+    document.querySelector(".plus-scale button").click();
+    respond("keep");
+    check(localStorage.getItem("sisedu-plus:ui-scale") === "100", "Reset did not persist");
     document.querySelector("[data-preference=dark]").click();
+    check(!localStorage.getItem("sisedu-plus:dark"), "Dark mode saved before confirmation");
+    check(dialogRoot().getElementById("timer").textContent.includes("15"), "Missing countdown");
+    await new Promise(resolve => setTimeout(resolve, 15500));
+    check(!dialogRoot() && !document.documentElement.classList.contains("plus-dark"), "Dark mode timed out incorrectly");
+    document.querySelector("[data-preference=dark]").click();
+    respond("keep");
     check(document.documentElement.classList.contains("plus-dark"), "Dark mode toggle failed");
     for (const selector of [".ca-panel", ".class-context", ".pinned", ".preview-toolbar",
         ".timetable-paper", ".lesson", ".timeline-card"]) {
@@ -69,7 +97,84 @@ async function exercisePortal(themeFixture) {
     for (const selector of [".empty-cell", ".via-white"]) {
         check(!style(selector).backgroundImage.includes("255, 255, 255"), "White gradient " + selector);
     }
+    const theme = selector => document.querySelector(".plus-themes " + selector);
+    const clickTheme = action => theme('[data-action="' + action + '"]').click();
+    theme("summary").click();
+    const waitFor = async (predicate, message) => {
+        for (let i = 0; i < 100 && !predicate(); i++) await new Promise(resolve => setTimeout(resolve, 40));
+        check(predicate(), message);
+    };
+    const share = theme(".plus-theme-publish");
+    const library = theme(".plus-theme-library");
+    const sharedStatus = share.querySelector("output");
+    share.open = true;
+    await waitFor(() => share.querySelector("img").naturalWidth === 160 && share.querySelector("audio").readyState >= 1,
+        "Missing image or audio code");
+    share.querySelector("input").value = fixtureDigits;
+    clickTheme("publish");
+    await waitFor(() => sharedStatus.textContent.startsWith("Published"), "Theme upload failed");
+    library.open = true;
+    const rows = () => theme(".plus-theme-list").children;
+    await waitFor(() => rows().length === 4, "Published theme missing");
+    library.querySelector("input").value = "mint";
+    library.querySelector("input").dispatchEvent(new Event("input"));
+    check(rows().length === 2, "Catalog search failed");
+    rows()[1].querySelector("button").click();
+    await waitFor(() => !library.open, "Shared theme did not open for review");
+    check(!dialogRoot() && !localStorage.getItem("sisedu-plus:themes"), "Shared CSS applied without consent");
+    library.open = true;
+    const confirmBefore = window.confirm;
+    window.confirm = () => true;
+    rows()[1].querySelector("button:last-child").click();
+    window.confirm = confirmBefore;
+    await waitFor(() => rows().length === 1, "Unpublish failed");
+    library.open = share.open = false;
+    const starter = theme("textarea").value;
+    for (const invalid of ["@import 'file.css'; body { color: red }", "a {background: URL(pic.png)}",
+        "a {background: image-set('pic.png' 1x)}", "a {background: u\\72l(pic.png)}"]) {
+        theme("textarea").value = invalid;
+        clickTheme("save");
+        check(theme(".plus-theme-status").textContent.includes("local CSS"), "Accepted a resource reference");
+    }
+    theme("textarea").value = starter;
+    clickTheme("save");
+    check(style(".lesson").backgroundColor === "rgb(25, 53, 49)", "Theme preview missing");
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    check(style(".lesson").backgroundColor === "rgb(27, 37, 53)", "Preview did not revert");
+    clickTheme("save");
+    respond("keep");
+    check(style(".lesson").backgroundColor === "rgb(25, 53, 49)", "Theme not applied");
+    const transfer = new DataTransfer();
+    const custom = "/* @name Plum */\n:root { --test-theme: plum; }";
+    transfer.items.add(new File([custom], "import.theme.css", { type: "text/css" }));
+    const input = theme('[type="file"]');
+    input.files = transfer.files;
+    await input.onchange();
+    const token = (doc = document) => getComputedStyle(doc.documentElement).getPropertyValue("--test-theme").trim();
+    check(!token() && theme('[type="text"]').value === "Plum", "CSS import should open a draft");
+    const click = HTMLAnchorElement.prototype.click;
+    let exported;
+    HTMLAnchorElement.prototype.click = function () { exported = this; };
+    try {
+        clickTheme("export");
+    } finally {
+        HTMLAnchorElement.prototype.click = click;
+    }
+    check(exported.download === "Plum.theme.css" && await (await fetch(exported.href)).text() === custom,
+        "Export changed the theme");
+    clickTheme("save");
+    respond("keep");
+    check(token() === "plum" && style(".lesson").backgroundColor === "rgb(25, 53, 49)", "Theme stacking failed");
+    theme('[type="checkbox"]').click();
+    clickTheme("save");
+    respond("keep");
+    check(!token(), "Disabled theme still active");
+    theme('[type="checkbox"]').click();
+    clickTheme("save");
+    respond("keep");
     sample.remove();
+    await visit("/login");
+    check(!token(), "Custom CSS leaked onto login");
     await visit("/student");
     check(!document.querySelector(".plus-settings-panel, .plus-settings-group"), "Settings leaked across routes");
     const control = document.createElement("button");
@@ -86,6 +191,20 @@ async function exercisePortal(themeFixture) {
     const loaded = new Promise(resolve => catalog.addEventListener("load", resolve, { once: true }));
     document.body.append(catalog);
     await loaded;
+    check(token() === "plum" && token(catalog.contentDocument) === "plum", "Saved theme missing after navigation");
+    const safe = document.createElement("iframe");
+    safe.src = "/settings?sisedu-plus=1&themes=off";
+    const ready = new Promise(resolve => safe.onload = resolve);
+    document.body.append(safe);
+    await ready;
+    await settle();
+    check(!token(safe.contentDocument) && safe.contentDocument.querySelector(".plus-themes")?.open,
+        "Recovery link did not open unthemed settings");
+    safe.remove();
+    clickTheme("disable");
+    respond("keep");
+    await settle();
+    check(!token() && !token(catalog.contentDocument), "Disable all missed the catalog");
     const results = catalog.contentDocument.querySelector("#game-results");
     check(results.childElementCount > 200, "Game catalog did not load");
     for (const [width, height] of [[412, 660], [320, 520], [640, 320], [800, 600]]) {
@@ -238,7 +357,7 @@ async function exercisePortal(themeFixture) {
 async function run() {
     const themeFixture = readFileSync("test/fixtures/dark-mode.html", "utf8");
     const html = readFileSync("test/fixtures/login.html", "utf8");
-    const assets = new Map(["early.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
+    const assets = new Map(["early.js", "themes.js", "theme-catalog.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
         ["/plus/" + name, readFileSync("public/" + name)]));
     for (const file of ["catalog.css", "catalog.js", "player-config.js",
         "chat/chat.css", "chat/chat.js", "chat/attachments.js", "chat/protocol.js", "game-menu.js", "chogan/catalog.js", "chogan-saves.js", "fit-player.js", "youtube.js",
@@ -246,7 +365,14 @@ async function run() {
         assets.set("/games/" + file, readFileSync("public/games/" + file));
     }
     const board = readFileSync("public/games/board/index.html", "utf8");
+    const express = require("express");
+    const catalog = express();
+    const captcha = require("../src/theme-captcha.cjs");
+    const fixture = captcha.generate();
+    captcha.generate = () => fixture;
+    catalog.all("/plus/themes", express.json(), require("../src/community-node.cjs").themeHandler(":memory:"));
     const server = createServer((req, res) => {
+        if (req.url.startsWith("/plus/themes?") || req.url === "/plus/themes") return catalog(req, res);
         const piece = req.url.match(/^\/games\/board\/\?piece=([qrbn])$/)?.[1];
         if (piece) {
             const name = { q: "queen", r: "rook", b: "bishop", n: "knight" }[piece];
@@ -266,9 +392,13 @@ async function run() {
             res.setHeader("Content-Type", "text/html");
             return res.end(readFileSync("public/games/index.html"));
         }
+        if (req.url === "/settings?sisedu-plus=1&themes=off") {
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            return res.end(patchBody(html, "text/html", origin));
+        }
         if (req.url === "/login") {
             res.setHeader("Content-Type", "text/html; charset=utf-8");
-            const script = `<script>onload = () => (${exercisePortal})(${JSON.stringify(themeFixture)}).then(() => fetch("/ok"),
+            const script = `<script>onload = () => (${exercisePortal})(${JSON.stringify(themeFixture)}, ${JSON.stringify(fixture.answer)}).then(() => fetch("/ok"),
                 error => fetch("/fail?" + encodeURIComponent(error.message)))</script>`;
             return res.end(patchBody(html.replace("</body>", script + "</body>"), "text/html", origin));
         }
@@ -300,12 +430,12 @@ async function run() {
     const closed = new Promise(resolve => browser.once("close", resolve));
     try {
         const [result] = await Promise.race([
-            once(server, "result", { signal: AbortSignal.timeout(30000) }),
+            once(server, "result", { signal: AbortSignal.timeout(50000) }),
             once(browser, "exit").then(() => { throw new Error("Firefox exited before checks completed"); }),
         ]);
         if (result !== "/ok") throw new Error(decodeURIComponent(result.slice(6)));
         if (readFileSync(join(profile, "chat.txt"), "utf8") !== "sample ✓") throw new Error("Incorrect TXT download");
-        console.log("Firefox chat links, TXT download, login, navigation, preferences, dark mode, game catalog layout and chess promotions passed");
+        console.log("Firefox chat links, TXT download, login, navigation, preferences, theme publishing, dark mode, game catalog layout and chess promotions passed");
     } finally {
         server.close();
         browser.kill();

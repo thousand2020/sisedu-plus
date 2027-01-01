@@ -4,6 +4,91 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
     const notificationSettingsLinks = 'a[href="/settings/notifications"], a[href="/settings/notifications/"]';
     const settingsOverviewRoute = /^\/settings\/?$/;
 
+    // Keep preview values out of storage until the user accepts them.
+    // A shadow root keeps theme selectors off the dialog and its controls.
+    function confirmDisplay(preview, keep, revert) {
+        preferences.cancelDisplay?.();
+        const host = document.createElement("div");
+        host.id = "plus-display-confirm";
+        const shadow = host.attachShadow({ mode: "open" });
+        shadow.innerHTML = `
+            <style>
+                :host { all: initial !important; display: block !important; }
+                dialog {
+                    position: fixed; inset: 0; margin: auto; box-sizing: border-box;
+                    width: min(360px, 94vw); max-width: 94vw; max-height: 94dvh;
+                    padding: 16px; background: #17222e; color: #f1f5f9;
+                    border: 1px solid #556579; border-radius: 10px;
+                    box-shadow: 0 10px 36px #0005; font: 14px/1.45 system-ui, sans-serif;
+                    text-align: left; visibility: visible; color-scheme: dark;
+                }
+                dialog::backdrop { background: #0002; }
+                h2 { margin: 0 0 4px; font: 600 18px/1.3 system-ui, sans-serif; }
+                div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+                button {
+                    font: inherit; font-weight: 600; padding: 8px 16px; min-height: 42px;
+                    color: inherit; background: #263545; border: 1px solid #64748b;
+                    border-radius: 6px; cursor: pointer;
+                }
+                button:hover { background: #35475a; }
+                button:focus-visible { outline: 2px solid #ffba88; outline-offset: 2px; }
+            </style>
+            <dialog aria-labelledby="question" aria-describedby="timer">
+                <h2 id="question">Keep display changes?</h2>
+                <span id="timer"></span>
+                <div>
+                    <button type="button" id="keep">✓ Keep</button>
+                    <button type="button" id="revert" autofocus>↶ Revert</button>
+                </div>
+            </dialog>`;
+        const dialog = shadow.querySelector("dialog");
+        const timer = shadow.getElementById("timer");
+        const deadline = Date.now() + 15000;
+        let interval;
+        function finish(accepted) {
+            if (preferences.cancelDisplay !== cancel) return;
+            delete preferences.cancelDisplay;
+            clearInterval(interval);
+            window.removeEventListener("pagehide", cancel);
+            window.removeEventListener("keydown", escape, true);
+            dialog.close();
+            host.remove();
+            if (accepted && Date.now() < deadline) keep();
+            else revert();
+        }
+        function cancel() {
+            finish(false);
+        }
+        function escape(event) {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                cancel();
+            }
+        }
+        function update() {
+            const seconds = Math.ceil((deadline - Date.now()) / 1000);
+            if (seconds <= 0) return cancel();
+            timer.textContent = "Reverting in " + seconds + (seconds === 1 ? " second." : " seconds.");
+        }
+        preferences.cancelDisplay = cancel;
+        shadow.getElementById("keep").onclick = () => finish(true);
+        shadow.getElementById("revert").onclick = cancel;
+        dialog.oncancel = cancel;
+        window.addEventListener("pagehide", cancel);
+        window.addEventListener("keydown", escape, true);
+        document.documentElement.append(host);
+        update();
+        interval = setInterval(update, 1000);
+        try {
+            dialog.showModal();
+            preview();
+        } catch {
+            cancel();
+        }
+    }
+
+    preferences.confirmDisplay = confirmDisplay;
+
     function plusSettingsIcon(badge) {
         const classes = badge ? "plus-settings-icon bg-orange-100 text-orange-500" : "plus-settings-icon";
         return `<span class="${classes}" aria-hidden="true"></span>`;
@@ -110,6 +195,7 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
         });
         if (existingPane === pane && existingPanel?.parentElement === pane) return;
 
+        if (existingPanel) preferences.cancelDisplay?.();
         existingPane?.classList.remove("plus-settings-pane-active");
         existingPanel?.remove();
         if (!pane) return;
@@ -135,6 +221,49 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
                     <input id="plus-ui-scale" type="range" min="25" max="400" step="5" value="100">
                 </div>
             </section>
+            <details class="plus-themes plus-settings-section" hidden>
+                <summary>Themes</summary>
+                <div class="plus-theme-editor">
+                    <p>Style the portal and games catalog with CSS. Only use files you trust. A theme can hide or change controls.</p>
+                    <details class="plus-theme-library">
+                        <summary>Theme catalog</summary>
+                        <label>Find a theme<input type="search" autocomplete="off"></label>
+                        <div class="plus-theme-list"></div>
+                        <button type="button" data-action="reload">Refresh catalog</button>
+                        <output role="status"></output>
+                    </details>
+                    <div class="plus-theme-actions">
+                        <select aria-label="Saved themes"></select>
+                        <button type="button" data-action="new">New</button>
+                        <button type="button" data-action="import">Import CSS</button>
+                        <input type="file" accept=".css,text/css" hidden>
+                    </div>
+                    <label>Theme name<input type="text" maxlength="60" autocomplete="off"></label>
+                    <label>CSS<textarea rows="10" spellcheck="false" autocapitalize="off" autocomplete="off"
+                        maxlength="65536" placeholder="body { font-family: system-ui, sans-serif; }"></textarea></label>
+                    <label class="plus-settings-toggle">Use this theme<input type="checkbox" role="switch"></label>
+                    <div class="plus-theme-actions">
+                        <button type="button" data-action="save">Apply theme</button>
+                        <button type="button" data-action="export">Export CSS</button>
+                        <button type="button" data-action="delete">Delete</button>
+                    </div>
+                    <output class="plus-theme-status" role="status"></output>
+                    <details class="plus-theme-publish">
+                        <summary>Share this theme</summary>
+                        <p>Anyone can read the name and CSS in the editor above. Remove personal details and only share work you can publish.</p>
+                        <img width="160" height="52" alt="Five-digit code. Play the audio below to hear it.">
+                        <audio controls aria-label="Listen to the code"></audio>
+                        <label>Enter the five digits<input type="text" inputmode="numeric" autocomplete="off" maxlength="5"></label>
+                        <div class="plus-theme-actions">
+                            <button type="button" data-action="publish" disabled>Publish to catalog</button>
+                            <button type="button" data-action="code">New code</button>
+                        </div>
+                        <output role="status"></output>
+                    </details>
+                    <small>Saved in this browser. For a clean start, <a href="/settings?sisedu-plus=1&amp;themes=off" data-sveltekit-reload>open settings without themes</a>.</small>
+                    <button type="button" data-action="disable">Turn off all themes</button>
+                </div>
+            </details>
             <section class="plus-settings-section" aria-labelledby="plus-editor-settings-heading">
                 <h2 id="plus-editor-settings-heading">Editor Settings</h2>
                 <label class="plus-settings-toggle">
@@ -164,6 +293,7 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
                     <span role="status"></span>
                 </form>
             </details>`;
+        preferences.themes?.mount(panel.querySelector(".plus-themes"));
         panel.querySelector(".plus-feedback form").addEventListener("submit", sendFeedback);
         const slider = panel.querySelector("#plus-ui-scale");
         slider.addEventListener("input", () => preferences.updateScaleLabel(slider));

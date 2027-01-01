@@ -1,5 +1,6 @@
 import history from "./chat-history.cjs";
 import chat from "./chat.cjs";
+import themes from "./theme-catalog.cjs";
 import feedback from "./feedback.cjs";
 
 function object(env, name) {
@@ -19,6 +20,25 @@ export async function routeCommunity(req, env) {
         });
     }
     const type = req.headers.get("Content-Type");
+    if (pathname === themes.path) {
+        if (!themes.permitted(req.method, req.headers.get("Origin"), origin, type)) return new Response(null, { status: 403 });
+        const length = Number(req.headers.get("Content-Length"));
+        if (req.method === "POST" && (!length || length > themes.maxBytes)) return new Response(null, { status: 413 });
+        let source = req.headers.get("CF-Connecting-IP") || "local";
+        if (req.headers.has("X-Theme-Visitor")) {
+            const visitor = req.headers.get("X-Theme-Visitor");
+            if (!/^[a-f0-9]{64}$/.test(visitor) || !feedback.authorized(req.headers.get("Authorization"),
+                env.THEME_RELAY_KEY, (a, b) => crypto.subtle.timingSafeEqual(a, b))) {
+                return new Response(null, { status: 403 });
+            }
+            source = "render:" + visitor;
+        }
+        return object(env, "theme-catalog").fetch(req.url, {
+            method: req.method,
+            body: req.method === "POST" ? await req.text() : undefined,
+            headers: { "X-Source": source },
+        });
+    }
     if (!feedback.permitted(req.method, req.headers.get("Origin"), origin, type)) return new Response(null, { status: 403 });
     if (req.method !== "POST" && !feedback.authorized(req.headers.get("Authorization"), env.FEEDBACK_TOKEN,
         (a, b) => crypto.subtle.timingSafeEqual(a, b))) return new Response(null, { status: 403 });
@@ -46,6 +66,12 @@ export class Community {
 
     async fetch(req) {
         if (req.headers.get("Upgrade") === "websocket") return this.acceptChat(req);
+        const url = new URL(req.url);
+        if (url.pathname === themes.path) {
+            this.catalog ??= themes.catalog((query, ...args) => this.ctx.storage.sql.exec(query, ...args).toArray());
+            const input = req.method === "POST" ? await req.json().catch(() => null) : null;
+            return this.catalog(req.method, url.searchParams.get("id"), input, req.headers.get("X-Source"));
+        }
         return this.inbox(req);
     }
 

@@ -23,6 +23,42 @@
 
 If the main site on Cloudflare is unavailable, try the [Render fallback](https://sisedu-plus.onrender.com). Sign-in sessions and game rooms are separate on each host.
 
+## Themes
+
+Open **Settings → Sisedu Plus settings → Themes**. Try the Mint example, write your own CSS, or import a `.css` file. Import opens a draft so you can read it first. Choose **Apply theme** to try it.
+
+When you change dark mode, UI scale or an active theme, choose **Keep** within 15 seconds. **Revert** and **Escape** restore the previous display immediately. If a saved theme hides the controls, [open settings with themes off](https://sisedu-plus.thousandguy.fyi/settings?sisedu-plus=1&themes=off) and choose **Turn off all themes**. This keeps your files.
+
+Themes apply to the portal and the games catalog. Login and password pages skip them. Individual games have their own styles. You can enable several themes at once. The browser loads them in the order you added them. To turn one off, select it, clear **Use this theme** and click **Apply theme**.
+
+**Export CSS** downloads the current draft as a `.theme.css` file. Keep it with your dotfiles or import it in another browser. Themes live in local storage for this browser profile and host. Clearing site data removes them.
+
+For example, save this as `violet.theme.css`. The first rule changes the portal’s dark palette. The second changes the game cards in both modes.
+
+```css
+/* @name Violet */
+:root.plus-dark {
+    --plus-page: #171326;
+    --plus-surface: #28203c;
+    --plus-accent: #d6bcff;
+}
+
+#game-results button {
+    border-radius: 1rem;
+    border-color: #9773c9;
+}
+```
+
+Only use CSS you trust. A theme can hide controls or change what a page appears to say. Each file can contain up to 65,536 characters. The editor blocks imports, resource functions such as `url()`, font downloads and CSS escapes. Themes written for Discord use different selectors.
+
+### Share a theme
+
+Under **Themes**, open **Theme catalog** to search built-in and community themes. Choose **Review CSS** to open a copy in the editor. Reading a theme leaves your current display alone.
+
+To publish, write or import your CSS, then open **Share this theme**. Check the name and CSS for personal information, including comments. Enter the five digits from the image or audio and choose **Publish to catalog**. Both the name and CSS become public. Each code works once and expires after three minutes. The site generates and checks the code itself.
+
+The primary site and Render share one public catalog. Drafts and unpublish keys stay on the site you used. To remove your upload, open the catalog on that site in the same browser profile and choose **Unpublish**. Clearing site data removes your unpublish key. Removing an upload leaves other people’s saved copies intact.
+
 ## Browser verification
 
 When [Techaro Anubis](integrations/anubis/README.md) is enabled, new visitors complete an automatic JavaScript check before opening the portal or games catalog. A signed browser cookie lasts four hours from the last recorded activity. Activity updates are limited to once every five minutes. An idle tab does not keep the visit alive. After expiry, the next page navigation can ask for verification again. This does not log you out of school.

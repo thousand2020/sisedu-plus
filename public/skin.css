@@ -888,23 +888,25 @@ html.plus-dark .student-dashboard .period-card-button:hover {
     background: #1d4fae;
 }
 
-.plus-feedback summary {
+.plus-themes summary, .plus-feedback summary {
     cursor: pointer;
     text-decoration: underline;
     text-underline-offset: .2em;
 }
 
+.plus-theme-editor, .plus-theme-editor label:not(.plus-settings-toggle),
 .plus-feedback form, .plus-feedback label {
     display: grid;
     gap: .6rem;
     min-width: 0;
 }
 
-.plus-feedback form {
+.plus-theme-editor, .plus-feedback form {
     margin-top: 1rem;
     gap: 1rem;
 }
 
+.plus-theme-editor :is(textarea, select, button, input[type="text"]),
 .plus-feedback :is(textarea, select, button) {
     color: inherit;
     font: inherit;
@@ -915,7 +917,7 @@ html.plus-dark .student-dashboard .period-card-button:hover {
     background: transparent;
 }
 
-.plus-feedback button {
+.plus-theme-editor button, .plus-feedback button {
     justify-self: start;
     cursor: pointer;
     font-weight: 600;
@@ -924,4 +926,97 @@ html.plus-dark .student-dashboard .period-card-button:hover {
 .plus-feedback button:disabled {
     opacity: .6;
     cursor: wait;
+}
+
+.plus-theme-editor {
+    grid-template-columns: minmax(0, 1fr);
+    font-size: .875rem;
+}
+
+.plus-theme-editor :is(textarea, select, button, input[type="text"]) {
+    border-color: var(--plus-line, #cbd5e1);
+    max-width: 100%;
+}
+
+.plus-theme-editor textarea {
+    font: .875rem/1.5 ui-monospace, monospace;
+    resize: vertical;
+    tab-size: 4;
+    background: var(--plus-page, #f8fafc);
+}
+
+.plus-theme-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.plus-theme-actions select {
+    flex: 1 1 12rem;
+}
+
+.plus-theme-actions [data-action="save"] {
+    background: #9a3412;
+    color: white;
+    padding-inline: 1.25rem;
+}
+
+.plus-theme-editor a {
+    text-decoration: underline;
+}
+
+.plus-theme-editor button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.plus-theme-library, .plus-theme-publish {
+    border: 1px solid var(--plus-line, #cbd5e1);
+    border-radius: .75rem;
+    padding: .85rem;
+}
+
+.plus-theme-editor details > * + * {
+    margin-top: .75rem;
+}
+
+.plus-theme-editor :is(input[type="search"], audio) {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+}
+
+.plus-theme-editor input[type="search"] {
+    border: 1px solid var(--plus-line, #cbd5e1);
+    background: transparent;
+    color: inherit;
+    border-radius: .5rem;
+    padding: .6rem;
+}
+
+.plus-theme-list {
+    max-height: 22rem;
+    overflow: auto;
+}
+
+.plus-theme-list > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-block: .5rem;
+    border-bottom: 1px solid var(--plus-line, #cbd5e1);
+}
+
+.plus-theme-list span {
+    flex: 1 1 8rem;
+    overflow-wrap: anywhere;
+}
+
+.plus-theme-editor :is(small, output, audio, img) {
+    display: block;
+}
+
+.plus-theme-editor output:empty, .plus-theme-publish :is(img, audio):not([src]) {
+    display: none;
 }

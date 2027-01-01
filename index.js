@@ -37,6 +37,10 @@ app.use(async (req, res, next) => {
     next();
 });
 
+const themes = require("./src/theme-catalog.cjs");
+app.all(themes.path, express.json({ limit: themes.maxBytes }),
+    community.themeHandler(process.env.THEME_DB || __dirname + "/.themes.sqlite", process.env.THEME_RELAY_KEY));
+
 app.all("/plus/feedback", express.json({ limit: 10000 }), community.inbox(process.env.FEEDBACK_TOKEN || localEnv.FEEDBACK_TOKEN));
 
 app.get("/games/youtube/browse", async (req, res) => {

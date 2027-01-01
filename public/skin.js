@@ -29,6 +29,7 @@ function updateEditorWarnings() {
 
 function updatePortalPage() {
     const path = location.pathname;
+    if (path !== previousPath) preferences.themes?.refresh();
     if (/^\/login\/?$/.test(path)) {
         hideGoogleLogin();
     }
@@ -216,6 +217,22 @@ document.addEventListener("change", (event) => {
 });
 
 function savePreference(name, value) {
+    if (name === "dark" || name === "ui-scale") {
+        const dark = value === "on";
+        const scale = Number(value);
+        const isDark = name === "dark";
+        if (isDark ? preferences.enabled("dark") === dark : preferences.readScale() === scale) return;
+        preferences.confirmDisplay(
+            () => preferences.refresh(isDark ? { dark } : { scale }),
+            () => storePreference(name, value),
+            () => preferences.refresh()
+        );
+        return;
+    }
+    storePreference(name, value);
+}
+
+function storePreference(name, value) {
     try {
         localStorage.setItem("sisedu-plus:" + name, value);
     } catch {

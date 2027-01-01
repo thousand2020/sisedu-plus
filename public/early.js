@@ -68,11 +68,10 @@
         resizeFrame = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
     }
 
-    function refresh() {
+    function refresh({ scale = readScale(), dark = enabled("dark") } = {}) {
         const root = document.documentElement;
         // Game frames manage their own layout independently of portal controls.
         if (window === window.top) {
-            const scale = readScale();
             applyScale(scale);
             const slider = document.getElementById("plus-ui-scale");
             if (slider) {
@@ -80,17 +79,21 @@
                 updateScaleLabel(slider);
             }
         }
-        const dark = enabled("dark");
         root.classList.toggle("plus-dark", dark);
         root.dataset.theme = dark ? "dark" : "light";
         root.classList.toggle("plus-hide-unsaved", !enabled("warnings"));
         document.querySelectorAll(".plus-settings-panel input[data-preference]").forEach((input) => {
-            input.checked = enabled(input.dataset.preference);
+            input.checked = input.dataset.preference === "dark" ? dark : enabled(input.dataset.preference);
         });
     }
 
-    window.siseduPlus = { enabled, refresh, updateScaleLabel, editorRoute };
-    window.addEventListener("storage", refresh);
-    window.addEventListener("pageshow", refresh);
+    window.siseduPlus = { enabled, refresh, readScale, updateScaleLabel, editorRoute };
+    const preferenceKeys = new Set([...Object.keys(defaults), "ui-scale"].map(name => "sisedu-plus:" + name));
+    window.addEventListener("storage", event => {
+        if (event.key !== null && !preferenceKeys.has(event.key)) return;
+        window.siseduPlus.cancelDisplay?.();
+        refresh();
+    });
+    window.addEventListener("pageshow", () => refresh());
     refresh();
 })();

@@ -124,3 +124,11 @@ The Worker writes no chat, moves, or race logs to storage. Hibernating rooms inc
 ### Keep Jinxed guest sessions isolated
 
 The relay in `src/jinxed.cjs` serves the publisher’s live player at `/games/jinxed/`. Both hosts use an opaque sandbox and forward only guest routes to fixed destinations. Keep the frame isolated from portal cookies. Room responses, WebSocket protocols, and upstream URLs can contain guest reconnect tokens. Keep them out of logs.
+
+## Theme catalog
+
+Cloudflare stores the catalog in the existing Community Durable Object under the name `theme-catalog`. Render forwards catalog requests to the primary Worker. Set the same random `THEME_RELAY_KEY` (at least 32 characters) as a Worker secret and a Render environment variable. The relay sends a keyed visitor identifier for upload limits and strips portal cookies. It returns an error if the Worker is unavailable. Local Express uses `.themes.sqlite` or `THEME_DB` when the key is unset. The tables are created on first use.
+
+The upload check runs locally without API keys. Each challenge allows one attempt in three minutes. Each network address can request 20 codes in three minutes and publish once every 30 seconds. The next challenge request clears expired records, including address hashes. The catalog holds up to 500 themes.
+
+Run `node --test test/theme-catalog.test.mjs` for the Worker routing and SQLite tests. Run `npm run test:browser` for the Firefox upload, search, review and removal flow. The audio samples are bundled. To regenerate them, install eSpeak NG and FFmpeg and run `node scripts/theme-voices.cjs`.
