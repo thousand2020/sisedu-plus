@@ -106,7 +106,7 @@ test("Render publishes, reads and removes from the Worker catalog without sharin
     crypto.subtle.timingSafeEqual = timingSafeEqual;
     t.after(() => { delete crypto.subtle.timingSafeEqual; });
     const relay = themeHandler(":memory:", env.THEME_RELAY_KEY, (url, init) => {
-        assert.equal(url.origin, "https://sisedu-plus.thousandguy.fyi");
+        assert.equal(url.origin, "https://sisedu-plus.thousand-ccd.workers.dev");
         assert.equal(init.redirect, "error");
         assert.equal(init.headers.Cookie, undefined);
         if (init.body) init.headers["Content-Length"] = String(Buffer.byteLength(init.body));

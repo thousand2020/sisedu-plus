@@ -8,12 +8,12 @@ const feedback = require("./feedback.cjs");
 const themes = require("./theme-catalog.cjs");
 const { publicOrigin } = require("./stream-node.cjs");
 
-const marketplace = "https://sisedu-plus.thousandguy.fyi";
+const marketplace = "https://sisedu-plus.thousand-ccd.workers.dev";
 
 async function forwardThemes(method, id, input, source, key, send) {
     const url = new URL(themes.path, marketplace);
     if (id) url.searchParams.set("id", id);
-    const headers = { Accept: "application/json" };
+    const headers = { Accept: "application/json", "User-Agent": "SiseduPlus-ThemeRelay/1.0" };
     if (method === "POST") {
         if (!key || key.length < 32) throw new Error("Missing relay key");
         headers.Origin = marketplace;
@@ -26,7 +26,7 @@ async function forwardThemes(method, id, input, source, key, send) {
         body: method === "POST" ? JSON.stringify(input) : undefined,
     });
     if (response.headers.get("content-type")?.split(";")[0] !== "application/json") {
-        throw new Error("Unexpected catalog response");
+        throw new Error("Unexpected catalog response", { cause: { code: "HTTP_" + response.status } });
     }
     return response;
 }
@@ -53,7 +53,9 @@ function themeHandler(filename, key, send = fetch) {
                 result = await handle(req.method, id, req.body, source);
             }
             res.status(result.status).type("json").send(await result.text());
-        } catch {
+        } catch (error) {
+            const code = error.cause?.code || error.code || error.name;
+            if (/^[A-Za-z0-9_]{1,40}$/.test(code)) res.set("X-Catalog-Error", code);
             res.status(503).json({ error: "The theme catalog is unavailable. Try again later." });
         }
     };
