@@ -25,18 +25,26 @@ If the main site on Cloudflare is unavailable, try the [Render fallback](https:/
 
 ## Themes
 
-Open **Settings → Sisedu Plus settings → Themes**. Try the Mint example, write your own CSS, or import a `.css` file. Import opens a draft so you can read it first. Choose **Apply theme** to try it.
+Open **Settings → Sisedu Plus settings → Installed themes**. Use the switch on a card to turn a theme on or off. Search by name, author or description, or filter by source and whether the theme is enabled.
+
+Click the gear to edit, export or share a theme. **New theme** opens a blank editor. **Import CSS** opens a file for review. Choose **Save theme** to keep your changes. The cards show `@author` and `@description` from the first CSS comment if present.
 
 When you change dark mode, UI scale or an active theme, choose **Keep** within 15 seconds. **Revert** and **Escape** restore the previous display immediately. If a saved theme hides the controls, [open settings with themes off](https://sisedu-plus.thousandguy.fyi/settings?sisedu-plus=1&themes=off) and choose **Turn off all themes**. This keeps your files.
 
-Themes apply to the portal and the games catalog. Login and password pages skip them. Individual games have their own styles. You can enable several themes at once. The browser loads them in the order you added them. To turn one off, select it, clear **Use this theme** and click **Apply theme**.
+Themes apply to the portal and the games catalog. Login and password pages skip them. Individual games have their own styles. You can enable several themes at once. The browser loads them in the order you added them.
 
 **Export CSS** downloads the current draft as a `.theme.css` file. Keep it with your dotfiles or import it in another browser. Themes live in local storage for this browser profile and host. Clearing site data removes them.
 
-For example, save this as `violet.theme.css`. The first rule changes the portal’s dark palette. The second changes the game cards in both modes.
+For example, save this as `lavender.theme.css`. The first two rules set separate light and dark palettes for the portal and game catalog. The last changes the game cards in both modes.
 
 ```css
-/* @name Violet */
+/* @name Lavender */
+:root:not(.plus-dark) {
+    --plus-page: #eee8fc;
+    --plus-surface: #fcfaff;
+    --plus-accent: #64409b;
+}
+
 :root.plus-dark {
     --plus-page: #171326;
     --plus-surface: #28203c;
@@ -53,7 +61,7 @@ Only use CSS you trust. A theme can hide controls or change what a page appears 
 
 ### Share a theme
 
-Under **Themes**, open **Theme catalog** to search built-in and community themes. Choose **Review CSS** to open a copy in the editor. Reading a theme leaves your current display alone.
+Under **Installed themes**, open **Browse theme catalog** to search built-in and community themes. Choose **Review CSS** to open a copy in the editor. Reading a theme leaves your current display alone.
 
 To publish, write or import your CSS, then open **Share this theme**. Check the name and CSS for personal information, including comments. Enter the five digits from the image or audio and choose **Publish to catalog**. Both the name and CSS become public. Each code works once and expires after three minutes. The site generates and checks the code itself.
 

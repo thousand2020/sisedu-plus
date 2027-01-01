@@ -222,46 +222,63 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
                 </div>
             </section>
             <details class="plus-themes plus-settings-section" hidden>
-                <summary>Themes</summary>
+                <summary>Installed themes</summary>
                 <div class="plus-theme-editor">
-                    <p>Style the portal and games catalog with CSS. Only use files you trust. A theme can hide or change controls.</p>
-                    <details class="plus-theme-library">
-                        <summary>Theme catalog</summary>
-                        <label>Find a theme<input type="search" autocomplete="off"></label>
-                        <div class="plus-theme-list"></div>
-                        <button type="button" data-action="reload">Refresh catalog</button>
-                        <output role="status"></output>
-                    </details>
-                    <div class="plus-theme-actions">
-                        <select aria-label="Saved themes"></select>
-                        <button type="button" data-action="new">New</button>
-                        <button type="button" data-action="import">Import CSS</button>
-                        <input type="file" accept=".css,text/css" hidden>
+                    <div class="plus-theme-home">
+                        <div class="plus-theme-count"></div>
+                        <div class="plus-theme-filters">
+                            <input type="search" aria-label="Search installed themes" placeholder="Search themes" autocomplete="off">
+                            <select aria-label="Filter installed themes">
+                                <option value="all">Show all</option>
+                                <option value="on">Enabled</option>
+                                <option value="off">Disabled</option>
+                                <option value="local">Local</option>
+                                <option value="community">Community</option>
+                                <option value="builtin">Built in</option>
+                            </select>
+                        </div>
+                        <div class="plus-theme-grid"></div>
+                        <div class="plus-theme-actions">
+                            <button type="button" data-action="import">Import CSS</button>
+                            <button type="button" data-action="new">New theme</button>
+                            <input type="file" accept=".css,text/css" hidden>
+                        </div>
+                        <details class="plus-theme-library">
+                            <summary>Browse theme catalog</summary>
+                            <label>Find a theme<input type="search" autocomplete="off"></label>
+                            <div class="plus-theme-list"></div>
+                            <button type="button" data-action="reload">Refresh catalog</button>
+                            <output role="status"></output>
+                        </details>
+                        <button type="button" data-action="disable">Turn off all themes</button>
                     </div>
-                    <label>Theme name<input type="text" maxlength="60" autocomplete="off"></label>
-                    <label>CSS<textarea rows="10" spellcheck="false" autocapitalize="off" autocomplete="off"
-                        maxlength="65536" placeholder="body { font-family: system-ui, sans-serif; }"></textarea></label>
-                    <label class="plus-settings-toggle">Use this theme<input type="checkbox" role="switch"></label>
-                    <div class="plus-theme-actions">
-                        <button type="button" data-action="save">Apply theme</button>
-                        <button type="button" data-action="export">Export CSS</button>
-                        <button type="button" data-action="delete">Delete</button>
+                    <div class="plus-theme-edit" hidden>
+                        <button type="button" data-action="back">← Installed themes</button>
+                        <small>Only use CSS you trust. A theme can hide or change controls.</small>
+                        <label>Theme name<input type="text" maxlength="60" autocomplete="off"></label>
+                        <label>CSS<textarea rows="10" spellcheck="false" autocapitalize="off" autocomplete="off"
+                            maxlength="65536" placeholder="body { font-family: system-ui, sans-serif; }"></textarea></label>
+                        <label class="plus-settings-toggle">Use this theme<input type="checkbox" role="switch"></label>
+                        <div class="plus-theme-actions">
+                            <button type="button" data-action="save">Save theme</button>
+                            <button type="button" data-action="export">Export CSS</button>
+                            <button type="button" data-action="delete">Delete</button>
+                        </div>
+                        <details class="plus-theme-publish">
+                            <summary>Share this theme</summary>
+                            <p>Anyone can read the name and CSS in the editor above. Remove personal details and only share work you can publish.</p>
+                            <img width="160" height="52" alt="Five-digit code. Play the audio below to hear it.">
+                            <audio controls aria-label="Listen to the code"></audio>
+                            <label>Enter the five digits<input type="text" inputmode="numeric" autocomplete="off" maxlength="5"></label>
+                            <div class="plus-theme-actions">
+                                <button type="button" data-action="publish" disabled>Publish to catalog</button>
+                                <button type="button" data-action="code">New code</button>
+                            </div>
+                            <output role="status"></output>
+                        </details>
                     </div>
                     <output class="plus-theme-status" role="status"></output>
-                    <details class="plus-theme-publish">
-                        <summary>Share this theme</summary>
-                        <p>Anyone can read the name and CSS in the editor above. Remove personal details and only share work you can publish.</p>
-                        <img width="160" height="52" alt="Five-digit code. Play the audio below to hear it.">
-                        <audio controls aria-label="Listen to the code"></audio>
-                        <label>Enter the five digits<input type="text" inputmode="numeric" autocomplete="off" maxlength="5"></label>
-                        <div class="plus-theme-actions">
-                            <button type="button" data-action="publish" disabled>Publish to catalog</button>
-                            <button type="button" data-action="code">New code</button>
-                        </div>
-                        <output role="status"></output>
-                    </details>
-                    <small>Saved in this browser. For a clean start, <a href="/settings?sisedu-plus=1&amp;themes=off" data-sveltekit-reload>open settings without themes</a>.</small>
-                    <button type="button" data-action="disable">Turn off all themes</button>
+                    <small>Saved in this browser. <a href="/settings?sisedu-plus=1&amp;themes=off" data-sveltekit-reload>Open settings without themes</a></small>
                 </div>
             </details>
             <section class="plus-settings-section" aria-labelledby="plus-editor-settings-heading">

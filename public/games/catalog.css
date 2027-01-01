@@ -1,22 +1,23 @@
 :root {
-    --background: #FFF0DA;
-    --peach: #FFCBAA;
-    --heading: #303030;
-    --subtitle: #595959;
-    --surface: #FFFAF3;
-    --border: #C4967B;
+    --background: var(--plus-page, #FFF0DA);
+    --peach: var(--plus-raised, #FFCBAA);
+    --heading: var(--plus-ink, #303030);
+    --subtitle: var(--plus-muted, #595959);
+    --surface: var(--plus-surface, #FFFAF3);
+    --border: var(--plus-line, #C4967B);
 }
 
 :root.plus-dark {
     color-scheme: dark;
-    --background: #111827;
-    --surface: #1e293b;
-    --heading: #f1f5f9;
-    --subtitle: #cbd5e1;
-    --peach: #713f2b;
-    --border: #94634a;
+    --background: var(--plus-page, #111827);
+    --surface: var(--plus-surface, #1e293b);
+    --heading: var(--plus-ink, #f1f5f9);
+    --subtitle: var(--plus-muted, #cbd5e1);
+    --peach: var(--plus-raised, #713f2b);
+    --border: var(--plus-line, #94634a);
 }
-.plus-dark a { color: #fdba8c; }
+.plus-dark a { color: var(--plus-accent, #fdba8c); }
+.plus-palette a { color: var(--plus-accent, #79381e); }
 .plus-dark :focus-visible { outline-color: #fdba8c; }
 .plus-dark iframe { background: var(--surface); }
 * { box-sizing: border-box; }

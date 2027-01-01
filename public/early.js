@@ -81,6 +81,7 @@
         }
         root.classList.toggle("plus-dark", dark);
         root.dataset.theme = dark ? "dark" : "light";
+        window.siseduPlus?.themes?.updatePalette();
         root.classList.toggle("plus-hide-unsaved", !enabled("warnings"));
         document.querySelectorAll(".plus-settings-panel input[data-preference]").forEach((input) => {
             input.checked = input.dataset.preference === "dark" ? dark : enabled(input.dataset.preference);

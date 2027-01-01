@@ -337,6 +337,23 @@
     background-color: var(--plus-surface, #fff);
 }
 
+/* Only opt in when an active theme supplies light colors. */
+:where(html.plus-palette) {
+    --plus-page: #f8fafc;
+    --plus-surface: #fff;
+    --plus-raised: #f1f5f9;
+    --plus-line: #cbd5e1;
+    --plus-ink: #1e293b;
+    --plus-muted: #475569;
+    --plus-accent: #9a3412;
+    --plus-blue: var(--plus-accent);
+    --plus-amber: #92400e;
+    --plus-red: #b91c1c;
+    --plus-emerald: #047857;
+    --plus-highlight: var(--plus-raised);
+    --plus-highlight-line: var(--plus-line);
+}
+
 html.plus-dark {
     color-scheme: dark;
     --plus-page: #101722;
@@ -346,6 +363,9 @@ html.plus-dark {
     --plus-ink: #edf2f9;
     --plus-muted: #b6c5d9;
     --plus-accent: #ffb47d;
+}
+
+html:is(.plus-dark, .plus-palette) {
     --color-base-100: var(--plus-surface);
     --color-base-200: var(--plus-page);
     --color-base-300: var(--plus-line);
@@ -358,19 +378,19 @@ html.plus-dark {
     color: var(--plus-ink);
 }
 
-.plus-dark :is(body, main, .bg-slate-50, .bg-gray-50, .bg-zinc-50, .bg-neutral-50) {
+:is(.plus-dark, .plus-palette) :is(body, main, .bg-slate-50, .bg-gray-50, .bg-zinc-50, .bg-neutral-50) {
     background-color: var(--plus-page);
     color: var(--plus-ink);
 }
 
-.plus-dark :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, dialog,
+:is(.plus-dark, .plus-palette) :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, dialog,
     .settings-shell, .settings-shell .settings-header, .settings-shell .detail,
     .plus-settings-section, .plus-settings-card, .plus-editor-games-compact) {
     background-color: var(--plus-surface) !important;
     color: var(--plus-ink);
 }
 
-.plus-dark :is(.bg-gray-100, .bg-slate-100, .bg-slate-200, .bg-gray-200,
+:is(.plus-dark, .plus-palette) :is(.bg-gray-100, .bg-slate-100, .bg-slate-200, .bg-gray-200,
     .settings-shell .navigation, .settings-shell .search, .settings-shell .segmented,
     .plus-settings-card:hover, .hover\:bg-gray-50:hover, .hover\:bg-slate-50:hover,
     input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select) {
@@ -378,90 +398,90 @@ html.plus-dark {
     color: var(--plus-ink);
 }
 
-.plus-dark :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100,
+:is(.plus-dark, .plus-palette) :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100,
     .border-slate-200, .border-slate-300, .plus-settings-card, .plus-settings-section,
     .plus-settings-toggle, .settings-shell .settings-header, .settings-shell .navigation,
     .settings-shell .setting-section, .settings-shell .setting-toggle) {
     border-color: var(--plus-line);
 }
 
-.plus-dark :is(.text-black, .text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700,
+:is(.plus-dark, .plus-palette) :is(.text-black, .text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700,
     .text-gray-950, .text-gray-900, .text-gray-800, .text-gray-700, .plus-settings-panel h1,
     .plus-settings-link, .plus-settings-card .plus-settings-link-label,
     .settings-shell h2, .settings-shell h3, .settings-shell strong, .settings-shell .nav-item) {
     color: var(--plus-ink) !important;
 }
 
-.plus-dark :is(.text-slate-600, .text-slate-500, .text-slate-400, .text-gray-600, .text-gray-500,
+:is(.plus-dark, .plus-palette) :is(.text-slate-600, .text-slate-500, .text-slate-400, .text-gray-600, .text-gray-500,
     .text-gray-400, .plus-settings-back, .plus-settings-card small, .settings-shell small,
     .settings-shell p, .plus-settings-link:not(.plus-settings-card) .plus-settings-icon) {
     color: var(--plus-muted) !important;
 }
 
-.plus-dark :is(.bg-orange-50, .bg-orange-100, .plus-settings-link[aria-current],
+:is(.plus-dark, .plus-palette) :is(.bg-orange-50, .bg-orange-100, .plus-settings-link[aria-current],
     .plus-settings-link:not(.plus-settings-card):hover, .hover\:bg-orange-50:hover) {
-    background-color: #492d22;
+    background-color: var(--plus-highlight, #492d22);
     color: var(--plus-accent) !important;
 }
 
-.plus-dark :is(.text-orange-500, .text-orange-600, .text-orange-700, .plus-settings-back:hover) {
+:is(.plus-dark, .plus-palette) :is(.text-orange-500, .text-orange-600, .text-orange-700, .plus-settings-back:hover) {
     color: var(--plus-accent) !important;
 }
 
-.plus-dark .settings-shell :is(.nav-item.current, .segmented button[aria-pressed="true"]) {
+:is(.plus-dark, .plus-palette) .settings-shell :is(.nav-item.current, .segmented button[aria-pressed="true"]) {
     background: var(--plus-raised);
     border-color: #9e94ff;
     color: var(--plus-ink);
 }
 
 /* The portal shell uses component styles outside its shared theme. */
-html.plus-dark :is(.portal-navbar, .sidebar, .navigation-search, .semester-selection) {
+html:is(.plus-dark, .plus-palette) :is(.portal-navbar, .sidebar, .navigation-search, .semester-selection) {
     background: var(--plus-surface);
     color: var(--plus-ink);
     border-color: var(--plus-line);
 }
 
-html.plus-dark :is(.navbar-brand p, .sidebar__brand-title, .sidebar__user-name,
+html:is(.plus-dark, .plus-palette) :is(.navbar-brand p, .sidebar__brand-title, .sidebar__user-name,
     .sidebar .nav-item, .search-result, .search-input-row input) {
     color: var(--plus-ink);
 }
 
-html.plus-dark :is(.navbar-context, .breadcrumb-separator, .sidebar__brand-subtitle,
+html:is(.plus-dark, .plus-palette) :is(.navbar-context, .breadcrumb-separator, .sidebar__brand-subtitle,
     .sidebar__section-label, .nav-subgroup__label, .nav-subitem, .sidebar__user-role,
     .results-caption, .result-copy > span, .workspace-label, .search-input-row) {
     color: var(--plus-muted);
 }
 
-html.plus-dark :is(.navbar-menu, .navbar-search, .navbar-search kbd, .sidebar__toggle,
+html:is(.plus-dark, .plus-palette) :is(.navbar-menu, .navbar-search, .navbar-search kbd, .sidebar__toggle,
     .close-search, .result-icon, .search-footer, .sidebar .nav-item:hover, .nav-subitem:hover) {
     background: var(--plus-raised);
     color: var(--plus-ink);
     border-color: var(--plus-line);
 }
 
-html.plus-dark :is(.sidebar__footer, .sidebar__misc, .nav-subitems, .search-input-row) {
+html:is(.plus-dark, .plus-palette) :is(.sidebar__footer, .sidebar__misc, .nav-subitems, .search-input-row) {
     border-color: var(--plus-line);
 }
 
-html.plus-dark :is(.sidebar .nav-item--active, .sidebar .nav-subitem--active, .semester-badge,
+html:is(.plus-dark, .plus-palette) :is(.sidebar .nav-item--active, .sidebar .nav-subitem--active, .semester-badge,
     .term-control, .search-result.selected, .search-notice, .navbar-menu:hover, .navbar-search:hover) {
-    background: #412c22;
+    background: var(--plus-highlight, #412c22);
     color: var(--plus-accent);
-    border-color: #875133;
+    border-color: var(--plus-highlight-line, #875133);
     box-shadow: none;
 }
 
-html.plus-dark .navbar-context :is([aria-current], a:hover) {
+html:is(.plus-dark, .plus-palette) .navbar-context :is([aria-current], a:hover) {
     color: var(--plus-accent);
 }
 
 /* Notification banners use white as the middle gradient stop. */
-.plus-dark .via-white {
+:is(.plus-dark, .plus-palette) .via-white {
     --tw-gradient-via: var(--plus-surface);
 }
 
 /* The timeline uses a separate stone palette and a fixed cream backdrop. */
-.plus-dark [class~="bg-[#faf8f5]"] {
+:is(.plus-dark, .plus-palette) [class~="bg-[#faf8f5]"] {
     --color-stone-50: var(--plus-surface);
     --color-stone-100: var(--plus-raised);
     --color-stone-200: var(--plus-line);
@@ -475,142 +495,142 @@ html.plus-dark .navbar-context :is([aria-current], a:hover) {
     color: var(--plus-ink);
 }
 
-.plus-dark [class~="bg-[#faf8f5]"] :is(.bg-white\/70, .hover\:bg-white:hover, .hover\:bg-white\/70:hover) {
+:is(.plus-dark, .plus-palette) [class~="bg-[#faf8f5]"] :is(.bg-white\/70, .hover\:bg-white:hover, .hover\:bg-white\/70:hover) {
     background-color: var(--plus-surface) !important;
     color: var(--plus-ink);
 }
 
-.plus-dark [class~="bg-[#faf8f5]"] .text-stone-300 {
+:is(.plus-dark, .plus-palette) [class~="bg-[#faf8f5]"] .text-stone-300 {
     color: var(--plus-muted);
 }
 
-.plus-dark [class~="bg-[#faf8f5]"] .border-white\/70 {
+:is(.plus-dark, .plus-palette) [class~="bg-[#faf8f5]"] .border-white\/70 {
     border-color: var(--plus-line);
 }
 
-.plus-dark [class~="bg-[#faf8f5]"] .ring-white {
+:is(.plus-dark, .plus-palette) [class~="bg-[#faf8f5]"] .ring-white {
     --tw-ring-color: var(--plus-page);
 }
 
-html.plus-dark .ca-shell {
+html:is(.plus-dark, .plus-palette) .ca-shell {
     --ca-ink: var(--plus-ink);
     --ca-muted: var(--plus-muted);
     --ca-blue: var(--plus-blue);
     --ca-line: var(--plus-line);
 }
 
-html.plus-dark .ca-shell :is(.ca-panel, .class-context, .announcement-card, .full-message,
+html:is(.plus-dark, .plus-palette) .ca-shell :is(.ca-panel, .class-context, .announcement-card, .full-message,
     .ca-button:not(.ca-button-primary, .ca-button-warm)) {
     background: var(--plus-surface);
     border-color: var(--plus-line);
     color: var(--plus-ink);
 }
 
-html.plus-dark .ca-shell :is(.ca-label, .announcement-copy h3, .ca-input, .ca-select) {
+html:is(.plus-dark, .plus-palette) .ca-shell :is(.ca-label, .announcement-copy h3, .ca-input, .ca-select) {
     color: var(--plus-ink);
 }
 
-html.plus-dark .ca-shell :is(.ca-input, .ca-select) {
+html:is(.plus-dark, .plus-palette) .ca-shell :is(.ca-input, .ca-select) {
     border-color: var(--plus-line);
 }
 
-html.plus-dark .ca-shell :is(.ca-input, .ca-select):focus {
+html:is(.plus-dark, .plus-palette) .ca-shell :is(.ca-input, .ca-select):focus {
     border-color: var(--plus-blue);
     box-shadow: 0 0 0 3px var(--color-blue-100);
 }
 
-html.plus-dark .ca-shell :is(.ca-help, .ca-back, .ca-empty p, .class-context p,
+html:is(.plus-dark, .plus-palette) .ca-shell :is(.ca-help, .ca-back, .ca-empty p, .class-context p,
     .filter-heading, .feed-heading > span, .feed-order, .feed-loading, .feed-pagination > span,
     .card-category, .card-preview, .card-meta strong, .card-meta time, .read-mark) {
     color: var(--plus-muted);
 }
 
-html.plus-dark .ca-shell :is(.ca-eyebrow, .ca-section-title svg, .ca-link, .unread-label,
+html:is(.plus-dark, .plus-palette) .ca-shell :is(.ca-eyebrow, .ca-section-title svg, .ca-link, .unread-label,
     .announcement-copy h3 a:hover) {
     color: var(--plus-blue);
 }
 
-html.plus-dark .ca-shell :is(.ca-chip, .author-avatar, .ca-skeleton,
+html:is(.plus-dark, .plus-palette) .ca-shell :is(.ca-chip, .author-avatar, .ca-skeleton,
     .ca-button:not(.ca-button-primary, .ca-button-warm):hover) {
     background: var(--plus-raised);
     color: var(--plus-ink);
 }
 
-html.plus-dark .ca-shell .ca-divider {
+html:is(.plus-dark, .plus-palette) .ca-shell .ca-divider {
     background: var(--plus-line);
 }
 
-html.plus-dark .ca-shell :is(.ca-chip-blue, .ca-alert, .ca-empty-icon, .context-icon, .announcement-icon) {
+html:is(.plus-dark, .plus-palette) .ca-shell :is(.ca-chip-blue, .ca-alert, .ca-empty-icon, .context-icon, .announcement-icon) {
     background: var(--color-blue-50);
     border-color: var(--plus-line);
     color: var(--plus-blue);
 }
 
-html.plus-dark .ca-shell .ca-chip-important {
+html:is(.plus-dark, .plus-palette) .ca-shell .ca-chip-important {
     background: var(--color-amber-50);
     color: var(--plus-amber);
 }
 
-html.plus-dark .ca-shell :is(.ca-chip-urgent, .ca-alert-error) {
+html:is(.plus-dark, .plus-palette) .ca-shell :is(.ca-chip-urgent, .ca-alert-error) {
     background: var(--color-red-50);
     color: var(--plus-red);
 }
 
-html.plus-dark .ca-shell .ca-chip-read {
+html:is(.plus-dark, .plus-palette) .ca-shell .ca-chip-read {
     background: var(--color-emerald-50);
     color: var(--plus-emerald);
 }
 
 /* The timetable preview doubles as the printed sheet. Keep paper styles for print. */
 @media screen {
-    html.plus-dark :is(body.student-timetable-preview-open, .student-timetable-page,
+    html:is(.plus-dark, .plus-palette) :is(body.student-timetable-preview-open, .student-timetable-page,
         .student-timetable-page .preview-scroll) {
         background: var(--plus-page);
         color: var(--plus-ink);
         scrollbar-color: var(--plus-muted) var(--plus-page);
     }
 
-    html.plus-dark .student-timetable-page :is(.preview-toolbar, .back-action, .zoom-controls,
+    html:is(.plus-dark, .plus-palette) .student-timetable-page :is(.preview-toolbar, .back-action, .zoom-controls,
         .timetable-paper, tbody td, .lesson) {
         background: var(--plus-surface);
         border-color: var(--plus-line);
         color: var(--plus-ink);
     }
 
-    html.plus-dark .student-timetable-page :is(.preview-identity strong, .school-heading h1, table) {
+    html:is(.plus-dark, .plus-palette) .student-timetable-page :is(.preview-identity strong, .school-heading h1, table) {
         color: var(--plus-ink);
     }
 
-    html.plus-dark .student-timetable-page :is(.paper-header, table, th, .lesson + .lesson) {
+    html:is(.plus-dark, .plus-palette) .student-timetable-page :is(.paper-header, table, th, .lesson + .lesson) {
         border-color: var(--plus-line);
     }
 
-    html.plus-dark .student-timetable-page :is(th, .preview-identity small, .back-action:hover,
+    html:is(.plus-dark, .plus-palette) .student-timetable-page :is(th, .preview-identity small, .back-action:hover,
         .zoom-controls button:hover:not(:disabled), .lesson.has-coursework:hover) {
         background: var(--plus-raised);
     }
 
-    html.plus-dark .student-timetable-page :is(.preview-identity span, .preview-identity small,
+    html:is(.plus-dark, .plus-palette) .student-timetable-page :is(.preview-identity span, .preview-identity small,
         .school-heading p, thead th small) {
         color: var(--plus-muted);
     }
 
-    html.plus-dark .student-timetable-page .zoom-divider {
+    html:is(.plus-dark, .plus-palette) .student-timetable-page .zoom-divider {
         background: var(--plus-line);
     }
 
-    html.plus-dark .student-timetable-page .grab-action.active {
+    html:is(.plus-dark, .plus-palette) .student-timetable-page .grab-action.active {
         background: var(--color-blue-100);
         color: var(--plus-blue);
     }
 
-    html.plus-dark .student-timetable-page :is(.offline-notice, .offline-notice button, .empty-state) {
+    html:is(.plus-dark, .plus-palette) .student-timetable-page :is(.offline-notice, .offline-notice button, .empty-state) {
         background: var(--color-amber-50);
         border-color: var(--plus-amber);
         color: var(--plus-amber);
     }
 
-    html.plus-dark .student-timetable-page td.empty-cell {
+    html:is(.plus-dark, .plus-palette) .student-timetable-page td.empty-cell {
         background-image: repeating-linear-gradient(45deg, transparent 0 8px, var(--plus-raised) 8px 10px);
     }
 }
@@ -820,36 +840,36 @@ html.plus-dark .bg-blue-200 {
 }
 
 /* The student dashboard uses component colors outside the utility palette. */
-html.plus-dark .student-dashboard,
-html.plus-dark .student-dashboard :is(.dashboard-clock strong, .dashboard-support h2) {
+html:is(.plus-dark, .plus-palette) .student-dashboard,
+html:is(.plus-dark, .plus-palette) .student-dashboard :is(.dashboard-clock strong, .dashboard-support h2) {
     color: var(--plus-ink);
 }
 
-html.plus-dark .student-dashboard :is(.dashboard-clock, .welcome-card, .dashboard-period-card,
+html:is(.plus-dark, .plus-palette) .student-dashboard :is(.dashboard-clock, .welcome-card, .dashboard-period-card,
     .dashboard-card, .dashboard-notice, .dashboard-empty, .announcement-hero, .dashboard-pinned) {
     background: var(--plus-surface);
     border-color: var(--plus-line);
     color: var(--plus-ink);
 }
 
-html.plus-dark .student-dashboard :is(.dashboard-date, .dashboard-header p, .dashboard-empty p,
+html:is(.plus-dark, .plus-palette) .student-dashboard :is(.dashboard-date, .dashboard-header p, .dashboard-empty p,
     .welcome-copy p, .period-card-time, .period-card-meta, .period-card-next, .period-card-next > span,
     .section-header p, .dashboard-card p, .dashboard-notice p, .dashboard-support,
     .ca-hero-preview, .ca-hero-meta, .hero-publish-time, .pinned-heading time, .pinned-copy p) {
     color: var(--plus-muted);
 }
 
-html.plus-dark .student-dashboard :is(.period-card-orbit, .ca-hero-orbit, .card-orbit) {
+html:is(.plus-dark, .plus-palette) .student-dashboard :is(.period-card-orbit, .ca-hero-orbit, .card-orbit) {
     background: var(--plus-raised);
 }
 
-html.plus-dark .student-dashboard :is(.dashboard-view-all, .dashboard-card:hover, .dashboard-pinned:hover) {
+html:is(.plus-dark, .plus-palette) .student-dashboard :is(.dashboard-view-all, .dashboard-card:hover, .dashboard-pinned:hover) {
     background: var(--plus-raised);
     color: var(--plus-ink);
     border-color: var(--plus-blue);
 }
 
-html.plus-dark .student-dashboard :is(.ca-link, .ca-hero-label, .welcome-copy svg,
+html:is(.plus-dark, .plus-palette) .student-dashboard :is(.ca-link, .ca-hero-label, .welcome-copy svg,
     .card-arrow, .notice-label, .dashboard-view-all:hover) {
     color: var(--plus-blue);
 }
@@ -951,10 +971,6 @@ html.plus-dark .student-dashboard .period-card-button:hover {
     gap: .5rem;
 }
 
-.plus-theme-actions select {
-    flex: 1 1 12rem;
-}
-
 .plus-theme-actions [data-action="save"] {
     background: #9a3412;
     color: white;
@@ -1017,6 +1033,105 @@ html.plus-dark .student-dashboard .period-card-button:hover {
     display: block;
 }
 
-.plus-theme-editor output:empty, .plus-theme-publish :is(img, audio):not([src]) {
+.plus-theme-editor [hidden], .plus-theme-editor output:empty, .plus-theme-publish :is(img, audio):not([src]) {
     display: none;
+}
+
+.plus-themes > summary {
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.plus-theme-home:not([hidden]), .plus-theme-edit:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+}
+
+.plus-theme-home {
+    container-type: inline-size;
+}
+
+.plus-theme-count, .plus-theme-card small {
+    color: var(--plus-muted, #526176);
+    font-size: .8125rem;
+}
+
+.plus-theme-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(7rem, 28%);
+    gap: .5rem;
+}
+
+.plus-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .625rem;
+}
+
+@container (max-width: 34rem) {
+    .plus-theme-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (max-width: 17rem) {
+    .plus-theme-filters { grid-template-columns: minmax(0, 1fr); }
+}
+
+.plus-theme-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto 1fr auto;
+    gap: .5rem .25rem;
+    align-items: start;
+    padding: .875rem;
+    background: var(--plus-page, #f4f6fa);
+    border: 1px solid transparent;
+    border-radius: .75rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.plus-theme-card:has(input:checked) {
+    border-color: #818cf8;
+}
+
+.plus-theme-card .plus-theme-gear, .plus-theme-card .plus-settings-toggle {
+    display: grid;
+    place-items: center;
+    min-height: 2.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.plus-theme-card .plus-theme-gear {
+    width: 2.5rem;
+    color: var(--plus-muted, #526176);
+}
+
+.plus-theme-card .plus-theme-gear:hover {
+    background: var(--plus-raised, #e2e8f0);
+    color: inherit;
+}
+
+.plus-theme-card .plus-settings-toggle input:checked {
+    background: #6366d9;
+}
+
+.plus-theme-card p, .plus-theme-source {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.plus-theme-source {
+    grid-row: 3;
+}
+
+.plus-theme-card p:empty, .plus-theme-card small:empty {
+    display: none;
+}
+
+.plus-theme-card .plus-theme-title {
+    align-self: center;
 }

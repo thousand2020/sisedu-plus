@@ -27,22 +27,7 @@
         const action = name => panel.querySelector('[data-action="' + name + '"]');
         const publish = action("publish");
         const newCode = action("code");
-        const included = [
-            { name: "Mint", css: editor.starter },
-            { name: "Violet", css: `:root.plus-dark {
-    --plus-page: #171326;
-    --plus-surface: #28203c;
-    --plus-accent: #d6bcff;
-}
-
-#game-results button, .plus-settings-section {
-    border-radius: 1rem;
-    border-color: #9773c9 !important;
-}` },
-            { name: "Square corners", css: `.plus-settings-section, .catalog, #game-results button, .plus-settings-card {
-    border-radius: 0 !important;
-}` },
-        ];
+        const included = editor.included;
         let entries = [];
         let challenge;
 
@@ -62,7 +47,7 @@
                 review.onclick = async () => {
                     review.disabled = true;
                     try {
-                        editor.review(theme.id ? await request(null, theme.id) : theme);
+                        editor.review(theme.id ? { ...await request(null, theme.id), catalogId: theme.id } : theme);
                     } catch (error) {
                         notice.textContent = error.message;
                     } finally {

@@ -63,6 +63,26 @@ async function exercisePortal(themeFixture, fixtureDigits) {
         root.getElementById(id).click();
         check(!dialogRoot(), "Display dialog stayed open");
     };
+    const toggleTheme = title => document.querySelector('.plus-theme-card input[aria-label="' + title + '"]').click();
+    function checkPalette(dark) {
+        for (const [title, lightColor, darkColor] of [
+            ["Mint", "rgb(245, 255, 251)", "rgb(25, 53, 49)"],
+            ["Violet", "rgb(252, 250, 255)", "rgb(40, 32, 60)"],
+        ]) {
+            toggleTheme(title);
+            for (const selector of [".ca-panel", ".lesson", ".timeline-card"]) {
+                check(style(selector).backgroundColor === (dark ? darkColor : lightColor),
+                    title + " palette missing on " + selector + " in " + (dark ? "dark" : "light") + " mode");
+            }
+            check(document.documentElement.classList.contains("plus-dark") === dark, "Theme changed display mode");
+            respond("revert");
+        }
+        toggleTheme("Square corners");
+        check(getComputedStyle(document.querySelector(".plus-settings-section")).borderRadius === "0px", "Square corners missing");
+        respond("revert");
+    }
+    checkPalette(false);
+    check(style(".lesson").backgroundColor === "rgb(255, 255, 255)", "Light palette didn't revert");
     const scale = document.querySelector("#plus-ui-scale");
     const setScale = value => {
         scale.value = value;
@@ -97,9 +117,32 @@ async function exercisePortal(themeFixture, fixtureDigits) {
     for (const selector of [".empty-cell", ".via-white"]) {
         check(!style(selector).backgroundImage.includes("255, 255, 255"), "White gradient " + selector);
     }
+    checkPalette(true);
     const theme = selector => document.querySelector(".plus-themes " + selector);
     const clickTheme = action => theme('[data-action="' + action + '"]').click();
-    theme("summary").click();
+    const cards = () => [...document.querySelectorAll(".plus-theme-card")];
+    const themeSearch = theme(".plus-theme-filters input");
+    const filter = theme(".plus-theme-filters select");
+    check(cards().length === 3 && !visible(".plus-theme-edit"), "Installed themes should open first");
+    const home = theme(".plus-theme-home");
+    for (const width of [700, 320, 240]) {
+        home.style.width = width + "px";
+        await settle();
+        const sameRow = cards()[0].offsetTop === cards()[1].offsetTop;
+        check(sameRow === (width === 700) && home.scrollWidth <= width + 1, "Card grid overflow at " + width);
+    }
+    home.style.width = "";
+    themeSearch.value = "purple";
+    themeSearch.dispatchEvent(new Event("input"));
+    check(cards().length === 1 && cards()[0].textContent.includes("Violet"), "Theme search failed");
+    themeSearch.value = "";
+    themeSearch.dispatchEvent(new Event("input"));
+    toggleTheme("Mint");
+    respond("revert");
+    check(!theme(".plus-theme-card input").checked && !localStorage.getItem("sisedu-plus:themes"),
+        "Reverting a card changed its saved state");
+    theme(".plus-theme-gear").click();
+    check(visible(".plus-theme-edit") && !visible(".plus-theme-grid"), "Gear did not open the theme editor");
     const waitFor = async (predicate, message) => {
         for (let i = 0; i < 100 && !predicate(); i++) await new Promise(resolve => setTimeout(resolve, 40));
         check(predicate(), message);
@@ -113,6 +156,7 @@ async function exercisePortal(themeFixture, fixtureDigits) {
     share.querySelector("input").value = fixtureDigits;
     clickTheme("publish");
     await waitFor(() => sharedStatus.textContent.startsWith("Published"), "Theme upload failed");
+    clickTheme("back");
     library.open = true;
     const rows = () => theme(".plus-theme-list").children;
     await waitFor(() => rows().length === 4, "Published theme missing");
@@ -122,6 +166,7 @@ async function exercisePortal(themeFixture, fixtureDigits) {
     rows()[1].querySelector("button").click();
     await waitFor(() => !library.open, "Shared theme did not open for review");
     check(!dialogRoot() && !localStorage.getItem("sisedu-plus:themes"), "Shared CSS applied without consent");
+    clickTheme("back");
     library.open = true;
     const confirmBefore = window.confirm;
     window.confirm = () => true;
@@ -129,6 +174,8 @@ async function exercisePortal(themeFixture, fixtureDigits) {
     window.confirm = confirmBefore;
     await waitFor(() => rows().length === 1, "Unpublish failed");
     library.open = share.open = false;
+    theme(".plus-theme-gear").click();
+    theme(".plus-theme-edit [type=checkbox]").click();
     const starter = theme("textarea").value;
     for (const invalid of ["@import 'file.css'; body { color: red }", "a {background: URL(pic.png)}",
         "a {background: image-set('pic.png' 1x)}", "a {background: u\\72l(pic.png)}"]) {
@@ -145,7 +192,7 @@ async function exercisePortal(themeFixture, fixtureDigits) {
     respond("keep");
     check(style(".lesson").backgroundColor === "rgb(25, 53, 49)", "Theme not applied");
     const transfer = new DataTransfer();
-    const custom = "/* @name Plum */\n:root { --test-theme: plum; }";
+    const custom = "/* @name Plum\n * @author Test author\n * @description Plum highlights */\n:root { --test-theme: plum; }";
     transfer.items.add(new File([custom], "import.theme.css", { type: "text/css" }));
     const input = theme('[type="file"]');
     input.files = transfer.files;
@@ -165,12 +212,17 @@ async function exercisePortal(themeFixture, fixtureDigits) {
     clickTheme("save");
     respond("keep");
     check(token() === "plum" && style(".lesson").backgroundColor === "rgb(25, 53, 49)", "Theme stacking failed");
-    theme('[type="checkbox"]').click();
-    clickTheme("save");
+    filter.value = "on";
+    filter.dispatchEvent(new Event("change"));
+    check(cards().length === 2 && cards()[1].textContent.includes("by Test author") &&
+        cards()[1].textContent.includes("Plum highlights"), "Enabled filter or theme metadata missing");
+    toggleTheme("Plum");
     respond("keep");
-    check(!token(), "Disabled theme still active");
-    theme('[type="checkbox"]').click();
-    clickTheme("save");
+    check(!token() && cards().length === 1, "Disabled theme still active");
+    filter.value = "local";
+    filter.dispatchEvent(new Event("change"));
+    check(cards().length === 1, "Local filter failed");
+    toggleTheme("Plum");
     respond("keep");
     sample.remove();
     await visit("/login");
@@ -192,14 +244,21 @@ async function exercisePortal(themeFixture, fixtureDigits) {
     document.body.append(catalog);
     await loaded;
     check(token() === "plum" && token(catalog.contentDocument) === "plum", "Saved theme missing after navigation");
+    const catalogColor = () => getComputedStyle(catalog.contentDocument.body).backgroundColor;
+    check(catalogColor() === "rgb(16, 37, 34)", "Dark Mint missing from games");
+    document.querySelector("[data-preference=dark]").click();
+    respond("keep");
+    await waitFor(() => catalogColor() === "rgb(224, 245, 239)", "Mint didn't switch to light in games");
+    check(getComputedStyle(theme(".plus-theme-card")).backgroundColor === "rgb(224, 245, 239)",
+        "Mint didn't switch to light in settings");
     const safe = document.createElement("iframe");
+    safe.style.cssText = "position:fixed;top:0;left:0";
     safe.src = "/settings?sisedu-plus=1&themes=off";
     const ready = new Promise(resolve => safe.onload = resolve);
     document.body.append(safe);
     await ready;
-    await settle();
-    check(!token(safe.contentDocument) && safe.contentDocument.querySelector(".plus-themes")?.open,
-        "Recovery link did not open unthemed settings");
+    await waitFor(() => safe.contentDocument.querySelector(".plus-themes")?.open, "Recovery settings did not open");
+    check(!token(safe.contentDocument), "Recovery mode applied a theme");
     safe.remove();
     clickTheme("disable");
     respond("keep");
