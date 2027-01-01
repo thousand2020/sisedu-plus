@@ -7,7 +7,7 @@ function channel(protocol) {
 
 function send(socket, data) {
     if (socket.readyState !== 1) return;
-    if (socket.bufferedAmount > maxPayload) return socket.close(1008, "Slow connection");
+    if (socket.bufferedAmount > 3 * maxPayload) return socket.close(1008, "Slow connection");
     socket.send(typeof data === "string" ? data : JSON.stringify(data));
 }
 
@@ -26,8 +26,12 @@ function join(socket, others, room, history) {
         id = "Guest " + (1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 9000);
     } while (taken.has(id));
     socket.serializeAttachment({ id, last: 0 });
-    send(socket, { type: "joined", room, id });
+    send(socket, { type: "joined", room, id, portraits: true, savedPortraits: true });
     if (previous.length) send(socket, { type: "history", entries: previous });
+    for (const peer of others) {
+        const { id, portrait } = peer.deserializeAttachment();
+        if (portrait) send(socket, { type: "portrait", id, portrait });
+    }
     announce([...others, socket]);
 }
 
@@ -78,6 +82,23 @@ function message(socket, peers, raw, history) {
     }
 
     const now = Date.now();
+    // Older clients only opted in to live sharing. Require explicit consent for history.
+    if (data?.type === "portrait") {
+        const portrait = data.portrait;
+        if (portrait !== null && (typeof portrait !== "string" || !/^[a-zA-Z0-9+/]{1600}$/.test(portrait))) {
+            return send(socket, { type: "error", text: "Invalid profile picture." });
+        }
+        const savePortrait = Boolean(portrait && data.savePortrait === true);
+        if (portrait === (state.portrait ?? null) && savePortrait === Boolean(state.savePortrait)) return;
+        if (portrait && now - (state.lastPortrait || 0) < 2000) {
+            return send(socket, { type: "portrait", id: state.id, portrait: state.portrait ?? null, retry: true });
+        }
+        if (portrait) state.lastPortrait = now;
+        socket.serializeAttachment({ ...state, portrait, savePortrait });
+        const update = JSON.stringify({ type: "portrait", id: state.id, portrait });
+        for (const peer of peers) send(peer, update);
+        return;
+    }
     if (data?.type === "load-file") return loadFile(socket, state, history, data.seq, now);
     if (now - state.last < 1000) {
         return send(socket, { type: "error", text: "Wait a second between messages." });
@@ -87,8 +108,12 @@ function message(socket, peers, raw, history) {
     if (event.type === "file") state.lastFile = now;
     socket.serializeAttachment({ ...state, last: now });
     event.id = state.id;
+    event.sentAt = now;
     if (data.disappearing === true) event.disappearing = true;
-    else history.append(event);
+    else {
+        if (state.savePortrait && state.portrait) event.portrait = state.portrait;
+        history.append(event);
+    }
     const payload = JSON.stringify(event);
     for (const peer of peers) send(peer, payload);
 }

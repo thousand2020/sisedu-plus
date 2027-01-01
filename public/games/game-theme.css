@@ -1,0 +1,143 @@
+/* Leave pieces, game artwork and player/status colors intact. */
+html.game-night { color-scheme: dark; }
+
+html.game-palette:is([data-plus-game="board"], [data-plus-game="puzzles"], [data-plus-game="2048"]),
+html.game-palette:is([data-plus-game="board"], [data-plus-game="puzzles"], [data-plus-game="2048"]) body {
+    background: var(--game-surface);
+    color: var(--game-ink);
+}
+
+.game-accent[data-plus-game="board"] .board {
+    border-color: var(--game-line);
+    --tile: color-mix(in srgb, var(--game-accent) 22%, white);
+    --shade: color-mix(in srgb, var(--game-accent) 75%, #172033);
+    --move: #102433;
+}
+.game-accent.game-night[data-plus-game="board"] .board {
+    --tile: color-mix(in srgb, var(--game-accent) 57%, var(--game-surface));
+    --shade: color-mix(in srgb, var(--game-accent) 14%, var(--game-page));
+    --move: white;
+}
+.game-accent[data-plus-game="board"] .board .square { background: var(--tile); }
+.game-accent[data-plus-game="board"] .board .square.dark { background: var(--shade); }
+.game-accent[data-plus-game="board"] .board .square.last { box-shadow: inset 0 0 0 4px #ffca50; }
+.game-accent[data-plus-game="board"] .board .square[aria-pressed="true"] { box-shadow: inset 0 0 0 4px var(--move); }
+.game-accent[data-plus-game="board"] .board .legal:not(.occupied)::after { background: var(--move); }
+.game-accent[data-plus-game="board"] .board .legal.occupied::after { border-color: var(--move); }
+.game-accent[data-plus-game="board"] .board .square:focus-visible { outline-color: var(--move); }
+.game-palette[data-plus-game="board"] dialog {
+    background: var(--game-surface);
+    color: var(--game-ink);
+    border-color: var(--game-line);
+}
+
+.game-accent[data-plus-game="board"] :is(dialog, #replay) button,
+.game-accent[data-plus-game="puzzles"] .touch-controls button,
+.game-accent[data-plus-game="webracing"] .panel :is(button, select),
+.game-accent[data-plus-game="2048"] :is(.restart-button, .score-container, .best-container) {
+    background: var(--game-tint);
+    border-color: var(--game-line);
+    color: var(--game-ink);
+}
+
+html.game-palette[data-plus-game="chat"], html.game-palette[data-plus-game="chat"] .chat {
+    --paper: var(--game-page);
+    --panel: var(--game-surface);
+    --muted: var(--game-muted);
+    --ink: var(--game-ink);
+}
+html.game-accent[data-plus-game="chat"], html.game-accent[data-plus-game="chat"] .chat {
+    --accent: var(--game-accent);
+    --tint: var(--game-tint);
+    --edge: var(--game-line);
+    --line: var(--game-line);
+}
+.game-accent .chat :is(.primary, #log article.mine, .tools button[aria-expanded="true"]) {
+    color: var(--game-on-accent);
+}
+
+.game-palette:is([data-plus-game="party"], [data-plus-game="reflex"], [data-plus-game="tiles"]) body {
+    background: var(--game-page);
+    color: var(--game-ink);
+}
+.game-palette:is([data-plus-game="party"], [data-plus-game="reflex"], [data-plus-game="tiles"]) p {
+    color: var(--game-muted);
+}
+.game-accent:is([data-plus-game="party"], [data-plus-game="reflex"], [data-plus-game="tiles"]) button:where(:not(#arena *, #grid *)),
+.game-accent[data-plus-game="puzzles"] .touch-controls button[aria-pressed="true"],
+.game-accent[data-plus-game="webracing"] .panel button:is(.primary, .active) {
+    background: var(--game-accent);
+    color: var(--game-on-accent);
+}
+.game-accent[data-plus-game="party"] #room,
+.game-accent[data-plus-game="puzzles"] a,
+.game-accent[data-plus-game="webracing"] .panel :is(h1, h1 span, h2) {
+    color: var(--game-accent);
+    text-shadow: none;
+}
+.game-palette[data-plus-game="webracing"] .panel {
+    background: var(--game-surface);
+    color: var(--game-ink);
+    border-color: var(--game-line);
+}
+.game-palette[data-plus-game="webracing"] .panel :is(.tag, label, th) { color: var(--game-muted); }
+
+.game-palette body.g-connect-four {
+    --bg: var(--game-page);
+    --bg-2: var(--game-surface);
+    --panel: var(--game-surface);
+    --panel-2: var(--game-raised);
+    --fg: var(--game-ink);
+    --muted: var(--game-muted);
+    --dim: var(--game-muted);
+    --border: var(--game-line);
+    --border-hi: var(--game-accent);
+}
+.game-accent body.g-connect-four { --accent: var(--game-accent); }
+html.game-palette[data-plus-game="snake"] {
+    --color-bg: var(--game-page);
+    --color-bg-light: var(--game-surface);
+    --color-text: var(--game-ink);
+    --color-text-dim: var(--game-muted);
+    --color-primary: var(--game-accent);
+}
+html.game-palette[data-plus-game="delcard"] {
+    --background: var(--game-page);
+    --foreground: var(--game-ink);
+    --card: var(--game-surface);
+    --card-foreground: var(--game-ink);
+    --muted: var(--game-raised);
+    --muted-foreground: var(--game-muted);
+    --border: var(--game-line);
+    --primary: var(--game-accent);
+    --primary-foreground: var(--game-on-accent);
+}
+html.game-palette[data-plus-game="chogan"] {
+    --c-bg: var(--game-page);
+    --c-bg-tint: var(--game-raised);
+    --c-surface: var(--game-surface);
+    --c-surface-2: var(--game-raised);
+    --c-surface-3: var(--game-raised);
+    --c-line: var(--game-line);
+    --c-text: var(--game-ink);
+    --c-text-dim: var(--game-muted);
+    --c-text-faint: var(--game-muted);
+}
+html.game-accent[data-plus-game="chogan"] {
+    --c-accent: var(--game-accent);
+    --c-accent-soft: var(--game-tint);
+    --c-accent-ink: var(--game-on-accent);
+}
+
+.game-palette[data-plus-game="puzzles"] :is(#gamemenu, #statusbar, #dlgform, #gamemenu ul ul) {
+    background: var(--game-surface);
+    color: var(--game-ink);
+    border-color: var(--game-line);
+}
+.game-palette[data-plus-game="puzzles"] #gamemenu li { border-color: var(--game-line); }
+.game-palette[data-plus-game="puzzles"] #gamemenu :disabled { color: var(--game-muted); }
+.game-palette[data-plus-game="wbwwb"] body { background: var(--game-page); }
+.game-palette[data-plus-game="trust"] #footer,
+.game-palette[data-plus-game="crowds"] #navigation_container {
+    background: color-mix(in srgb, var(--game-surface) 40%, #101722);
+}

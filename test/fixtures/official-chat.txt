@@ -1,0 +1,6 @@
+function chat(e,t){
+    const table=`Teacher_Classes_Chat`;
+    let r=u(()=>w(t)?.created_by===N.data.session?.user.id);
+    var a=ne(),o=d(a);
+    v((e,t)=>{h(T,t)},[()=>ie(w(t)?.created_at),()=>B.clean(w(t)?.content||``)]),_(e,a);
+}

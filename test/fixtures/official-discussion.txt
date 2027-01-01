@@ -1,0 +1,8 @@
+function discussion(n,r){
+    let a=n.endpoint??`/api/class-announcements/${n.announcementId}/discussion`;
+    const view=n.initial.staff?`staff`:`student`;
+    const query={offset:String(U(P)),replies:Object.entries(U(L))};
+    i.set(`class`,String(U(N)));
+    const comments=()=>U(M).threads;
+    k(()=>{W(r,`aria-labelledby`,i()),W(D,`id`,i())});
+}

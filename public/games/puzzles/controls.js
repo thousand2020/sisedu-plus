@@ -1,4 +1,8 @@
 (() => {
+    const themeScript = document.createElement("script");
+    themeScript.src = "/games/game-theme.js";
+    document.head.append(themeScript);
+
     const canvas = document.getElementById("puzzlecanvas");
     let pointer;
     let secondary = false;

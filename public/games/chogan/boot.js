@@ -1,5 +1,9 @@
 // Chogan reads synchronously during startup. Seed its private cache before running any game code.
 (async () => {
+    const themeScript = document.createElement("script");
+    themeScript.src = "/games/game-theme.js";
+    document.head.append(themeScript);
+
     const token = location.hash.slice(1);
     const channel = new MessageChannel();
     const port = channel.port1;

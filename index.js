@@ -37,6 +37,9 @@ app.use(async (req, res, next) => {
     next();
 });
 
+const pictures = require("./src/shared-pictures.cjs");
+app.post(pictures.path, express.json({ limit: pictures.maxBytes }), community.pictureHandler(process.env.THEME_RELAY_KEY));
+
 const themes = require("./src/theme-catalog.cjs");
 app.all(themes.path, express.json({ limit: themes.maxBytes }),
     community.themeHandler(process.env.THEME_DB || __dirname + "/.themes.sqlite", process.env.THEME_RELAY_KEY));

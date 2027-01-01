@@ -5,10 +5,41 @@ const history = require("./chat-history.cjs");
 const chat = require("./chat.cjs");
 const feedback = require("./feedback.cjs");
 
+const pictures = require("./shared-pictures.cjs");
 const themes = require("./theme-catalog.cjs");
 const { publicOrigin } = require("./stream-node.cjs");
 
 const marketplace = "https://sisedu-plus.thousand-ccd.workers.dev";
+
+function pictureHandler(key) {
+    let local;
+    const localKey = crypto.randomUUID();
+    async function store(command) {
+        if (!key) {
+            if (!local) {
+                const { DatabaseSync } = require("node:sqlite");
+                const db = new DatabaseSync(":memory:");
+                local = pictures.storage((sql, ...args) => db.prepare(sql).all(...args));
+            }
+            return local(command);
+        }
+        // Only the verified command goes to Cloudflare. Keep the portal session on this host.
+        const response = await fetch(marketplace + pictures.path, {
+            method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
+            headers: { Origin: marketplace, "Content-Type": "application/json", Authorization: "Bearer " + key,
+                "X-Picture-Relay": "1", "User-Agent": "SiseduPlus-PictureRelay/1.0" },
+            body: JSON.stringify(command),
+        });
+        if (!response.ok) throw new Error();
+        return response.json();
+    }
+    return async (req, res) => {
+        if (req.get("origin") !== publicOrigin(req) || !req.is("application/json")) return res.sendStatus(403);
+        if (!key && req.hostname === "sisedu-plus.onrender.com") return res.sendStatus(503);
+        const response = await pictures.handle(req.body, req.headers.cookie, key || localKey, store);
+        res.status(response.status).set(Object.fromEntries(response.headers)).send(await response.text());
+    };
+}
 
 async function forwardThemes(method, id, input, source, key, send) {
     const url = new URL(themes.path, marketplace);
@@ -135,4 +166,4 @@ function upgrade(req, socket, head) {
     });
 }
 
-module.exports = { inbox, upgrade, themeHandler };
+module.exports = { inbox, upgrade, themeHandler, pictureHandler };

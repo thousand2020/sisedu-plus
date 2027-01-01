@@ -7,6 +7,16 @@
     --border: var(--plus-line, #C4967B);
 }
 
+:where(:root.plus-custom.plus-dark) {
+    --plus-ink: #f1f5f9;
+    --plus-muted: #cbd5e1;
+    --plus-accent: #fdba8c;
+}
+:where(:root.plus-custom:not(.plus-dark)) {
+    --plus-ink: #303030;
+    --plus-muted: #595959;
+    --plus-accent: #79381e;
+}
 :root.plus-dark {
     color-scheme: dark;
     --background: var(--plus-page, #111827);
@@ -16,8 +26,8 @@
     --peach: var(--plus-raised, #713f2b);
     --border: var(--plus-line, #94634a);
 }
-.plus-dark a { color: var(--plus-accent, #fdba8c); }
-.plus-palette a { color: var(--plus-accent, #79381e); }
+.plus-dark a { color: var(--plus-accent-text, var(--plus-accent, #fdba8c)); }
+.plus-palette a { color: var(--plus-accent-text, var(--plus-accent, #79381e)); }
 .plus-dark :focus-visible { outline-color: #fdba8c; }
 .plus-dark iframe { background: var(--surface); }
 * { box-sizing: border-box; }
@@ -124,7 +134,7 @@ iframe, #game-stage[data-game] {
     border-radius: .55rem;
     background: #fff;
 }
-#game-stage[data-game] { background: #111827; }
+#game-stage[data-game] { background: var(--plus-page, #111827); }
 html:not(.embedded) #game-stage[data-game]:not(:fullscreen, .is-expanded) {
     height: min(75dvh, 44rem);
 }

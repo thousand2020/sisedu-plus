@@ -1,3 +1,5 @@
+import pictures from "./shared-pictures.cjs";
+import anubis from "./anubis.cjs";
 import history from "./chat-history.cjs";
 import chat from "./chat.cjs";
 import themes from "./theme-catalog.cjs";
@@ -20,6 +22,27 @@ export async function routeCommunity(req, env) {
         });
     }
     const type = req.headers.get("Content-Type");
+    if (pathname === pictures.path) {
+        if (req.method !== "POST" || req.headers.get("Origin") !== origin ||
+            type?.split(";")[0] !== "application/json") return pictures.reply({}, 403);
+        const relay = req.headers.has("X-Picture-Relay");
+        const length = Number(req.headers.get("Content-Length"));
+        if (!length || length > (relay ? 50000 : pictures.maxBytes)) return pictures.reply({}, 413);
+        const store = async command => {
+            const result = await object(env, "portal-pictures").fetch(origin + pathname, {
+                method: "POST", body: JSON.stringify(command),
+            });
+            if (!result.ok) throw new Error();
+            return result.json();
+        };
+        const input = await req.json().catch(() => null);
+        if (relay) {
+            if (!feedback.authorized(req.headers.get("Authorization"), env.THEME_RELAY_KEY,
+                (a, b) => crypto.subtle.timingSafeEqual(a, b))) return pictures.reply({}, 403);
+            return pictures.reply(await store(input));
+        }
+        return pictures.handle(input, anubis.portalCookies(req.headers.get("Cookie") || ""), env.THEME_RELAY_KEY, store);
+    }
     if (pathname === themes.path) {
         if (!themes.permitted(req.method, req.headers.get("Origin"), origin, type)) return new Response(null, { status: 403 });
         const length = Number(req.headers.get("Content-Length"));
@@ -67,6 +90,10 @@ export class Community {
     async fetch(req) {
         if (req.headers.get("Upgrade") === "websocket") return this.acceptChat(req);
         const url = new URL(req.url);
+        if (url.pathname === pictures.path) {
+            this.portraits ??= pictures.storage((query, ...args) => this.ctx.storage.sql.exec(query, ...args).toArray());
+            return pictures.reply(this.portraits(await req.json()));
+        }
         if (url.pathname === themes.path) {
             this.catalog ??= themes.catalog((query, ...args) => this.ctx.storage.sql.exec(query, ...args).toArray());
             const input = req.method === "POST" ? await req.json().catch(() => null) : null;

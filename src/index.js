@@ -69,7 +69,9 @@ export default {
             req.headers.get("CF-Connecting-IP") || "127.0.0.1", req.cf?.botManagement?.verifiedBot, crawlers);
         if (check) return check;
 
-        if (url.pathname === "/plus/themes" || url.pathname === "/plus/feedback" || url.pathname === "/games/chat/socket") return routeCommunity(req, env);
+        if (["/plus/profile-pictures", "/plus/themes", "/plus/feedback", "/games/chat/socket"].includes(url.pathname)) {
+            return routeCommunity(req, env);
+        }
 
         if ((req.method === "GET" || req.method === "HEAD") && url.pathname === "/googlee31b11090d263f9c.html") {
             return new Response(googleVerification, {

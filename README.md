@@ -23,15 +23,31 @@
 
 If the main site on Cloudflare is unavailable, try the [Render fallback](https://sisedu-plus.onrender.com). Sign-in sessions and game rooms are separate on each host.
 
+## Profile picture
+
+Open **Settings → Sisedu Plus settings → Profile picture** and choose a JPEG, PNG or WebP file up to 8 MB. Drag the picture or use the sliders to adjust the crop. Choose **Save picture** and then **Keep**. **Use initials** removes the saved picture.
+
+Your saved picture appears in the top bar, sidebar, discussion composer and your own comments and replies, even with sharing off. It leaves your school account unchanged. The browser stores a reduced copy of the full picture and the crop on this site. Anyone using the same browser profile on this site can see it and adjust the crop.
+
+**Share crop** sends a 72 × 72 copy to Sisedu Plus for official class chat and discussions. Other signed-in Plus users who know your account ID can retrieve it. Open each discussion after sharing so Plus can link your comments and replies. The school site stays unchanged. Student chat has its own sharing switch.
+
+Both hosts use the same Cloudflare storage. Plus verifies your session with the portal and stores the cropped pixels and keyed identifiers for your account and linked posts. **Stop sharing** deletes those records. Open pages may keep showing the picture until refreshed. **Use initials** only removes the local copy.
+
 ## Themes
 
 Open **Settings → Sisedu Plus settings → Installed themes**. Use the switch on a card to turn a theme on or off. Search by name, author or description, or filter by source and whether the theme is enabled.
 
+Choose **Blue**, **Green** or **Red** to replace orange accents while keeping the usual light or dark backgrounds. Switching between these three turns off the previous accent. Turn the active accent off to restore orange.
+
 Click the gear to edit, export or share a theme. **New theme** opens a blank editor. **Import CSS** opens a file for review. Choose **Save theme** to keep your changes. The cards show `@author` and `@description` from the first CSS comment if present.
+
+In the theme editor, expand **Write a theme with an AI assistant**. Choose **Copy prompt** and paste it into your assistant with your design preferences. Copy its reply and choose **Paste CSS**. Check the name and CSS before saving. If your browser blocks clipboard access, copy the selected prompt or paste directly into the CSS field.
 
 When you change dark mode, UI scale or an active theme, choose **Keep** within 15 seconds. **Revert** and **Escape** restore the previous display immediately. If a saved theme hides the controls, [open settings with themes off](https://sisedu-plus.thousandguy.fyi/settings?sisedu-plus=1&themes=off) and choose **Turn off all themes**. This keeps your files.
 
-Themes apply to the portal and the games catalog. Login and password pages skip them. Individual games have their own styles. You can enable several themes at once. The browser loads them in the order you added them.
+Themes apply to the portal and the games catalog. Login and password pages skip them. The catalog passes solid palette colors to supported local games, including the Lichess board, Chogan games, puzzles and Student Chat. Game frames receive no theme CSS. Artwork, canvas graphics and third-party embeds keep their own colors. You can enable several themes at once. The browser loads them in the order you added them.
+
+Use `--plus-raised` for the active sidebar item and term selector. Set `--plus-highlight` to give them a separate background. `--plus-accent` colors switches, initials and notification badges. For solid colors, the editor checks text contrast against `--plus-surface` and adjusts hard-to-read text during display. Your CSS file stays unchanged. The Keep and Revert buttons keep their own colors.
 
 **Export CSS** downloads the current draft as a `.theme.css` file. Keep it with your dotfiles or import it in another browser. Themes live in local storage for this browser profile and host. Clearing site data removes them.
 
@@ -95,13 +111,15 @@ Choose **Experimental** in `/games` to see all 16 EasyFun cloud games. Search by
 
 Choose **Student chat**, then select **Chatroom A** through **Chatroom F**. Select **Copy link** to share a room. Opening a link such as `/games/#chat=A` joins that public room automatically. Each room holds up to 24 people. Select **Leave** to switch rooms. Other participants stay connected.
 
-**Anyone can join.** School accounts aren’t verified. Keep personal information private. Open the participant list to mute someone. Each public room keeps its latest 100 saved posts, including invites and attachments, even when empty. Older posts and their files drop out as new posts arrive. Earlier invites may lead to rooms that have closed.
+**Anyone can join.** School accounts aren’t verified. Keep personal information private. Open the participant list to mute someone. Each public room keeps its latest 100 saved posts, including invites and attachments, even when empty. Older posts and their files drop out as new posts arrive. Earlier invites may lead to rooms that have closed. Messages, invites and files show the server’s send time in your local time zone. Posts saved before timestamps were added show “Earlier”.
 
-Turn on **Disappearing messages** before sending to skip history for your own messages, invites and attachments. Only people already in the room receive them. Chat removes them after five minutes. Recipients can still save copies. The toggle starts off in a new chat frame.
+**Show my picture** starts off in each room. This browser remembers your choice separately for each room, even after a refresh or restart. When enabled, anyone in the room can see your picture. Saved posts keep a 20 × 20 thumbnail until the post leaves the room’s 100-post history. Turning sharing off, changing your crop or removing your local picture stops sharing on future posts. Guest numbers still change when you reconnect.
 
-**Game invites.** Create an online room in DelCard, Connect Four, WebRacing, Sketch Relay or Odd One In. Select **Invite players**, pick the public chatroom your friends are already in, check the room code and select **Send invite**. **Back to game** leaves chat and keeps the game running. You can also enter a code manually with **Invite to game** in Student chat. Anyone present can join from the message while the room is open. DelCard prompts for a nickname.
+Turn on **Disappearing messages** at the top before sending to skip history for your own messages, invites and attachments. Only people already in the room receive them. Chat removes them after five minutes. Recipients can still save copies. The toggle starts off in a new chat frame.
 
-**Attachments.** Choose **Attach file**, select a file and press **Share file**. UTF-8 TXT files are limited to 16 KiB. PNG and JPEG files up to 5 MiB are resized locally to at most 192 pixels per side and 27,648 pixels total. Recipients can save a new TXT or PNG copy. Anyone in the chatroom can keep a copy.
+**Game invites.** Create an online room in DelCard, Connect Four, WebRacing, Sketch Relay or Odd One In. Select **Invite players**, pick the public chatroom your friends are already in, check the room code and select **Send invite**. **Back to game** leaves chat and keeps the game running. You can also enter a code manually with **+ → Invite to game** in the message bar. Anyone present can join from the message while the room is open. DelCard prompts for a nickname.
+
+**Attachments.** Choose **+ → Attach file**, select a file and press **Share file**. UTF-8 TXT files are limited to 16 KiB. PNG and JPEG files up to 5 MiB are resized locally to at most 192 pixels per side and 27,648 pixels total. Recipients can save a new TXT or PNG copy. Anyone in the chatroom can keep a copy.
 
 Both servers relay only validated text or bounded RGBA pixels over the live socket. Original image containers, metadata and filenames are discarded. Chat displays text literally and draws pixels on a canvas. Saved attachments load on demand for late joiners. Cloudflare stores each room in its existing SQLite Durable Object. Express uses separate local SQLite files outside the public directory. Render’s ephemeral disk can lose history on restart or redeploy. Attachments are limited to one per sender every 10 seconds and one every two seconds across connected senders in a room.
 

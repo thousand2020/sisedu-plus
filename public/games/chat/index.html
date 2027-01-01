@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <script defer src="/games/game-theme.js"></script>
     <title>Student chat · sisedu-plus</title>
     <link rel="stylesheet" href="chat.css">
     <script src="/plus/early.js"></script>
@@ -10,7 +11,7 @@
     <script defer src="attachments.js"></script>
     <script defer src="chat.js"></script>
 </head>
-<body>
+<body class="chat">
     <main>
         <section id="lobby">
             <h1>Student chat</h1>
@@ -27,41 +28,52 @@
             <small>Each room holds 24 people. New visitors can read the last 100 saved posts, including files and invites, even after everyone leaves.</small>
         </section>
         <section id="room" hidden>
-            <div class="row">
-                <h1 id="room-name"></h1>
-                <button id="copy-room">Copy link</button>
-                <button id="leave">Leave</button>
-            </div>
-            <input id="room-link" aria-label="Chatroom link" readonly hidden>
-            <details>
-                <summary id="count"></summary>
-                <div id="members"></div>
-                <small>Muting someone hides their new posts only for you.</small>
-            </details>
+            <header>
+                <div class="row">
+                    <h1 id="room-name"></h1>
+                    <button id="copy-room">Copy link</button>
+                    <button id="leave">Leave</button>
+                </div>
+                <input id="room-link" aria-label="Chatroom link" readonly hidden>
+                <details>
+                    <summary id="count">People in this room</summary>
+                    <div id="members"></div>
+                    <small>Muting someone hides their new posts only for you.</small>
+                </details>
+                <div class="switches">
+                    <label><input type="checkbox" role="switch" id="disappearing" autocomplete="off" aria-describedby="retention">Disappearing messages</label>
+                    <label><input type="checkbox" role="switch" id="portrait" autocomplete="off" aria-describedby="privacy">Show my picture</label>
+                </div>
+                <small id="privacy"><b>Public room</b> Anyone can join and copy posts. This browser remembers your picture switch for this room. Saved posts keep their pictures.</small>
+                <small id="retention" aria-live="polite"></small>
+            </header>
             <div id="log" role="log" aria-label="Chat messages" tabindex="0"></div>
-            <label class="expiry"><input type="checkbox" id="disappearing" autocomplete="off">
-                Disappearing messages · 5 min
-            </label>
-            <small id="retention"></small>
-            <div class="tools">
-                <button id="invite" aria-controls="invitation" aria-expanded="false">Invite to game</button>
-                <button id="attach" aria-controls="attachment" aria-expanded="false">Attach file</button>
+            <div id="composer">
+                <div id="extras" hidden>
+                    <div class="tools">
+                        <button id="attach" aria-controls="attachment" aria-expanded="false">Attach file</button>
+                        <button id="invite" aria-controls="invitation" aria-expanded="false">Invite to game</button>
+                    </div>
+                    <form id="invitation" hidden>
+                        <select id="game" aria-label="Game"></select>
+                        <input id="code" aria-label="Room code" placeholder="Room code" maxlength="6" autocomplete="off" autocapitalize="characters" required>
+                        <button>Send invite</button>
+                        <small>Enter your game’s room code. Anyone in this chat can join.</small>
+                    </form>
+                    <form id="attachment" hidden>
+                        <small>Share a TXT file up to 16 KiB or a PNG or JPEG up to 5 MiB. Chat removes filenames and shrinks images to 192 pixels per side or less.</small>
+                        <input id="file" type="file" required accept=".txt,.jpg,.jpeg,.png" aria-label="Attachment">
+                        <button>Share file</button>
+                    </form>
+                </div>
+                <form id="compose" class="row">
+                    <button type="button" id="add" aria-label="Add attachment" aria-controls="extras" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                    </button>
+                    <input id="message" required maxlength="300" aria-label="Message" placeholder="Message" autocomplete="off">
+                    <button class="primary">Send</button>
+                </form>
             </div>
-            <form id="invitation" hidden>
-                <select id="game" aria-label="Game"></select>
-                <input id="code" aria-label="Room code" placeholder="Room code" maxlength="6" autocomplete="off" autocapitalize="characters" required>
-                <button>Send invite</button>
-                <small>Enter your game’s room code. Anyone in this chat can join.</small>
-            </form>
-            <form id="attachment" hidden>
-                <small>Share a TXT file up to 16 KiB or a PNG or JPEG up to 5 MiB. Chat removes filenames and shrinks images to 192 pixels per side or less.</small>
-                <input id="file" type="file" required accept=".txt,.jpg,.jpeg,.png" aria-label="Attachment">
-                <button>Share file</button>
-            </form>
-            <form id="compose" class="row">
-                <input id="message" required maxlength="300" aria-label="Message" placeholder="Type a message" autocomplete="off">
-                <button class="primary">Send</button>
-            </form>
         </section>
         <div id="status" role="status"></div>
     </main>

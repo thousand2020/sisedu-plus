@@ -354,7 +354,7 @@
     --plus-highlight-line: var(--plus-line);
 }
 
-html.plus-dark {
+:where(html.plus-dark) {
     color-scheme: dark;
     --plus-page: #101722;
     --plus-surface: #1b2535;
@@ -383,7 +383,7 @@ html:is(.plus-dark, .plus-palette) {
     color: var(--plus-ink);
 }
 
-:is(.plus-dark, .plus-palette) :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, dialog,
+:is(.plus-dark, .plus-palette) :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80, dialog,
     .settings-shell, .settings-shell .settings-header, .settings-shell .detail,
     .plus-settings-section, .plus-settings-card, .plus-editor-games-compact) {
     background-color: var(--plus-surface) !important;
@@ -421,17 +421,65 @@ html:is(.plus-dark, .plus-palette) {
 :is(.plus-dark, .plus-palette) :is(.bg-orange-50, .bg-orange-100, .plus-settings-link[aria-current],
     .plus-settings-link:not(.plus-settings-card):hover, .hover\:bg-orange-50:hover) {
     background-color: var(--plus-highlight, #492d22);
-    color: var(--plus-accent) !important;
+    color: var(--plus-accent-text, var(--plus-accent)) !important;
 }
 
 :is(.plus-dark, .plus-palette) :is(.text-orange-500, .text-orange-600, .text-orange-700, .plus-settings-back:hover) {
-    color: var(--plus-accent) !important;
+    color: var(--plus-accent-text, var(--plus-accent)) !important;
 }
 
 :is(.plus-dark, .plus-palette) .settings-shell :is(.nav-item.current, .segmented button[aria-pressed="true"]) {
     background: var(--plus-raised);
     border-color: #9e94ff;
     color: var(--plus-ink);
+}
+
+/* Custom theme colors take precedence over the portal's orange highlights. */
+:where(html.plus-custom) {
+    --plus-highlight: var(--plus-raised);
+    --plus-highlight-line: var(--plus-line);
+}
+
+html.plus-custom :is(.profile-initials, .sidebar__user-avatar, .nav-item__badge,
+    .semester-badge__past-label, .portal-navbar .bg-red-500, .portal-navbar .bg-red-600,
+    .portal-navbar .notification-badge, .plus-theme-actions [data-action="save"]) {
+    background: var(--plus-accent) !important;
+    color: var(--plus-on-accent, var(--plus-ink)) !important;
+    box-shadow: inset 0 0 0 1px var(--plus-line);
+}
+
+html.plus-custom .plus-scale input {
+    accent-color: var(--plus-accent-text, var(--plus-accent));
+}
+
+html.plus-custom .plus-settings-toggle input {
+    background: var(--plus-raised);
+    border-color: var(--plus-muted);
+}
+
+html.plus-custom .plus-settings-toggle input::before {
+    background: var(--plus-ink);
+}
+
+html.plus-custom .plus-settings-toggle input:checked {
+    background: var(--plus-accent);
+}
+
+html.plus-custom .plus-settings-toggle input:checked::before {
+    background: var(--plus-on-accent, var(--plus-ink));
+}
+
+html.plus-custom .plus-theme-card:has(input:checked) {
+    border-color: var(--plus-accent-text, var(--plus-accent));
+}
+
+html.plus-custom .sidebar :is(.nav-item--active, .nav-subitem--active) {
+    font-weight: 700;
+    --plus-active-shadow: inset 3px 0 var(--plus-accent-text, var(--plus-accent));
+}
+
+html.plus-custom :is(.plus-theme-editor a, .plus-settings-back:hover, .plus-settings-link:hover) {
+    color: var(--plus-accent-text, var(--plus-accent)) !important;
 }
 
 /* The portal shell uses component styles outside its shared theme. */
@@ -466,13 +514,13 @@ html:is(.plus-dark, .plus-palette) :is(.sidebar__footer, .sidebar__misc, .nav-su
 html:is(.plus-dark, .plus-palette) :is(.sidebar .nav-item--active, .sidebar .nav-subitem--active, .semester-badge,
     .term-control, .search-result.selected, .search-notice, .navbar-menu:hover, .navbar-search:hover) {
     background: var(--plus-highlight, #412c22);
-    color: var(--plus-accent);
+    color: var(--plus-accent-text, var(--plus-accent));
     border-color: var(--plus-highlight-line, #875133);
-    box-shadow: none;
+    box-shadow: var(--plus-active-shadow, none);
 }
 
 html:is(.plus-dark, .plus-palette) .navbar-context :is([aria-current], a:hover) {
-    color: var(--plus-accent);
+    color: var(--plus-accent-text, var(--plus-accent));
 }
 
 /* Notification banners use white as the middle gradient stop. */
@@ -639,7 +687,7 @@ html:is(.plus-dark, .plus-palette) .ca-shell .ca-chip-read {
 html.plus-dark {
     --color-orange-50: #492d22;
     --color-orange-100: color-mix(in srgb, #492d22, #ffb47d 12%);
-    --plus-orange: #ffb47d;
+    --plus-orange: var(--plus-accent-text, var(--plus-accent));
     --color-amber-50: #402f18;
     --color-amber-100: color-mix(in srgb, #402f18, #ffcb77 12%);
     --plus-amber: #ffcb77;
@@ -896,7 +944,7 @@ html.plus-dark .student-dashboard :is(.dashboard-icon.amber, .pinned-icon, .pinn
 }
 
 html.plus-dark .student-dashboard .pinned-heading {
-    color: var(--plus-accent);
+    color: var(--plus-accent-text, var(--plus-accent));
 }
 
 html.plus-dark .student-dashboard .period-card-button {
@@ -986,10 +1034,22 @@ html.plus-dark .student-dashboard .period-card-button:hover {
     cursor: default;
 }
 
-.plus-theme-library, .plus-theme-publish {
+.plus-theme-library, .plus-theme-publish, .plus-theme-prompt {
     border: 1px solid var(--plus-line, #cbd5e1);
     border-radius: .75rem;
     padding: .85rem;
+}
+
+.plus-theme-prompt pre {
+    max-height: 16rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--plus-page, #f8fafc);
+    padding: .75rem;
+    border-radius: .5rem;
+    font: .82rem/1.5 ui-monospace, monospace;
+    user-select: text;
 }
 
 .plus-theme-editor details > * + * {
@@ -1134,4 +1194,176 @@ html.plus-dark .student-dashboard .period-card-button:hover {
 
 .plus-theme-card .plus-theme-title {
     align-self: center;
+}
+
+/* Keep the portal's initials in the DOM for accessible labels and resets. */
+html.plus-has-picture :is(.portal-navbar .profile-initials, .sidebar .sidebar__user-avatar,
+    .discussion form:has(.composer textarea) > span.rounded-full[aria-hidden="true"],
+    .discussion .plus-own-picture) {
+    position: relative;
+    overflow: hidden;
+}
+
+html.plus-has-picture :is(.portal-navbar .profile-initials, .sidebar .sidebar__user-avatar,
+    .discussion form:has(.composer textarea) > span.rounded-full[aria-hidden="true"],
+    .discussion .plus-own-picture)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--plus-picture) center / cover no-repeat;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.plus-picture summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.plus-picture :is(p, output, label, button) {
+    font-size: .875rem;
+}
+
+.plus-picture > :not(summary, [hidden]) {
+    margin-top: .875rem;
+}
+
+.plus-picture-actions, .plus-picture-crop:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+
+.plus-picture button {
+    color: inherit;
+    border: 1px solid var(--plus-line, #cbd5e1);
+    border-radius: .625rem;
+    padding: .6rem .8rem;
+    cursor: pointer;
+}
+
+.plus-picture-crop canvas {
+    width: min(100%, 10rem);
+    height: auto;
+    border-radius: 50%;
+    outline: 1px solid var(--plus-line, #cbd5e1);
+    touch-action: none;
+    cursor: grab;
+}
+
+.plus-picture-crop canvas:active {
+    cursor: grabbing;
+}
+
+.plus-picture-crop > div {
+    flex: 1 1 15rem;
+    min-width: 0;
+    display: grid;
+    gap: .5rem;
+}
+
+.plus-picture label {
+    display: grid;
+    gap: .25rem;
+}
+
+.plus-picture input[type="range"] {
+    min-width: 0;
+    width: 100%;
+    accent-color: var(--plus-accent-text, var(--plus-accent, #c2410c));
+}
+
+.plus-picture h3 {
+    padding-top: 1rem;
+    border-top: 1px solid var(--plus-line, #cbd5e1);
+    font-weight: 600;
+}
+
+.plus-picture output:not(:empty) {
+    display: block;
+}
+
+.plus-picture button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.plus-comment-picture {
+    position: relative;
+    overflow: hidden;
+}
+
+.plus-comment-picture::after, .plus-chat-picture::before {
+    content: "";
+    background: var(--plus-portrait) center / cover no-repeat;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.plus-comment-picture::after {
+    position: absolute;
+    inset: 0;
+}
+
+.plus-chat-picture::before {
+    flex: 0 0 2rem;
+    height: 2rem;
+    margin-inline-end: .5rem;
+}
+
+.plus-dark ::selection {
+    background-color: var(--plus-blue);
+    color: #101722;
+}
+
+.plus-dark .rounded-full.bg-gray-300.text-gray-600 {
+    background-color: var(--plus-raised) !important;
+    color: var(--plus-muted) !important;
+}
+
+.plus-dark .bg-amber-50.text-amber-950,
+.plus-dark .bg-amber-50 .text-amber-900\/80 {
+    color: var(--plus-amber) !important;
+}
+
+.plus-dark .via-blue-950 .text-blue-100 {
+    color: #dbeafe !important;
+}
+
+/* Counseling has its own component styles, including the timetable rows. */
+.plus-dark .counseling-page :is(.timetable, .booking-panel, .slot.occupied) {
+    background: var(--plus-surface) !important;
+    border-color: var(--plus-line);
+}
+
+.plus-dark .counseling-page :is(.slot:not(.occupied), .booking-note, .panel-icon, .header-icon, .timetable .icon, .timetable .warning) {
+    background: var(--plus-raised) !important;
+    border-color: var(--plus-line);
+    color: var(--plus-blue) !important;
+}
+
+.plus-dark .counseling-page :is(.timetable h2, .slot-info strong, .day-controls, label) {
+    color: var(--plus-ink) !important;
+}
+
+.plus-dark .counseling-page :is(.timetable p, .timetable small, .slot-time, .optional, .timezone, .panel-heading p) {
+    color: var(--plus-muted) !important;
+}
+
+.plus-dark .counseling-page .bell-label {
+    color: var(--plus-blue) !important;
+}
+
+.plus-dark .counseling-page :is(.field, select, .form-footer) {
+    border-color: var(--plus-line);
+}
+
+.plus-dark .counseling-page .slot.occupied {
+    border-left-color: var(--plus-blue);
+}
+
+.plus-dark .counseling-page :is(.slot.chosen, .slot:enabled:hover) {
+    background: color-mix(in srgb, var(--plus-blue) 20%, var(--plus-raised)) !important;
+    border-color: var(--plus-blue);
 }

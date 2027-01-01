@@ -221,6 +221,36 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
                     <input id="plus-ui-scale" type="range" min="25" max="400" step="5" value="100">
                 </div>
             </section>
+            <details class="plus-picture plus-settings-section" hidden>
+                <summary>Profile picture</summary>
+                <p>Replaces your initials in the top bar and sidebar for anyone using this browser profile. Your school account stays the same.</p>
+                <div class="plus-picture-actions">
+                    <button type="button" data-picture="choose">Choose picture</button>
+                    <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                    <button type="button" data-picture="remove" hidden>Use initials</button>
+                </div>
+                <div class="plus-picture-crop" hidden>
+                    <canvas width="192" height="192" aria-label="Profile picture preview"></canvas>
+                    <div>
+                        <small>Drag the picture or use the sliders to adjust the crop.</small>
+                        <label>Zoom<input type="range" min="100" max="400" value="100"></label>
+                        <label>Horizontal position<input type="range" min="0" max="100" value="50"></label>
+                        <label>Vertical position<input type="range" min="0" max="100" value="50"></label>
+                        <div class="plus-picture-actions">
+                            <button type="button" data-picture="save">Save picture</button>
+                            <button type="button" data-picture="reset">Reset crop</button>
+                        </div>
+                    </div>
+                </div>
+                <output role="status"></output>
+                <h3>Official chat and discussions</h3>
+                <p>Share the visible crop with other signed-in Sisedu Plus users. Open your discussions after sharing to link earlier comments. Student Chat and sisedu.org stay unchanged.</p>
+                <div class="plus-picture-actions">
+                    <button type="button" data-picture="share" disabled>Share crop</button>
+                    <button type="button" data-picture="unshare">Stop sharing</button>
+                </div>
+                <output class="plus-picture-sharing" role="status"></output>
+            </details>
             <details class="plus-themes plus-settings-section" hidden>
                 <summary>Installed themes</summary>
                 <div class="plus-theme-editor">
@@ -255,6 +285,54 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
                     <div class="plus-theme-edit" hidden>
                         <button type="button" data-action="back">← Installed themes</button>
                         <small>Only use CSS you trust. A theme can hide or change controls.</small>
+                        <details class="plus-theme-prompt">
+                            <summary>Write a theme with an AI assistant</summary>
+                            <p>Copy the prompt and tell your assistant what you want. Copy its CSS reply, then paste it here to review before saving.</p>
+                            <div class="plus-theme-actions">
+                                <button type="button" data-action="copy-prompt">Copy prompt</button>
+                                <button type="button" data-action="paste-css">Paste CSS</button>
+                            </div>
+                            <output role="status"></output>
+                            <pre tabindex="0" aria-label="Theme prompt">Write a Sisedu Plus theme for the school portal and games catalog. Follow my design preferences. If I haven’t given any, ask what colors and style I want.
+
+Return one CSS file as plain text, without Markdown or explanations. Keep it under 65,536 characters. Start with a single comment like this. Replace the example name and description. Omit the author line unless I supply a public name.
+
+/*
+ * @name Sea Glass
+ * @author Example
+ * @description Teal accents and soft neutral backgrounds.
+ */
+
+Use a unique name of up to 60 characters. Define both palettes using these selectors and properties. Change the example colors to suit the design.
+
+:root:not(.plus-dark) {
+    --plus-page: #eef7f6;
+    --plus-surface: #ffffff;
+    --plus-raised: #d6eeeb;
+    --plus-line: #99bfbb;
+    --plus-ink: #102f30;
+    --plus-muted: #426362;
+    --plus-accent: #08665d;
+    --plus-highlight: #c2e8df;
+}
+
+:root.plus-dark {
+    --plus-page: #0c1b20;
+    --plus-surface: #142b30;
+    --plus-raised: #204045;
+    --plus-line: #48696d;
+    --plus-ink: #f2fffb;
+    --plus-muted: #bad5d3;
+    --plus-accent: #73e1cb;
+    --plus-highlight: #24504a;
+}
+
+Page is the background. Surface is for cards, raised for controls, line for borders, ink for primary text and muted for secondary text. Accent colors switches and badges. Highlight sets the active sidebar item and term selector.
+
+Use solid colors with at least 4.5:1 text contrast in both modes. For optional details, target .portal-navbar, .sidebar, .plus-settings-section or #game-results button. Preserve visible focus, readable labels and mobile layouts. Keep all controls accessible.
+
+Use local CSS only. No imports, font downloads, external resources, CSS escapes, scripts, HTML, overlays or generated text. Avoid @font-face, @namespace, @document and the functions url(), src(), image(), image-set(), cross-fade(), paint() and element().</pre>
+                        </details>
                         <label>Theme name<input type="text" maxlength="60" autocomplete="off"></label>
                         <label>CSS<textarea rows="10" spellcheck="false" autocapitalize="off" autocomplete="off"
                             maxlength="65536" placeholder="body { font-family: system-ui, sans-serif; }"></textarea></label>
@@ -310,6 +388,7 @@ window.siseduPlus.createSettings = function createSettings(preferences, savePref
                     <span role="status"></span>
                 </form>
             </details>`;
+        preferences.mountPicture?.(panel.querySelector(".plus-picture"));
         preferences.themes?.mount(panel.querySelector(".plus-themes"));
         panel.querySelector(".plus-feedback form").addEventListener("submit", sendFeedback);
         const slider = panel.querySelector("#plus-ui-scale");

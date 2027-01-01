@@ -7,7 +7,116 @@ const muted = new Set();
 let socket;
 let selfId;
 
+const portraits = new Map();
+const portrait = element("portrait");
+
+async function savedCrop() {
+    const crop = JSON.parse(localStorage.getItem("sisedu-plus:profile-picture"))?.crop;
+    if (typeof crop !== "string" || !/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(crop)) throw new Error();
+    const bytes = Uint8Array.from(atob(crop.split(",")[1]), ch => ch.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }));
+    try {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 20;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(bitmap, 0, 0, 20, 20);
+        const rgba = ctx.getImageData(0, 0, 20, 20).data;
+        let rgb = "";
+        for (let i = 0; i < rgba.length; i += 4) rgb += String.fromCharCode(rgba[i], rgba[i + 1], rgba[i + 2]);
+        return btoa(rgb);
+    } finally {
+        bitmap.close();
+    }
+}
+
+let portraitKey;
+let loadingPortrait = false;
+
+function rememberPortrait(enabled) {
+    try {
+        if (enabled) localStorage.setItem(portraitKey, "1");
+        else localStorage.removeItem(portraitKey);
+    } catch {
+        statusLine.textContent = "Couldn’t save the picture setting in this browser.";
+    }
+}
+
+async function sharePortrait() {
+    const current = socket;
+    if (!portrait.checked) {
+        loadingPortrait = false;
+        send({ type: "portrait", portrait: null });
+        rememberPortrait(false);
+        return;
+    }
+    loadingPortrait = true;
+    try {
+        const pixels = await savedCrop();
+        if (current !== socket || !portrait.checked) return;
+        send({ type: "portrait", portrait: pixels, savePortrait: true });
+        rememberPortrait(true);
+    } catch {
+        if (current !== socket) return;
+        portrait.checked = false;
+        rememberPortrait(false);
+        statusLine.textContent = "Save a profile picture in Sisedu Plus settings on this device first.";
+    } finally {
+        if (current === socket) loadingPortrait = false;
+    }
+}
+
+portrait.onchange = sharePortrait;
+window.addEventListener("storage", event => {
+    if (!socket || !portrait.checked) return;
+    if (event.key === null || event.key === "sisedu-plus:profile-picture" ||
+        (event.key === portraitKey && !event.newValue)) {
+        portrait.checked = false;
+        sharePortrait();
+    }
+});
+
+function drawPortrait(label, pixels = portraits.get(label.dataset.guest)) {
+    label.querySelector("canvas")?.remove();
+    if (!pixels) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 20;
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.getContext("2d").putImageData(pixels, 0, 0);
+    label.prepend(canvas);
+}
+
+function decodePortrait(value) {
+    if (typeof value !== "string" || !/^[a-zA-Z0-9+/]{1600}$/.test(value)) return null;
+    const raw = atob(value);
+    const pixels = new ImageData(20, 20);
+    for (let i = 0, j = 0; i < raw.length; i += 3, j += 4) {
+        pixels.data[j] = raw.charCodeAt(i);
+        pixels.data[j + 1] = raw.charCodeAt(i + 1);
+        pixels.data[j + 2] = raw.charCodeAt(i + 2);
+        pixels.data[j + 3] = 255;
+    }
+    return pixels;
+}
+
+function updatePortrait(id, value) {
+    const pixels = decodePortrait(value);
+    if (pixels) portraits.set(id, pixels);
+    else portraits.delete(id);
+    for (const label of document.querySelectorAll("[data-guest]")) {
+        if (label.dataset.guest !== id) continue;
+        drawPortrait(label);
+    }
+}
+
 function members(users) {
+    for (const label of log.querySelectorAll("[data-guest]")) {
+        if (users.includes(label.dataset.guest)) continue;
+        label.querySelector("canvas")?.remove();
+        delete label.dataset.guest;
+    }
+    for (const id of portraits.keys()) {
+        if (!users.includes(id)) updatePortrait(id, null);
+    }
     element("count").textContent = "You’re " + selfId + " · " + users.length + " in room";
     const list = element("members");
     list.replaceChildren();
@@ -17,6 +126,8 @@ function members(users) {
         row.className = "row";
         const label = document.createElement("span");
         label.textContent = id;
+        label.dataset.guest = id;
+        drawPortrait(label);
         const mute = document.createElement("button");
         function update() {
             mute.textContent = muted.has(id) ? "Unmute" : "Mute";
@@ -34,6 +145,8 @@ function members(users) {
 }
 
 function panel(active) {
+    element("extras").hidden = !active;
+    element("add").setAttribute("aria-expanded", String(Boolean(active)));
     for (const [button, form] of [["invite", "invitation"], ["attach", "attachment"]]) {
         element(form).hidden = active !== button;
         element(button).setAttribute("aria-expanded", String(active === button));
@@ -50,21 +163,35 @@ if (Object.hasOwn(chatProtocol.games, suggested)) {
     if (chatProtocol.validInvite(suggested, params.get("code"))) element("code").value = params.get("code");
     panel("invite");
 }
-element("invite").onclick = () => panel(element("invitation").hidden ? "invite" : null);
-element("attach").onclick = () => panel(element("attachment").hidden ? "attach" : null);
+element("add").onclick = () => panel(element("extras").hidden ? "menu" : null);
+document.addEventListener("click", event => {
+    if (!element("room").hidden && !event.target.closest("#extras, #add")) panel(null);
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !element("extras").hidden) {
+        panel(null);
+        element("add").focus();
+    }
+});
+element("invite").onclick = () => panel(element("invitation").hidden ? "invite" : "menu");
+element("attach").onclick = () => panel(element("attachment").hidden ? "attach" : "menu");
 element("game").onchange = () => { element("code").value = ""; };
 
 const disappearing = element("disappearing");
 function updateRetention() {
     element("retention").textContent = disappearing.checked
-        ? "Only people here now see your posts. They can still save copies."
-        : "Anyone who joins can see the last 100 saved posts.";
+        ? "Disappearing · Your new posts vanish after 5 minutes. People here can still save copies."
+        : "Saved · Anyone who joins can read the last 100 saved posts.";
 }
 disappearing.onchange = updateRetention;
 updateRetention();
 
 function send(data) {
     if (socket?.readyState !== WebSocket.OPEN) return;
+    if (loadingPortrait && data.type !== "portrait" && data.type !== "load-file") {
+        statusLine.textContent = "Your picture is loading. Try sending again in a moment.";
+        return;
+    }
     statusLine.textContent = "";
     socket.send(JSON.stringify({ ...data, disappearing: disappearing.checked }));
 }
@@ -157,13 +284,28 @@ function receive({ data }) {
         statusLine.textContent = event.text;
     } else if (event.type === "joined") {
         selfId = event.id;
+        portrait.disabled = !event.savedPortraits;
+        portraitKey = "sisedu-plus:chat-picture:" + event.room;
+        try {
+            portrait.checked = !portrait.disabled && localStorage.getItem(portraitKey) === "1";
+        } catch {
+            portrait.checked = false;
+        }
+        if (portrait.checked) sharePortrait();
         updateRoom(event.room);
         element("room-name").textContent = "Chatroom " + event.room;
         element("lobby").hidden = true;
         element("room").hidden = false;
         element("room").querySelector("details").open = false;
-        statusLine.textContent = "This room is public. Keep personal details private.";
-        element("message").focus();
+        statusLine.textContent = portrait.disabled ? "This server needs an update to share pictures." : "";
+        if (matchMedia("(pointer: fine)").matches && element("extras").hidden) element("message").focus();
+    } else if (event.type === "portrait") {
+        if (event.retry) {
+            portrait.checked = Boolean(event.portrait);
+            rememberPortrait(portrait.checked);
+            statusLine.textContent = "Wait two seconds before sharing your picture again.";
+        }
+        updatePortrait(event.id, event.portrait);
     } else if (event.type === "members") {
         members(event.users);
     } else if (event.type === "history") {
@@ -180,6 +322,23 @@ function receive({ data }) {
     }
 }
 
+const localTime = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+const localDate = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+
+function postTime(sentAt) {
+    const date = new Date(sentAt);
+    const now = new Date();
+    const time = document.createElement("time");
+    time.dateTime = date.toISOString();
+    time.title = date.toLocaleString();
+    time.setAttribute("aria-label", time.title);
+    let day = "";
+    if (date.getFullYear() !== now.getFullYear()) day = date.toLocaleDateString() + " · ";
+    else if (date.toDateString() !== now.toDateString()) day = localDate.format(date) + " · ";
+    time.textContent = day + localTime.format(date);
+    return time;
+}
+
 function showPost(event, saved) {
     const mine = !saved && event.id === selfId;
     const follow = !saved && (mine || log.scrollHeight - log.scrollTop - log.clientHeight < 48);
@@ -187,7 +346,17 @@ function showPost(event, saved) {
     const author = document.createElement("strong");
     author.textContent = mine ? "You" : event.id;
     if (mine) bubble.className = "mine";
-    if (saved) author.append(" · Earlier");
+    if (Number.isSafeInteger(event.sentAt) && event.sentAt > 0 && event.sentAt <= 8640000000000000) {
+        author.append(postTime(event.sentAt));
+    } else if (saved) {
+        author.append(" · Earlier");
+    }
+    if (event.portrait) {
+        drawPortrait(author, decodePortrait(event.portrait));
+    } else if (event.disappearing) {
+        author.dataset.guest = event.id;
+        drawPortrait(author);
+    }
     if (event.disappearing) {
         author.append(" · Disappears in 5 min");
         bubble.expiryTimer = setTimeout(() => removeBubble(bubble), 300000);
@@ -225,6 +394,9 @@ function connect(button) {
         while (log.firstElementChild) removeBubble(log.firstElementChild);
         element("members").replaceChildren();
         muted.clear();
+        portraits.clear();
+        loadingPortrait = false;
+        portrait.checked = false;
         statusLine.textContent = event.reason || "You lost connection. Select a room to reconnect.";
         button.focus();
     };

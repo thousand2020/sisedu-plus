@@ -62,14 +62,16 @@ test("history survives reconstruction and only reaches the joining socket", () =
     const connect = room();
     const first = connect();
     const guest = connect();
-    guest.receive({ text: "  Hello  ", id: "Host" });
-    assert.deepEqual(first.received.at(-1), { type: "message", id: guest.state.id, text: "Hello" });
+    const before = Date.now();
+    guest.receive({ text: "  Hello  ", id: "Host", sentAt: 1 });
+    assert.ok(guest.state.last >= before && guest.state.last <= Date.now());
+    assert.deepEqual(first.received.at(-1), { type: "message", id: guest.state.id, text: "Hello", sentAt: guest.state.last });
     guest.receive({ text: "second" });
     assert.equal(guest.received.at(-1).type, "error");
     assert.equal(first.received.at(-1).text, "Hello");
     const later = connect();
     assert.deepEqual(later.received.find(event => event.type === "history").entries,
-        [{ type: "message", id: guest.state.id, text: "Hello" }]);
+        [{ type: "message", id: guest.state.id, text: "Hello", sentAt: guest.state.last }]);
     assert.equal(first.received.some(event => event.type === "history"), false);
     later.receive({ text: "x".repeat(301) });
     assert.equal(later.received.at(-1).type, "error");
@@ -123,7 +125,7 @@ test("invites only relay local game IDs and matching room codes", () => {
         ["sketch", "ABCDEF"], ["rare", "789ABC"]]) {
         const host = connect();
         host.receive({ type: "invite", game, code, id: "Admin", url: "https://example.test" });
-        assert.deepEqual(guest.received.at(-1), { type: "invite", game, code, id: host.state.id });
+        assert.deepEqual(guest.received.at(-1), { type: "invite", game, code, id: host.state.id, sentAt: host.state.last });
     }
     const count = guest.received.length;
     for (const [game, code] of [["delcard", "ABCD12"], ["connect-four", "ABCD"], ["__proto__", "AA22"],
@@ -140,7 +142,7 @@ test("attachments relay only text or bounded pixels, throttle and load saved dat
     const guest = connect();
     const data = "<b>plain text</b>\nsecond line";
     host.receive({ type: "file", kind: "text", data, name: "../example.html", mime: "text/html", id: "Host" });
-    assert.deepEqual(guest.received.at(-1), { type: "file", kind: "text", data, id: host.state.id });
+    assert.deepEqual(guest.received.at(-1), { type: "file", kind: "text", data, id: host.state.id, sentAt: host.state.last });
     assert.deepEqual(Object.keys(host.state).sort(), ["id", "last", "lastFile"]);
     const image = { type: "file", kind: "pixels", width: 192, height: 144, data: "A".repeat(147456) };
     guest.receive(image);
@@ -150,7 +152,7 @@ test("attachments relay only text or bounded pixels, throttle and load saved dat
     host.receive(image);
     assert.equal(host.received.at(-1).type, "error");
     guest.receive(image);
-    assert.deepEqual(host.received.at(-1), { ...image, id: guest.state.id });
+    assert.deepEqual(host.received.at(-1), { ...image, id: guest.state.id, sentAt: guest.state.last });
     const later = connect();
     const entries = later.received.find(event => event.type === "history").entries;
     assert.equal(entries.length, 2);
@@ -213,6 +215,7 @@ test("disappearing posts reach current peers only and never enter storage", () =
         first.state.last = 0;
         first.receive({ ...event, disappearing: true });
         assert.equal(guest.received.at(-1).disappearing, true);
+        assert.equal(guest.received.at(-1).sentAt, first.state.last);
     }
     const later = connect();
     assert.equal(later.received.some(event => event.type === "history"), false);
@@ -250,4 +253,59 @@ test("both feedback stores receive only validated operations", () => {
     assert.equal(item.text, "example");
     assert.notEqual(item.id, submission.id);
     assert.equal(prepare("POST", submission).error, 429);
+});
+
+test("legacy picture sharing stays live only and ignores supplied guest IDs", () => {
+    const connect = room();
+    const first = connect();
+    const viewer = connect();
+    const portrait = "A".repeat(1600);
+    first.receive({ type: "portrait", portrait: "data:image/svg+xml,..." });
+    assert.equal(first.received.at(-1).type, "error");
+    first.receive({ type: "portrait", portrait, id: viewer.state.id });
+    const update = { type: "portrait", portrait, id: first.state.id };
+    assert.deepEqual(viewer.received.at(-1), update);
+    first.receive({ text: "Hello", portrait });
+    assert.ok(JSON.stringify(first.state).length < 2048);
+    const late = connect();
+    assert.deepEqual(late.received.find(event => event.type === "portrait"), update);
+    assert.deepEqual(late.received.find(event => event.type === "history").entries,
+        [{ type: "message", id: first.state.id, text: "Hello", sentAt: first.state.last }]);
+    first.receive({ type: "portrait", portrait: null });
+    assert.equal(viewer.received.at(-1).portrait, null);
+    assert.ok(!connect().received.some(event => event.type === "portrait"));
+    viewer.receive({ type: "portrait", portrait });
+    viewer.leave();
+    assert.ok(!connect().received.some(event => event.type === "portrait"));
+});
+
+test("only opted-in saved posts keep their picture across empty rooms", () => {
+    const connect = room();
+    const first = connect();
+    const portrait = "B".repeat(1600);
+    first.receive({ type: "portrait", portrait, savePortrait: true });
+    for (const post of [{ text: "first" }, { type: "invite", game: "rare", code: "ABCDEF" },
+        { type: "file", kind: "text", data: "example" }]) {
+        first.state.last = 0;
+        first.receive({ ...post, portrait: "forged" });
+        assert.equal(first.received.at(-1).portrait, portrait);
+    }
+    assert.ok(JSON.stringify(first.state).length < 2048);
+    first.state.last = 0;
+    first.receive({ text: "temporary", disappearing: true });
+    assert.equal(first.received.at(-1).portrait, undefined);
+    first.receive({ type: "portrait", portrait: null });
+    first.state.last = 0;
+    first.receive({ text: "private", portrait, savePortrait: true });
+    first.leave();
+    const later = connect();
+    const entries = later.received.find(event => event.type === "history").entries;
+    assert.deepEqual(entries.map(entry => entry.portrait), [portrait, portrait, portrait, undefined]);
+    assert.notEqual(later.state.id, first.state.id);
+    assert.equal(later.state.portrait, undefined);
+    for (let i = 0; i < 100; i++) {
+        later.state.last = 0;
+        later.receive({ text: String(i) });
+    }
+    assert.ok(connect().received.find(event => event.type === "history").entries.every(entry => !entry.portrait));
 });
