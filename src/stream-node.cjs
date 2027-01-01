@@ -1,4 +1,3 @@
-const { pipeline } = require("node:stream");
 const { TARGET, rewriteLocation } = require("./portal.cjs");
 
 function publicOrigin(req) {
@@ -23,10 +22,14 @@ function streamResponse(upstream, req, res) {
             res.setHeader(name, value);
         }
     }
-    // Pipeline propagates backpressure and closes both streams on disconnect.
-    pipeline(upstream, res, error => {
-        if (error && !res.destroyed) res.destroy(error);
-    });
+    // httpxy already monitors both HTTP streams. pipe handles backpressure
+    // without pipeline installing a second set of response lifecycle listeners.
+    const cancel = () => {
+        if (!upstream.destroyed) upstream.destroy();
+    };
+    res.once("close", cancel);
+    upstream.once("end", () => res.off("close", cancel));
+    upstream.pipe(res);
 }
 
 module.exports = { publicOrigin, streamResponse };

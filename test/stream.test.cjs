@@ -46,3 +46,16 @@ test("a cancelled download closes its upstream", async () => {
     await closed;
     assert.equal(source.destroyed, true);
 });
+
+test("streaming leaves room for the proxy's response close listeners", async () => {
+    const upstream = Object.assign(new PassThrough(), { headers: {}, statusCode: 200 });
+    const res = new PassThrough();
+    const baseline = res.listenerCount("close");
+    streamResponse(upstream, {}, res);
+    assert.ok(res.listenerCount("close") <= baseline + 2);
+    res.resume();
+    const done = once(res, "finish");
+    upstream.end("example");
+    await done;
+    assert.equal(res.listenerCount("close"), baseline);
+});
