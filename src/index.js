@@ -14,6 +14,50 @@ export { GameRoom } from "./game-room.mjs";
 const { TARGET, patchResponse } = portal;
 const crawlers = anubis.crawlerPolicy(robots);
 
+async function relayJinxed(req, url) {
+    try {
+        if (req.headers.get("Upgrade")?.toLowerCase() !== "websocket") return await jinxed.relay(req);
+        const protocol = req.headers.get("Sec-WebSocket-Protocol");
+        const target = jinxed.socketTarget(url, req.headers.get("Origin"), protocol);
+        if (!target) return new Response(null, { status: 403 });
+        const upstream = await fetch(target, {
+            headers: { Upgrade: "websocket", Origin: jinxed.site }, redirect: "manual",
+        });
+        if (!upstream.webSocket) return new Response(null, { status: 502 });
+        return new Response(null, {
+            status: 101, webSocket: upstream.webSocket, headers: { "Sec-WebSocket-Protocol": protocol },
+        });
+    } catch {
+        return new Response("Jinxed unavailable", { status: 502 });
+    }
+}
+
+// Return null only for requests that should continue to the portal.
+function serveAsset(req, url, env) {
+    const read = req.method === "GET" || req.method === "HEAD";
+    if (read) {
+        for (const [path, status, target] of routes.redirects) {
+            if (url.pathname === path || url.pathname === path + "/") {
+                return new Response(null, { status, headers: { Location: target } });
+            }
+        }
+    }
+
+    if (read && routes.catalog.has(url.pathname)) {
+        url.pathname = "/games/";
+    } else if (read && routes.delcard.test(url.pathname)) {
+        url.pathname = "/games/delcard/";
+    } else if (url.pathname.startsWith("/plus/")) {
+        // The assets binding serves files relative to public/.
+        const assetPath = url.pathname.slice("/plus".length);
+        if (!routes.assets.includes(assetPath)) return new Response(null, { status: 404 });
+        url.pathname = assetPath;
+    } else {
+        return null;
+    }
+    return env.ASSETS.fetch(new Request(url, req));
+}
+
 export default {
     async fetch(req, env) {
         const url = new URL(req.url);
@@ -43,55 +87,14 @@ export default {
         }
 
         if (url.pathname === jinxed.prefix || url.pathname.startsWith(jinxed.prefix + "/")) {
-            try {
-                if (req.headers.get("Upgrade")?.toLowerCase() !== "websocket") return await jinxed.relay(req);
-                const protocol = req.headers.get("Sec-WebSocket-Protocol");
-                const target = jinxed.socketTarget(url, req.headers.get("Origin"), protocol);
-                if (!target) return new Response(null, { status: 403 });
-                const upstream = await fetch(target, {
-                    headers: { Upgrade: "websocket", Origin: jinxed.site }, redirect: "manual",
-                });
-                if (!upstream.webSocket) return new Response(null, { status: 502 });
-                return new Response(null, {
-                    status: 101, webSocket: upstream.webSocket, headers: { "Sec-WebSocket-Protocol": protocol },
-                });
-            } catch {
-                return new Response("Jinxed unavailable", { status: 502 });
-            }
+            return relayJinxed(req, url);
         }
 
         const room = routeRoom(req, env);
         if (room) return room;
 
-        if (req.method === "GET" || req.method === "HEAD") {
-            for (const [path, status, target] of routes.redirects) {
-                if (url.pathname === path || url.pathname === path + "/") {
-                    return new Response(null, { status, headers: { Location: target } });
-                }
-            }
-        }
-
-        if ((req.method === "GET" || req.method === "HEAD") &&
-            (url.pathname === "/games" || url.pathname === "/games/" || url.pathname === "/games/index.html")) {
-            url.pathname = "/games/";
-            return env.ASSETS.fetch(new Request(url, req));
-        }
-
-        if ((req.method === "GET" || req.method === "HEAD") &&
-            routes.delcard.test(url.pathname)) {
-            url.pathname = "/games/delcard/";
-            return env.ASSETS.fetch(new Request(url, req));
-        }
-
-        // The assets binding serves files relative to public/.
-        if (url.pathname.startsWith("/plus/")) {
-            const assetPath = url.pathname.slice("/plus".length);
-            if (!routes.assets.includes(assetPath)) {
-                return new Response(null, { status: 404 });
-            }
-            url.pathname = assetPath;
-            return env.ASSETS.fetch(new Request(url, req));
-        }
+        const asset = serveAsset(req, url, env);
+        if (asset) return asset;
 
         // Keep upstream requests on the portal origin.
         const upstreamUrl = TARGET + url.pathname + url.search;

@@ -237,3 +237,17 @@ test("chat links only open public rooms and never consume game invites", () => {
         assert.equal(roomFor(path), null);
     }
 });
+
+test("both feedback stores receive only validated operations", () => {
+    const sources = new Map();
+    const prepare = (method, input) => feedback.prepare(method, input, sources, "local");
+    assert.deepEqual(prepare("GET"), {});
+    assert.equal(prepare("DELETE", { id: 1 }).error, 400);
+    assert.deepEqual(prepare("DELETE", { id: "one", text: "unused" }), { item: { id: "one" } });
+    assert.equal(prepare("POST", { kind: "Issue", text: " " }).error, 400);
+    const submission = { kind: "Issue", text: " example ", id: "untrusted" };
+    const { item } = prepare("POST", submission);
+    assert.equal(item.text, "example");
+    assert.notEqual(item.id, submission.id);
+    assert.equal(prepare("POST", submission).error, 429);
+});

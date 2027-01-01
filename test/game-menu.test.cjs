@@ -81,3 +81,40 @@ test("Quenq only lists games on the explicitly supported local host", () => {
     assert.deepEqual(players, new Set(["minecraft", "vc.quenq.com", "san.quenq.com", "iii.quenq.com", "zuma-deluxe",
         "project-igi", "dr-driving", "hill-climb-racing", "diamond-rush", "angry-birds-chrome", "3d-pinball-space-cadet"]));
 });
+
+runInNewContext(read("chat/protocol.js"), context);
+runInNewContext(read("player-config.js"), context);
+
+test("player permissions stay scoped to the selected provider", () => {
+    const players = context.createPlayerConfig(context.quenqGames("localhost"), false, false);
+    const describe = (game, cloudMoon = false) => players.describe(game, game, cloudMoon);
+    assert.equal(describe("chogan/dots").sandbox, "allow-scripts");
+    assert.equal(describe("jinxed").sandbox, "allow-scripts allow-forms");
+    assert.equal(describe("chat").sandbox, "allow-scripts allow-same-origin allow-forms allow-downloads");
+    assert.equal(describe("puzzles/solo").sandbox, "allow-scripts allow-same-origin allow-downloads");
+    assert.equal(describe("chess").sandbox, "allow-scripts");
+    assert.equal(describe("connect-four").sandbox, "allow-scripts allow-same-origin");
+    assert.match(describe("quenq-san").allow, /cross-origin-isolated/);
+    assert.match(describe("fortnite", true).sandbox, /allow-forms/);
+    assert.doesNotMatch(describe("fortnite").sandbox, /allow-forms/);
+    for (const id of Object.keys(players.embeds)) {
+        const config = describe(id);
+        assert.equal(new URL(config.src).protocol, "https:", id);
+        assert.match(config.allow, /autoplay 'none'/, id);
+        assert.equal(config.audio, false, id);
+        assert.doesNotMatch(config.sandbox, /popups|top-navigation|downloads/, id);
+    }
+});
+
+test("local games keep their editor, invite, chat and save parameters", () => {
+    const players = context.createPlayerConfig({}, true, false);
+    const source = (id, options = {}) => players.localSource(id, players.describe(id, id).folder, options);
+    assert.equal(source("chat", { chatRoom: "A" }), "/games/chat/?catalog=1&room=A&editor=1");
+    assert.equal(source("delcard", { inviteCode: "ABCD" }), "/games/delcard/join?code=ABCD&editor=1");
+    assert.equal(source("sketch", { inviteCode: "ABC234" }), "/games/party/?game=sketch&editor=1#invite=ABC234");
+    assert.equal(source("webracing", { inviteCode: "../x" }), "/games/webracing/?catalog=1&editor=1");
+    assert.equal(source("chess"), "/games/board/?game=chess&editor=1");
+    assert.equal(source("puzzles/solo"), "/games/puzzles/solo.html");
+    assert.equal(source("chogan/dots", { request: 3, saves: { start: id => id + "-save" } }),
+        "/games/chogan/games/dots/?catalog=1&launch=3&editor=1#dots-save");
+});

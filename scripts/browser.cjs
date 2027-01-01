@@ -6,6 +6,7 @@ const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { once } = require("node:events");
+const { policies } = require("../src/static-node.cjs");
 const { patchBody } = require("../src/portal.cjs");
 
 async function exercisePromotion(piece, name) {
@@ -239,7 +240,8 @@ async function run() {
     const html = readFileSync("test/fixtures/login.html", "utf8");
     const assets = new Map(["early.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
         ["/plus/" + name, readFileSync("public/" + name)]));
-    for (const file of ["chat/chat.css", "chat/chat.js", "chat/protocol.js", "game-menu.js", "chogan/catalog.js", "chogan-saves.js", "fit-player.js", "youtube.js",
+    for (const file of ["catalog.css", "catalog.js", "player-config.js",
+        "chat/chat.css", "chat/chat.js", "chat/attachments.js", "chat/protocol.js", "game-menu.js", "chogan/catalog.js", "chogan-saves.js", "fit-player.js", "youtube.js",
         "editor-clock.js", "board/board.mjs", "board/chess.mjs", "board/lichess.mjs"]) {
         assets.set("/games/" + file, readFileSync("public/games/" + file));
     }
@@ -254,8 +256,7 @@ async function run() {
             return res.end(board.replace("</body>", script + "</body>"));
         }
         if (req.url.startsWith("/games/chat/?")) {
-            const policy = readFileSync("public/_headers", "utf8").match(/\/games\/chat\/\*\s+Content-Security-Policy: (.+)/)[1];
-            res.setHeader("Content-Security-Policy", policy);
+            res.setHeader("Content-Security-Policy", policies.get("chat"));
             res.setHeader("Content-Type", "text/html");
             return res.end(readFileSync("public/games/chat/index.html"));
         }

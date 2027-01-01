@@ -1,16 +1,8 @@
 // WebRacing room protocol by Mark Clausing. See public/games/webracing/LICENSE.
-const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const { raceCapacity, newRaceCode, raceAdmission, raceUpdate } = require("./room-rules.cjs");
 
 function createRelay() {
     const rooms = new Map();
-
-    function newCode() {
-        let code;
-        do {
-            code = Array.from(crypto.getRandomValues(new Uint8Array(4)), byte => alphabet[byte % 32]).join("");
-        } while (rooms.has(code));
-        return code;
-    }
 
     return function connect(socket) {
         let room;
@@ -34,6 +26,21 @@ function createRelay() {
             room = null;
         }
 
+        function join(message) {
+            const host = message.t === "create";
+            if (!host && message.t !== "join") return;
+            const code = host ? newRaceCode(id => rooms.has(id)) : message.code;
+            const lobby = rooms.get(code) || { code, seats: Array(raceCapacity).fill(null) };
+            const admission = raceAdmission(message, code, lobby.seats.map(Boolean), lobby.started);
+            if (admission.t === "error") return send(admission);
+
+            if (host) rooms.set(code, lobby);
+            room = lobby;
+            room.seats[admission.seat] = send;
+            send(admission);
+            broadcast({ t: "peer", seat: admission.seat, seats: admission.seats });
+        }
+
         function receive({ data }) {
             if (typeof data !== "string" || data.length > 16384) return;
             let message;
@@ -43,23 +50,8 @@ function createRelay() {
                 return;
             }
             if (!message || typeof message.t !== "string") return;
-            if (!room) {
-                const host = message.t === "create";
-                if (!host && message.t !== "join") return;
-                const code = host ? newCode() : message.code;
-                if (host) rooms.set(code, { code, seats: Array(4).fill(null) });
-                const lobby = rooms.get(code);
-                if (!lobby || lobby.started || (!host && !lobby.seats[0])) {
-                    return send({ t: "error", msg: "Room unavailable" });
-                }
-                const seat = lobby.seats.indexOf(null);
-                if (seat < 0) return send({ t: "error", msg: "Room is full" });
-                room = lobby;
-                room.seats[seat] = send;
-                const seats = room.seats.map(Boolean);
-                send({ t: "room", code, role: host ? "host" : "guest", seat, seats });
-                broadcast({ t: "peer", seat, seats });
-            } else if (message.t === "start" && room.seats[0] === send && !room.started) {
+            if (!room) return join(message);
+            if (message.t === "start" && room.seats[0] === send && !room.started) {
                 // A guest may have left an empty seat before the host started.
                 // The simulation needs consecutive car numbers on every client.
                 room.seats = room.seats.filter(Boolean);
@@ -67,9 +59,11 @@ function createRelay() {
                 room.seats.forEach((peer, car) => {
                     if (car) peer({ ...message, seat: 0, car, cars: room.seats.length });
                 });
-            } else if (room.started && ["input", "hash", "ping", "pong"].includes(message.t)) {
-                broadcast({ ...message, seat: room.seats.indexOf(send) });
+                return;
             }
+            if (!room.started) return;
+            const update = raceUpdate(message, room.seats.indexOf(send));
+            if (update) broadcast(update);
         }
 
         socket.addEventListener("message", receive);

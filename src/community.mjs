@@ -45,13 +45,19 @@ export class Community {
     }
 
     async fetch(req) {
-        if (req.headers.get("Upgrade") === "websocket") {
-            const protocol = req.headers.get("Sec-WebSocket-Protocol");
-            const [client, server] = Object.values(new WebSocketPair());
-            this.ctx.acceptWebSocket(server);
-            chat.join(server, this.peers(server), chat.channel(protocol), this.chatHistory);
-            return new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": protocol } });
-        }
+        if (req.headers.get("Upgrade") === "websocket") return this.acceptChat(req);
+        return this.inbox(req);
+    }
+
+    acceptChat(req) {
+        const protocol = req.headers.get("Sec-WebSocket-Protocol");
+        const [client, server] = Object.values(new WebSocketPair());
+        this.ctx.acceptWebSocket(server);
+        chat.join(server, this.peers(server), chat.channel(protocol), this.chatHistory);
+        return new Response(null, { status: 101, webSocket: client, headers: { "Sec-WebSocket-Protocol": protocol } });
+    }
+
+    async inbox(req) {
         const sql = this.ctx.storage.sql;
         sql.exec("CREATE TABLE IF NOT EXISTS inbox (id TEXT PRIMARY KEY, created INTEGER, kind TEXT, text TEXT)");
         if (req.method === "GET") {
@@ -59,13 +65,12 @@ export class Community {
                 { headers: { "Cache-Control": "no-store" } });
         }
         const input = await req.json().catch(() => null);
-        if (req.method === "DELETE" && typeof input?.id === "string") {
-            sql.exec("DELETE FROM inbox WHERE id = ?", input.id);
+        const { item, error } = feedback.prepare(req.method, input, this.cooldowns, req.headers.get("X-Source"));
+        if (error) return new Response(null, { status: error });
+        if (req.method === "DELETE") {
+            sql.exec("DELETE FROM inbox WHERE id = ?", item.id);
             return new Response(null, { status: 204 });
         }
-        const item = feedback.parse(input);
-        if (!item || req.method !== "POST") return new Response(null, { status: 400 });
-        if (!feedback.allow(this.cooldowns, req.headers.get("X-Source"))) return new Response(null, { status: 429 });
         if (sql.exec("SELECT COUNT(*) AS n FROM inbox").one().n >= feedback.limit) return new Response(null, { status: 503 });
         sql.exec("INSERT INTO inbox VALUES (?, ?, ?, ?)", item.id, item.created, item.kind, item.text);
         return new Response(null, { status: 201 });

@@ -1,5 +1,5 @@
 export default [{
-    files: ["index.js", "src/*.{js,cjs,mjs}", "public/*.js", "public/games/youtube.js",
+    files: ["index.js", "src/*.{js,cjs,mjs}", "public/*.js", "public/games/*.js", "public/games/chat/*.js",
         "scripts/*.{cjs,mjs}", "test/*.{cjs,mjs}"],
     rules: {
         "no-dupe-keys": "error",

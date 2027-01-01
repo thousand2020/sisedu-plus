@@ -35,4 +35,16 @@ function allow(cooldowns, source) {
     return true;
 }
 
-module.exports = { path, parse, authorized, permitted, limit, allow };
+// Validate before either storage adapter touches the inbox.
+function prepare(method, input, cooldowns, source) {
+    if (method === "GET") return {};
+    if (method === "DELETE") {
+        return typeof input?.id === "string" ? { item: { id: input.id } } : { error: 400 };
+    }
+    const item = method === "POST" && parse(input);
+    if (!item) return { error: 400 };
+    if (!allow(cooldowns, source)) return { error: 429 };
+    return { item };
+}
+
+module.exports = { path, prepare, parse, authorized, permitted, limit, allow };

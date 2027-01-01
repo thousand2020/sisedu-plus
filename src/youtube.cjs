@@ -73,48 +73,62 @@ async function refreshFeed(id, topic, cached) {
     return entry;
 }
 
+const videoId = /^[\w-]{11}$/;
+
+async function channelVideos(wideSearch) {
+    const feeds = await Promise.all(Object.entries(channels).flatMap(([topic, ids]) =>
+        ids.map(id => channelFeed(id, topic))));
+    const videos = feeds.flatMap(feed => feed.videos).sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+    return { videos, wideSearch, partial: feeds.some(feed => feed.failed) };
+}
+
+function playbackStatus({ items }) {
+    const status = items[0]?.status;
+    return {
+        playable: status?.embeddable === true && status.privacyStatus !== "private",
+        madeForKids: status?.madeForKids === true,
+    };
+}
+
+function searchResults({ items, nextPageToken }) {
+    const videos = items.filter(item => videoId.test(item.id?.videoId)).map(({ id, snippet }) => ({
+        id: id.videoId, title: decode(snippet.title), channel: snippet.channelTitle, published: snippet.publishedAt,
+    }));
+    return { videos, nextPageToken };
+}
+
+async function requestVideos(endpoint, params, key, parse) {
+    if (!key) return { error: 503 };
+    const url = new URL("https://www.googleapis.com/youtube/v3/" + endpoint);
+    url.search = new URLSearchParams(params);
+    try {
+        const response = await load(url, { "X-Goog-Api-Key": key });
+        return parse(await response.json());
+    } catch (error) {
+        return { error: error.quota ? 429 : 502 };
+    }
+}
+
 async function browse(params, key) {
     const query = params.get("q")?.trim();
     const page = params.get("page") || "";
     const id = params.get("id");
-    if (id === null && !query && !page) {
-        const feeds = await Promise.all(Object.entries(channels).flatMap(([topic, ids]) =>
-            ids.map(id => channelFeed(id, topic))));
-        const videos = feeds.flatMap(feed => feed.videos).sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
-        return { videos, wideSearch: Boolean(key), partial: feeds.some(feed => feed.failed) };
+    if (id !== null) {
+        if (!videoId.test(id) || query || page) return { error: 400 };
+        return requestVideos("videos", {
+            part: "status", id, fields: "items(status(embeddable,madeForKids,privacyStatus))",
+        }, key, playbackStatus);
     }
 
-    const lookup = id !== null;
-    if (lookup ? (!/^[\w-]{11}$/.test(id) || query || page)
-        : (!query || query.length > 100 || !/^[\w=-]{0,300}$/.test(page))) return { error: 400 };
-    if (!key) return { error: 503 };
-
-    const url = new URL("https://www.googleapis.com/youtube/v3/" + (lookup ? "videos" : "search"));
-    url.search = new URLSearchParams(lookup ? {
-        part: "status", id, fields: "items(status(embeddable,madeForKids,privacyStatus))",
-    } : {
+    if (!query && !page) return channelVideos(Boolean(key));
+    if (!query || query.length > 100 || !/^[\w=-]{0,300}$/.test(page)) return { error: 400 };
+    const search = {
         part: "snippet", type: "video", videoEmbeddable: "true", videoSyndicated: "true",
         safeSearch: "strict", q: query, maxResults: "18",
         fields: "nextPageToken,items(id/videoId,snippet(title,channelTitle,publishedAt))",
-    });
-    if (page) url.searchParams.set("pageToken", page);
-    try {
-        const response = await load(url, { "X-Goog-Api-Key": key });
-        const { items, nextPageToken } = await response.json();
-        if (lookup) {
-            const status = items[0]?.status;
-            return {
-                playable: status?.embeddable === true && status.privacyStatus !== "private",
-                madeForKids: status?.madeForKids === true,
-            };
-        }
-        const videos = items.filter(item => /^[\w-]{11}$/.test(item.id?.videoId)).map(({ id, snippet }) => ({
-            id: id.videoId, title: decode(snippet.title), channel: snippet.channelTitle, published: snippet.publishedAt,
-        }));
-        return { videos, nextPageToken };
-    } catch (error) {
-        return { error: error.quota ? 429 : 502 };
-    }
+    };
+    if (page) search.pageToken = page;
+    return requestVideos("search", search, key, searchResults);
 }
 
 module.exports = { browse, parseFeed };

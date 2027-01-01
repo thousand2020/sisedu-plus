@@ -1,6 +1,6 @@
 const anubis = require("./src/anubis.cjs");
 const { publicOrigin, streamResponse } = require("./src/stream-node.cjs");
-const routes = require("./src/routes.cjs");
+const { mountStaticRoutes } = require("./src/static-node.cjs");
 const { TARGET, patchableType, patchBody, rewriteLocation } = require("./src/portal.cjs");
 const express = require("express");
 const { WebSocketServer } = require("ws");
@@ -49,60 +49,7 @@ app.use("/games/jinxed", express.raw({ type: "application/json", limit: "64kb" }
 
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
-app.get("/googlee31b11090d263f9c.html", (req, res) => {
-    res.sendFile(__dirname + "/src/googlee31b11090d263f9c.html");
-});
-
-app.get("/robots.txt", (req, res) => {
-    res.sendFile(__dirname + "/public/robots.txt");
-});
-
-app.get("/sitemap.xml", (req, res) => {
-    res.sendFile(__dirname + "/public/sitemap.xml");
-});
-
-for (const [path, status, target] of routes.redirects) {
-    app.get(path, (req, res) => res.redirect(status, target));
-}
-
-app.get("/games", (req, res) => {
-    res.sendFile("games/index.html", { root: __dirname + "/public" });
-});
-
-// Cloudflare reads public/_headers directly. Reuse its per-game sandbox policies.
-const policies = new Map();
-const headers = fs.readFileSync(__dirname + "/public/_headers", "utf8");
-for (const block of headers.split(/\r?\n\s*\r?\n/)) {
-    const game = block.match(/^\/games\/([\w-]+)\/\*\s*$/m)?.[1];
-    const policy = block.match(/^ +Content-Security-Policy: (.+)$/mi)?.[1];
-    if (game && policy) policies.set(game, policy);
-}
-
-app.all(tableRoute, (req, res) => res.sendStatus(426));
-app.all("/games/chat/socket", (req, res) => res.sendStatus(426));
-app.all("/games/webracing/relay", (req, res) => res.sendStatus(426));
-
-app.use("/games", express.static(__dirname + "/public/games", {
-    setHeaders(res, file) {
-        const game = file.slice((__dirname + "/public/games/").length).split("/")[0];
-        res.setHeader("Access-Control-Allow-Origin", "*");
-        res.setHeader("Content-Security-Policy", policies.get(game) || "sandbox allow-scripts; connect-src 'self'");
-    },
-}));
-
-app.get(routes.delcard, (req, res) => {
-    res.set("Content-Security-Policy", policies.get("delcard"));
-    res.sendFile("games/delcard/index.html", { root: __dirname + "/public" });
-});
-
-// Keep the existing Express static aliases available to older clients.
-app.use("/plus", express.static(__dirname + "/public", {
-    setHeaders(res, file) {
-        if (file.startsWith(__dirname + "/public/games/")) {
-            res.setHeader("Content-Security-Policy", "sandbox allow-scripts; connect-src 'self'");
-        }
-    },
-}));
+mountStaticRoutes(app);
 
 const interceptText = responseInterceptor(async (buffer, proxyRes, req, res) => {
     res.removeHeader("content-security-policy");
@@ -117,7 +64,7 @@ app.use(
     createProxyMiddleware({
         target: TARGET,
         changeOrigin: true,
-        autoRewrite: true,          //fix redirect location header(s)
+        autoRewrite: true,
         cookieDomainRewrite: "",
         selfHandleResponse: true,
         on: {

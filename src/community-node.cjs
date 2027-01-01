@@ -1,6 +1,7 @@
 const { createInboxStore } = require("./inbox-store.cjs");
 const { timingSafeEqual } = require("node:crypto");
 const { WebSocketServer } = require("ws");
+const history = require("./chat-history.cjs");
 const chat = require("./chat.cjs");
 const feedback = require("./feedback.cjs");
 
@@ -20,15 +21,11 @@ function inbox(token) {
             return res.sendStatus(403);
         }
         const { method, body } = req;
-        if (method === "DELETE" && typeof body?.id !== "string") return res.sendStatus(400);
-        const item = method === "POST" ? feedback.parse(body) : null;
-        if (method === "POST") {
-            if (!item) return res.sendStatus(400);
-            const source = req.get("x-forwarded-for")?.split(",").at(-1).trim() || req.ip;
-            if (!feedback.allow(cooldowns, source)) return res.sendStatus(429);
-        }
+        const source = req.get("x-forwarded-for")?.split(",").at(-1).trim() || req.ip;
+        const { item, error } = feedback.prepare(method, body, cooldowns, source);
+        if (error) return res.sendStatus(error);
         try {
-            const result = await store(method, item || body);
+            const result = await store(method, item);
             if (method === "GET") return res.json(result);
             res.sendStatus(result);
         } catch {
@@ -37,7 +34,6 @@ function inbox(token) {
     };
 }
 
-const history = require("./chat-history.cjs");
 const histories = new Map();
 
 function roomHistory(room) {
@@ -50,6 +46,7 @@ function roomHistory(room) {
 }
 
 const sockets = new WebSocketServer({ noServer: true, maxPayload: chat.maxPayload });
+
 function upgrade(req, socket, head) {
     const room = chat.channel(req.headers["sec-websocket-protocol"]);
     if (!req.headers.origin || !room) return socket.destroy();
