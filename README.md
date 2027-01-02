@@ -23,6 +23,14 @@
 
 If the main site on Cloudflare is unavailable, try the [Render fallback](https://sisedu-plus.onrender.com). Sign-in sessions and game rooms are separate on each host.
 
+## Hide names on your screen
+
+Open **Sisedu Plus settings** and select **Developer options** at the bottom right. Hide your name, other people's names, class names and codes, or teacher names separately. **Hide all names** turns on all four switches. **Show all names** restores the original text.
+
+**Profile picture passthrough** keeps pictures visible when names are hidden. Initials stay hidden. This switch starts off and works independently of **Hide all names**.
+
+Your browser remembers the switches. It assigns numbers to distinct names on the page and resets the numbers on reload. People with identical names may share an alias. This only changes your view. Check messages, images, files and form fields before sharing your screen.
+
 ## Profile picture
 
 Open **Settings → Sisedu Plus settings → Profile picture** and choose a JPEG, PNG or WebP file up to 8 MB. Drag the picture or use the sliders to adjust the crop. Choose **Save picture** and then **Keep**. **Use initials** removes the saved picture.

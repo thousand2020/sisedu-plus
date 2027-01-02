@@ -387,7 +387,25 @@ Use local CSS only. No imports, font downloads, external resources, CSS escapes,
                     <button type="submit">Send feedback</button>
                     <span role="status"></span>
                 </form>
-            </details>`;
+            </details>
+            <div class="plus-developer-link">
+                <a href="#plus-developer-options" aria-expanded="false" aria-controls="plus-developer-options">Developer options</a>
+            </div>
+            <section id="plus-developer-options" class="plus-settings-section" aria-labelledby="plus-developer-title" hidden>
+                <div class="plus-developer-heading">
+                    <h2 id="plus-developer-title" tabindex="-1">Developer options</h2>
+                    <button type="button" id="plus-mask-all">Hide all names</button>
+                </div>
+                <p>Hide recognized names in this browser. Check messages, files, images and form fields before sharing your screen.</p>
+                <label class="plus-settings-toggle">Hide my name<input type="checkbox" role="switch" data-mask="self"></label>
+                <label class="plus-settings-toggle">Hide other people’s names<input type="checkbox" role="switch" data-mask="people"></label>
+                <label class="plus-settings-toggle">Hide class names and codes<input type="checkbox" role="switch" data-mask="classes"></label>
+                <label class="plus-settings-toggle">Hide teacher names<input type="checkbox" role="switch" data-mask="teachers"></label>
+                <label class="plus-settings-toggle">Profile picture passthrough<input type="checkbox" role="switch" id="plus-picture-passthrough" aria-describedby="plus-passthrough-help"></label>
+                <p id="plus-passthrough-help">Show profile pictures even when names are hidden. People may still recognize faces. Initials stay hidden.</p>
+                <output role="status"></output>
+            </section>`;
+        preferences.privacy?.mount(panel);
         preferences.mountPicture?.(panel.querySelector(".plus-picture"));
         preferences.themes?.mount(panel.querySelector(".plus-themes"));
         panel.querySelector(".plus-feedback form").addEventListener("submit", sendFeedback);

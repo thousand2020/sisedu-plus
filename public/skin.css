@@ -1367,3 +1367,40 @@ html.plus-has-picture :is(.portal-navbar .profile-initials, .sidebar .sidebar__u
     background: color-mix(in srgb, var(--plus-blue) 20%, var(--plus-raised)) !important;
     border-color: var(--plus-blue);
 }
+
+.plus-developer-link {
+    text-align: right;
+    font-size: .875rem;
+    margin-block: .75rem;
+}
+.plus-developer-link a {
+    color: var(--plus-accent-text, var(--plus-accent, #9a3412));
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+.plus-developer-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.plus-developer-heading h2 { margin: 0; }
+.plus-developer-heading button {
+    min-height: 44px;
+    padding: .5rem .8rem;
+    border: 1px solid var(--plus-line, #cbd5e1);
+    border-radius: .65rem;
+    color: inherit;
+    cursor: pointer;
+}
+#plus-developer-options p { margin: .75rem 0; font-size: .875rem; }
+#plus-developer-options[hidden] { display: none; }
+[data-plus-masked-avatar] {
+    visibility: hidden !important;
+}
+/* Reveal only the picture layer, keeping the initials underneath hidden. */
+html.plus-picture-passthrough [data-plus-masked-avatar]::after,
+html.plus-picture-passthrough [data-plus-masked-avatar] img {
+    visibility: visible !important;
+}

@@ -33,7 +33,7 @@ async function exercisePromotion(piece, name) {
     }
 }
 
-async function exercisePortal(themeFixture, fixtureDigits) {
+async function exercisePortal(themeFixture, fixtureDigits, privacyFixture) {
     const check = (condition, message) => {
         if (!condition) throw new Error(message);
     };
@@ -50,6 +50,67 @@ async function exercisePortal(themeFixture, fixtureDigits) {
         "Unrelated content hidden");
     await visit("/settings?sisedu-plus=1");
     check(document.querySelectorAll(".plus-settings-panel").length === 1, "Missing or duplicate settings");
+    const privacyLink = document.querySelector(".plus-developer-link a");
+    const options = document.querySelector("#plus-developer-options");
+    check(options.hidden && privacyLink, "Developer options should start closed");
+    privacyLink.click();
+    check(!options.hidden && privacyLink.getAttribute("aria-expanded") === "true", "Missing developer controls");
+    const fixture = document.createElement("div");
+    fixture.innerHTML = privacyFixture;
+    document.body.append(fixture);
+    const pick = selector => fixture.querySelector(selector);
+    const label = selector => pick(selector).textContent.trim();
+    const mask = name => options.querySelector('[data-mask="' + name + '"]').click();
+    mask("self");
+    check(label(".sidebar__user-name") === "Anonymous (you)" && label("#comment-d strong") === "Anonymous (you)" &&
+        label(".profile-initials + span") === "Anonymous (you)" && label("#comment-a strong") === "Alex Sample",
+        "Own name masking leaked or affected classmates");
+    pick(".sidebar").remove();
+    await settle();
+    check(label("#comment-d strong") === "Anonymous (you)", "Lost own alias without sidebar");
+    mask("people");
+    const firstAlias = label("#comment-a strong");
+    check(firstAlias.startsWith("Anonymous ") && firstAlias !== label("#comment-b strong") &&
+        label(".mention").includes(firstAlias) && pick("#comment-a button").getAttribute("aria-label").includes(firstAlias),
+        "Classmate aliases or tooltips were inconsistent");
+    check(label("#comment-c strong") === "Oak Teacher", "Classmate masking affected teacher");
+    mask("teachers");
+    check(label(".lesson-teacher") === label("#comment-c strong") && !label(".class-meta").includes("Oak Teacher"),
+        "Teacher alias missing");
+    mask("classes");
+    check(!label(".mention").includes("Y0 SAMPLE") && label(".lesson-subject") === "Mathematics",
+        "Class code was left visible or subject changed");
+    check(pick("textarea").value === "Alex Sample" && pick("input").value === "River Sample", "Edited a form value");
+    const later = pick("#comment-b strong");
+    later.firstChild.data = "ALEX SAMPLE";
+    await settle();
+    check(later.textContent === firstAlias, "Updated comment missed its alias");
+    const all = options.querySelector("#plus-mask-all");
+    all.click();
+    check(!options.querySelector(":checked") && later.textContent === "ALEX SAMPLE" &&
+        label(".mention") === "Alex Sample joined Y0 SAMPLE." && !fixture.querySelector("[data-plus-masked-avatar]"),
+        "Disabling masking failed to restore current text");
+    all.click();
+    check(options.querySelectorAll(":checked").length === 4 && label("#comment-a strong") === firstAlias,
+        "Hide all did not enable all switches");
+    const passthrough = options.querySelector("#plus-picture-passthrough");
+    const maskedAvatar = pick("#comment-a .rounded-full");
+    const pictureVisible = () => getComputedStyle(maskedAvatar, "::after").visibility === "visible";
+    maskedAvatar.classList.add("plus-comment-picture");
+    check(!passthrough.checked && !pictureVisible(), "Picture passthrough should default off");
+    passthrough.click();
+    check(pictureVisible() && getComputedStyle(maskedAvatar).visibility === "hidden" &&
+        label("#comment-a strong") === firstAlias, "Picture passthrough exposed names or initials");
+    all.click();
+    all.click();
+    check(passthrough.checked && pictureVisible() && JSON.parse(localStorage.getItem("sisedu-plus:privacy")).includes("pictures"),
+        "Name controls reset picture passthrough");
+    passthrough.click();
+    check(!pictureVisible() && label("#comment-a strong") === firstAlias, "Picture stayed visible");
+    check(!localStorage.getItem("sisedu-plus:privacy").includes("Sample"), "Stored a name");
+    all.click();
+    privacyLink.click();
+    fixture.remove();
     const sample = document.createElement("div");
     sample.innerHTML = themeFixture;
     document.body.append(sample);
@@ -702,9 +763,10 @@ async function exercisePortal(themeFixture, fixtureDigits) {
 }
 
 async function run() {
+    const privacyFixture = readFileSync("test/fixtures/privacy.html", "utf8");
     const themeFixture = readFileSync("test/fixtures/dark-mode.html", "utf8");
     const html = readFileSync("test/fixtures/login.html", "utf8");
-    const assets = new Map(["early.js", "themes.js", "theme-catalog.js", "profile-picture.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
+    const assets = new Map(["early.js", "themes.js", "theme-catalog.js", "profile-picture.js", "privacy.js", "skin.js", "skin.css", "plus-settings.js"].map(name =>
         ["/plus/" + name, readFileSync("public/" + name)]));
     for (const file of ["catalog.css", "catalog.js", "player-config.js",
         "chat/chat.css", "chat/chat.js", "chat/attachments.js", "chat/protocol.js", "game-menu.js", "chogan/catalog.js", "chogan-saves.js", "fit-player.js", "youtube.js",
@@ -778,7 +840,7 @@ async function run() {
         }
         if (req.url === "/login") {
             res.setHeader("Content-Type", "text/html; charset=utf-8");
-            const script = `<script>onload = () => (${exercisePortal})(${JSON.stringify(themeFixture)}, ${JSON.stringify(fixture.answer)}).then(() => fetch("/ok"),
+            const script = `<script>onload = () => (${exercisePortal})(${JSON.stringify(themeFixture)}, ${JSON.stringify(fixture.answer)}, ${JSON.stringify(privacyFixture)}).then(() => fetch("/ok"),
                 error => fetch("/fail?" + encodeURIComponent(error.message)))</script>`;
             return res.end(patchBody(html.replace("</body>", script + "</body>"), "text/html", origin));
         }
