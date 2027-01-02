@@ -1,3 +1,4 @@
+const { portalHeaders } = require("./portal-security.cjs");
 const pictureHooks = require("./picture-hooks.cjs");
 const configureEditorNavigation = require("./editor-navigation.cjs");
 
@@ -73,10 +74,11 @@ async function patchResponse(response, requestUrl, publicOrigin) {
         if (lower === "set-cookie") {
             // Keep each cookie separate and scoped to the proxy host.
             headers.append(key, value.replace(/;\s*Domain=[^;]+/i, ""));
-        } else if (lower !== "content-security-policy" && lower !== "x-frame-options") {
+        } else {
             headers.append(key, value);
         }
     }
+    portalHeaders(name => headers.get(name), (name, value) => headers.set(name, value), name => headers.delete(name));
     const location = headers.get("location");
     if (location) headers.set("location", rewriteLocation(location, requestUrl));
 

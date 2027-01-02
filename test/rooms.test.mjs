@@ -33,6 +33,7 @@ test("upgrades route by game and room only, without forwarding browser headers",
     assert.equal(result.headers.has("X-Test"), false);
     assert.equal(request(racing, "invalid").status, 400);
     assert.equal(request(table, null, "https://other.example").status, 403);
+    assert.equal(routeRoom(new Request(origin + table, { headers: { Upgrade: "websocket" } }), env).status, 403);
     assert.equal(routeRoom(new Request(origin + table), env).status, 426);
     assert.equal(request("/games/"), null);
 });

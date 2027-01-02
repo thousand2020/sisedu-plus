@@ -1,5 +1,6 @@
 import robots from "../public/robots.txt";
 import anubis from "./anubis.cjs";
+import security from "./portal-security.cjs";
 import routes from "./routes.cjs";
 import { routeCommunity } from "./community.mjs";
 export { Community } from "./community.mjs";
@@ -97,6 +98,11 @@ export default {
 
         const asset = serveAsset(req, url, env);
         if (asset) return asset;
+
+        if (!security.permitsPortalRequest(req.method, url.origin, req.headers.get("origin"),
+            req.headers.get("referer"), req.headers.get("sec-fetch-site"))) {
+            return new Response(null, { status: 403 });
+        }
 
         // Keep upstream requests on the portal origin.
         const upstreamUrl = TARGET + url.pathname + url.search;

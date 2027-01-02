@@ -98,9 +98,9 @@ test("Fetch response patch preserves distinct cookies, status and unrelated head
     const result = await patchResponse(upstream, "https://www.sisedu.org/", origin);
     assert.equal(result.status, 200);
     assert.equal(result.headers.get("cache-control"), "no-store");
-    for (const header of ["content-length", "content-security-policy", "x-frame-options"]) {
-        assert.equal(result.headers.has(header), false);
-    }
+    assert.equal(result.headers.has("content-length"), false);
+    assert.equal(result.headers.get("content-security-policy"), "default-src 'self'; frame-ancestors 'none'");
+    assert.equal(result.headers.get("x-frame-options"), "DENY");
     assert.deepEqual(result.headers.getSetCookie(), ["theme=dark; Path=/", "scale=100; Path=/"]);
     assert.equal(await result.text(), patch(html));
 });

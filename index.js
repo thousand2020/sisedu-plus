@@ -1,4 +1,5 @@
 const anubis = require("./src/anubis.cjs");
+const { permitsPortalRequest, portalHeaders } = require("./src/portal-security.cjs");
 const { publicOrigin, streamResponse } = require("./src/stream-node.cjs");
 const { mountStaticRoutes } = require("./src/static-node.cjs");
 const { TARGET, patchableType, patchBody, rewriteLocation } = require("./src/portal.cjs");
@@ -18,6 +19,7 @@ const localEnv = fs.existsSync(localVars) ? parseEnv(fs.readFileSync(localVars, 
 const youtubeKey = process.env.YOUTUBE_API_KEY || localEnv.YOUTUBE_API_KEY;
 const community = require("./src/community-node.cjs");
 const app = express();
+app.disable("x-powered-by");
 
 if (!process.env.ANUBIS_URL) app.use(anubis.assets, express.static(__dirname + "/public/anubis"));
 
@@ -59,8 +61,6 @@ app.get("/health", (req, res) => res.json({ status: "ok" }));
 mountStaticRoutes(app);
 
 const interceptText = responseInterceptor(async (buffer, proxyRes, req, res) => {
-    res.removeHeader("content-security-policy");
-    res.removeHeader("x-frame-options");
     const location = res.getHeader("location");
     if (location) res.setHeader("location", rewriteLocation(location, TARGET + req.originalUrl));
     return patchBody(buffer.toString("utf8"), proxyRes.headers["content-type"], publicOrigin(req));
@@ -68,6 +68,11 @@ const interceptText = responseInterceptor(async (buffer, proxyRes, req, res) => 
 
 app.use(
     "/",
+    (req, res, next) => {
+        if (!permitsPortalRequest(req.method, publicOrigin(req), req.get("origin"),
+            req.get("referer"), req.get("sec-fetch-site"))) return res.sendStatus(403);
+        next();
+    },
     createProxyMiddleware({
         target: TARGET,
         changeOrigin: true,
@@ -80,6 +85,9 @@ app.use(
                 if (req.headers.referer) proxyReq.setHeader("referer", TARGET + req.url);
             },
             proxyRes(upstream, req, res) {
+                const headers = upstream.headers;
+                portalHeaders(name => headers[name], (name, value) => { headers[name] = value; },
+                    name => { delete headers[name]; });
                 if (req.method === "HEAD" || !patchableType(upstream.headers["content-type"] || "")) {
                     return streamResponse(upstream, req, res);
                 }
@@ -89,6 +97,13 @@ app.use(
     })
 );
 
+// Parser errors can contain submitted text. Keep them out of logs and responses.
+app.use((error, req, res, next) => {
+    if (res.headersSent) return res.destroy();
+    const status = error.status;
+    res.sendStatus(Number.isInteger(status) && status >= 400 && status < 500 ? status : 500);
+});
+
 const server = app.listen(process.env.PORT || 3000);
 const racing = new WebSocketServer({ noServer: true, maxPayload: 16384 });
 const tables = new WebSocketServer({ noServer: true, maxPayload: 262144 });
@@ -97,7 +112,7 @@ const connectRacer = createRelay();
 server.on("upgrade", (req, socket, head) => {
     if (req.url.startsWith("/games/jinxed/")) return jinxed.upgrade(req, socket, head);
     const origin = req.headers.origin;
-    if (origin && ![`http://${req.headers.host}`, `https://${req.headers.host}`].includes(origin)) {
+    if (origin !== publicOrigin(req)) {
         return socket.destroy();
     }
     if (req.url === "/games/chat/socket") return community.upgrade(req, socket, head);

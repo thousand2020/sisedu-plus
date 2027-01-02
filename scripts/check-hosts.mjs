@@ -23,6 +23,8 @@ const env = {
 };
 
 async function check(get) {
+    const denied = await get("/synthetic-write", { method: "POST", headers: { Origin: "https://other.example" } });
+    assert.equal(denied.status, 403);
     assert.deepEqual(await (await get("/health")).json(), { status: "ok" });
     for (const path of ["/plus/themes.js", "/plus/theme-catalog.js", "/plus/profile-picture.js", "/plus/privacy.js", "/plus/skin.js", "/plus/plus-settings.js", "/plus/early.js", "/plus/skin.css"]) {
         const response = await get(path);
@@ -53,7 +55,7 @@ async function checkCrawlers(get) {
 const testSecret = crypto.randomUUID();
 await checkCrawlers((path, init) => worker.fetch(new Request("https://fixture.example" + path, init),
     { ...env, ANUBIS_SECRET: testSecret }));
-await check(path => worker.fetch(new Request("https://fixture.example" + path), env));
+await check((path, init) => worker.fetch(new Request("https://fixture.example" + path, init), env));
 console.log("Worker routes passed");
 if (!process.argv.includes("--worker-only")) {
     process.env.PORT = "0";
@@ -63,7 +65,12 @@ if (!process.argv.includes("--worker-only")) {
     try {
         if (!server.listening) await once(server, "listening");
         const origin = "http://127.0.0.1:" + server.address().port;
-        await check(path => fetch(origin + path, { redirect: "manual" }));
+        await check((path, init) => fetch(origin + path, { ...init, redirect: "manual" }));
+        const malformed = await fetch(origin + "/plus/feedback", {
+            method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: "synthetic-invalid",
+        });
+        assert.equal(malformed.status, 400);
+        assert.equal(await malformed.text(), "Bad Request");
         const game = await fetch(origin + "/games/chat/index.html");
         assert.equal(game.status, 200);
         assert.match(game.headers.get("content-security-policy"), /form-action 'none'/);

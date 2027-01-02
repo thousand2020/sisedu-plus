@@ -14,7 +14,7 @@ export function routeRoom(request, env) {
         return new Response(null, { status: 426 });
     }
     const caller = request.headers.get("Origin");
-    if (caller && caller !== origin) return new Response(null, { status: 403 });
+    if (caller !== origin) return new Response(null, { status: 403 });
 
     const headers = new Headers({ Upgrade: "websocket" });
     let name = pathname;
