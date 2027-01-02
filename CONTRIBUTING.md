@@ -99,9 +99,19 @@ The optional [Google Apps Script](integrations/feedback.gs) copies feedback from
 5. Return to the editor, choose `installFeedbackSync`, click **Run**, and authorize the script. The first successful run creates a **Feedback** tab with the current inbox entries. A timer then checks for new submissions every five minutes.
 6. Submit a test suggestion without personal details. Run `syncFeedback` manually or wait for the timer. Check that the entry appears once. Review **Executions** if a sync fails.
 
-Keep the four column headings and submission IDs intact. You can add review notes in column E. The script appends new IDs and leaves existing rows alone. After confirming entries have synced, delete resolved items in the site inbox to stay below its 200-entry limit. To remove an entry from both places, delete it in the inbox first, then remove its row. Otherwise the next sync restores the row.
+Keep the first four headings and submission IDs intact. Received times use Malaysia time (UTC+8). The script appends new IDs and preserves your private notes in column E. After confirming entries have synced, delete resolved items in the site inbox to stay below its 200-entry limit. To remove an entry from both places, delete it in the inbox first, then remove its row. Otherwise the next sync restores the row.
 
 To stop syncing, remove the `syncFeedback` trigger in Apps Script and delete the script property. Existing spreadsheet rows remain until you delete them.
+
+### Track feedback in GitHub Issues
+
+The Feedback tab uses column F for **Status** and column G for **GitHub issue**. If you already use these columns, move your data before updating the script.
+
+- **New** — Select **Create issue** to open a draft in the public [sisedu-plus repository](https://github.com/thousand2020/sisedu-plus/issues). Write a public title and summary without student information. Leave the hidden reference comment in the body. The draft contains only a random reference. You decide whether to submit it.
+- **Open** or **Closed** — The next sync replaces the draft link with the matching issue number and refreshes its state every five minutes. To link an existing issue or repair a missing reference, paste its number or full repository issue URL into column G.
+- **Not found** or **Check link** — Verify the issue belongs to this repository and isn’t a pull request. Clear the cell to generate a fresh draft.
+
+The sync reads public GitHub issues without sending feedback or the inbox token. If GitHub rate limits requests, set an optional `GITHUB_READ_TOKEN` in Script Properties with read-only Issues access to this repository. A GitHub lookup failure leaves the previous statuses intact. The inbox import runs first.
 
 ## Deploy the Cloudflare Worker
 
